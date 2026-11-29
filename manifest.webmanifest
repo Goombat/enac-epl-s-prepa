@@ -1,0 +1,14 @@
+{
+  "name": "ENAC EPL/S — Prépa Concours",
+  "short_name": "Prépa ENAC",
+  "description": "Révision hors ligne pour le concours ENAC EPL/S",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a1628",
+  "theme_color": "#0a1628",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
