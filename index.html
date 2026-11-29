@@ -784,7 +784,7 @@ input,select,textarea{font-family:inherit;outline:none}
       <!-- Built dynamically by JS -->
     </nav>
     <div class="sidebar-footer">
-      <div class="cloud-badge" id="cloudStatusBadge" onclick="App.navigateTo('settings')" title="Configurer la sauvegarde Cloud GitHub">
+      <div class="cloud-badge" id="cloudStatusBadge" onclick="App.navigateTo('settings')" title="Configurer la sauvegarde Cloud GitHub ou Google">
         <i class="fas fa-cloud"></i> <span>Cloud non configuré</span>
       </div>
       © 2025 ENAC Prépa • v1.0
@@ -2790,14 +2790,14 @@ const App = (() => {
 
         <div class="glass-card settings-group no-hover">
           <h3><i class="fas fa-cloud"></i> Compte et sauvegarde Cloud</h3>
-          <p>Connectez-vous avec GitHub. Votre progression sera synchronisée sur vos appareils.</p>
+          <p>Connectez-vous avec GitHub ou Google. Votre progression sera synchronisée sur vos appareils.</p>
           <div class="data-actions" style="margin-top:12px;flex-wrap:wrap">
-            <button class="data-btn" onclick="App.loginCloud()"><i class="fab fa-github"></i> Se connecter avec GitHub</button>
+<button class="data-btn" onclick="App.loginCloud()"><i class="fab fa-github"></i> Se connecter avec GitHub</button><button class="data-btn" onclick="App.loginCloud('google')"><i class="fab fa-google"></i> Se connecter avec Google</button>
             <button class="danger-btn" onclick="App.logoutCloud()"><i class="fas fa-right-from-bracket"></i> Se déconnecter</button>
             <button class="data-btn" onclick="App.syncFromCloud(true)"><i class="fas fa-cloud-arrow-down"></i> Restaurer la sauvegarde</button>
           </div>
           <p class="data-status" id="cloudStatusText" role="status" aria-live="polite"></p>
-          <p class="cloud-details">La progression reste disponible hors ligne sur cet appareil. Connectez-vous avec GitHub pour la synchroniser entre appareils ; la configuration Appwrite est décrite dans README.md.</p>
+          <p class="cloud-details">La progression reste disponible hors ligne sur cet appareil. Connectez-vous avec GitHub ou Google pour la synchroniser entre appareils ; la configuration Appwrite est décrite dans README.md.</p>
         </div>
 
         <div class="glass-card settings-group no-hover">
@@ -3063,13 +3063,13 @@ const App = (() => {
     return cloudUser;
   }
 
-  function loginCloud() {
+  function loginCloud(provider = 'github') {
     if (!appwriteReady()) {
       updateCloudBadge('error', 'Configuration Appwrite nécessaire — consultez README.md.');
       return;
     }
-    const base = `${location.origin}${location.pathname}`;
-    const url = new URL(appwriteUrl('/account/sessions/oauth2/github'));
+    if (!['github', 'google'].includes(provider)) throw new Error('Fournisseur de connexion non pris en charge.'); const base = `${location.origin}${location.pathname}`;
+    const url = new URL(appwriteUrl(`/account/sessions/oauth2/${provider}`));
     url.searchParams.set('project', APPWRITE.projectId);
     url.searchParams.set('success', base);
     url.searchParams.set('failure', base);
@@ -3112,7 +3112,7 @@ const App = (() => {
 
   async function syncToCloud(manual = false) {
     if (!cloudSessionReady) {
-      if (manual) updateCloudBadge('error', 'Connectez-vous avec GitHub pour synchroniser.');
+      if (manual) updateCloudBadge('error', 'Connectez-vous avec GitHub ou Google pour synchroniser.');
       return false;
     }
     if (!manual && !getCloudConfig().autoSync) return false;
@@ -3182,7 +3182,7 @@ const App = (() => {
       gate = document.createElement('div');
       gate.id = 'authGate';
       gate.style.cssText = 'position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:var(--bg-primary);';
-      gate.innerHTML = '<section class="glass-card" style="max-width:440px;width:100%;padding:28px;text-align:center"><h1 style="margin-bottom:12px">Votre espace de révision</h1><p id="authGateMessage" style="color:var(--text-muted);margin-bottom:20px"></p><div class="data-actions" style="justify-content:center"><button class="data-btn" onclick="App.loginCloud()"><i class="fab fa-github"></i> Se connecter avec GitHub</button><button class="data-btn" onclick="App.continueOffline()"><i class="fas fa-plane"></i> Continuer hors ligne</button></div></section>';
+      gate.innerHTML = '<section class="glass-card" style="max-width:440px;width:100%;padding:28px;text-align:center"><h1 style="margin-bottom:12px">Votre espace de révision</h1><p id="authGateMessage" style="color:var(--text-muted);margin-bottom:20px"></p><div class="data-actions" style="justify-content:center"><button class="data-btn" onclick="App.loginCloud()"><i class="fab fa-github"></i> Se connecter avec GitHub</button><button class="data-btn" onclick="App.loginCloud(\'google\')"><i class="fab fa-google"></i> Se connecter avec Google</button><button class="data-btn" onclick="App.continueOffline()"><i class="fas fa-plane"></i> Continuer hors ligne</button></div></section>';
       document.body.appendChild(gate);
     }
     document.getElementById('authGateMessage').textContent = message;
