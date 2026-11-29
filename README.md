@@ -8,24 +8,24 @@ Application web locale de révision complète pour le concours **ENAC EPL/S** (*
 - **Physique (Programme MPSI)** : 13 chapitres, 223 QCM corrigés (0–2 bonnes réponses, sans calculatrice), dont 26 questions de niveau 3.
 - **Anglais (Général & Aéronautique)** : 14 chapitres, 229 QCM corrigés (1 bonne réponse parmi 5).
 - **Total** : 709 QCM, dont 66 questions de niveau 3 ; deux QCM de sciences ont la réponse E comme seule bonne réponse.
-- **Fonctionnalités** : tableau de bord, planning quotidien adaptatif, arbre de progression, fiches de cours (KaTeX), flashcards à répétition espacée, examens blancs chronométrés (2h), statistiques, export/import JSON, sauvegarde locale et **synchronisation Appwrite Cloud avec connexion GitHub**. L’application est installable et utilisable hors ligne après son premier chargement.
+- **Fonctionnalités** : tableau de bord, planning quotidien adaptatif, arbre de progression, fiches de cours (KaTeX), flashcards à répétition espacée, examens blancs chronométrés (2h), statistiques, export/import JSON, sauvegarde locale et **synchronisation Appwrite Cloud avec connexion GitHub ou Google**. L’application est installable et utilisable hors ligne après son premier chargement.
 
 ---
 
 ## Accès web, connexion et synchronisation
 
-Le site reste hébergé gratuitement sur **GitHub Pages**. La connexion et la sauvegarde multi-appareils utilisent **Appwrite Cloud** avec OAuth GitHub. Le navigateur conserve une session Appwrite ; aucun jeton personnel GitHub n’est demandé. L’offre Student Developer Pack fournit six mois d’Appwrite Education ; ensuite, le compte peut rester sur l’offre gratuite si ses limites conviennent. Les offres et limites peuvent évoluer.
+Le site reste hébergé gratuitement sur **GitHub Pages**. La connexion et la sauvegarde multi-appareils utilisent **Appwrite Cloud** avec OAuth GitHub ou Google. Un nouvel utilisateur peut créer son compte lors de sa première connexion OAuth ; aucun formulaire d’inscription séparé n’est nécessaire. Le navigateur conserve une session Appwrite ; aucun jeton personnel GitHub n’est demandé. L’offre Student Developer Pack fournit six mois d’Appwrite Education ; ensuite, le compte peut rester sur l’offre gratuite si ses limites conviennent. Les offres et limites peuvent évoluer.
 
-### Configuration initiale Appwrite et GitHub OAuth
+### Configuration initiale Appwrite et OAuth
 
-L’application a déjà les identifiants publics de projet dans `appwrite-config.js`. Ils servent à identifier le projet ; ce ne sont pas des secrets. La connexion OAuth ne fonctionnera qu’après avoir activé le fournisseur GitHub dans la console Appwrite.
+L’application a déjà les identifiants publics de projet dans `appwrite-config.js`. Ils servent à identifier le projet ; ce ne sont pas des secrets. Chaque fournisseur OAuth doit être activé dans la console Appwrite avec les identifiants de son application.
 
 1. Dans Appwrite, ouvrez le projet associé aux identifiants de `appwrite-config.js`. Dans **Overview / Settings**, vérifiez que l’endpoint commence par `https://fra.cloud.appwrite.io/v1` et que le Project ID correspond à `projectId` dans le fichier.
 2. Ajoutez une plateforme **Web** avec le domaine exact du site publié (par exemple `votre-compte.github.io`, sans `https://` ni chemin). Pour tester en local, ajoutez également `localhost` comme plateforme.
-3. Dans **Auth → Social providers** (ou **Auth → Settings → OAuth2 Providers**, selon l’affichage de la console), ouvrez **GitHub**. Créez une OAuth App dans GitHub (**Settings → Developer settings → OAuth Apps → New OAuth App**). Indiquez un nom, l’URL d’accueil du site et copiez l’URL de callback affichée par Appwrite dans le champ **Authorization callback URL** de GitHub. Pour Appwrite Cloud, elle ressemble à `https://fra.cloud.appwrite.io/v1/account/sessions/oauth2/callback/github/PROJECT_ID` : utilisez la valeur exacte affichée dans votre console.
-4. Copiez le **Client ID** et le **Client Secret** de GitHub dans la configuration du fournisseur GitHub dans Appwrite, activez-le et enregistrez. Ne mettez jamais le secret dans `appwrite-config.js` ni dans GitHub Pages.
+3. Dans **Auth → Social providers**, ouvrez le fournisseur à configurer. Pour Google, créez un identifiant OAuth de type application Web dans Google Cloud Console ; ajoutez l’origine du site (par exemple `https://goombat.github.io`) aux origines JavaScript autorisées et l’URI de redirection fournie par Appwrite aux URI de redirection autorisées. Pour GitHub, créez une OAuth App (**Settings → Developer settings → OAuth Apps**) et utilisez l’URI de callback Appwrite indiquée dans ses réglages.
+4. Copiez le **Client ID** et le **Client Secret** de chaque fournisseur dans sa configuration Appwrite, activez la connexion par navigateur et enregistrez. Ne publiez jamais ces secrets dans le dépôt ni dans `appwrite-config.js`.
 5. Dans **Databases**, vérifiez la base et la table dont les IDs sont `databaseId` et `tableId` dans `appwrite-config.js` (la table est nommée `user_progress`). La table doit avoir une colonne `backup` de type **longtext**, obligatoire et non multiple. Dans les réglages de la table, activez **Row security** et accordez aux utilisateurs connectés uniquement la permission **Create** au niveau table. L’application donne ensuite **Read / Update / Delete** au compte connecté sur sa seule ligne de sauvegarde.
-6. Publiez les fichiers sur GitHub Pages via **Settings → Pages**, ouvrez l’URL HTTPS, puis choisissez **Se connecter avec GitHub** dans Paramètres. La progression locale reste accessible même si OAuth ou Appwrite n’est pas encore configuré.
+6. Publiez les fichiers sur GitHub Pages via **Settings → Pages**, ouvrez l’URL HTTPS, puis choisissez **Se connecter avec Google** ou **Se connecter avec GitHub** dans Paramètres. Lors de sa première connexion, chaque personne crée automatiquement son compte Appwrite. La progression locale reste accessible hors ligne.
 
 Les paramètres de progression locaux sont envoyés automatiquement après modification. Pour migrer une ancienne sauvegarde Gist, exportez-la en JSON depuis l’ancien navigateur puis utilisez **Paramètres → Données → Importer** après votre première connexion ; l’application synchronisera alors ces données dans Appwrite. Une exportation JSON reste recommandée comme sauvegarde indépendante.
 
@@ -39,7 +39,7 @@ Depuis le dossier du projet, lancez :
 ```powershell
 python -m http.server 8765
 ```
-Puis ouvrez `http://localhost:8765/`. Le service worker (cache hors ligne) et la connexion GitHub nécessitent HTTP/HTTPS ; l’ouverture directe du fichier peut afficher l’application mais ne permet ni l’installation ni la mise en cache hors ligne.
+Puis ouvrez `http://localhost:8765/`. Le service worker (cache hors ligne) et les connexions OAuth nécessitent HTTP/HTTPS ; l’ouverture directe du fichier peut afficher l’application mais ne permet ni l’installation ni la mise en cache hors ligne.
 
 Lors de la première visite, chargez l’application avec Internet pour mettre en cache les fichiers. Ensuite, elle s’ouvre et enregistre la progression hors ligne sur le même navigateur et le même appareil. La synchronisation Cloud reprend dès que la connexion revient. Installez-la depuis le menu du navigateur si vous souhaitez une icône sur l’écran d’accueil.
 
