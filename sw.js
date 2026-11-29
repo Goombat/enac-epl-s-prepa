@@ -1,4 +1,4 @@
-const CACHE_NAME = 'enac-epl-shell-v2';
+const CACHE_NAME = 'enac-epl-shell-v4';
 const APP_FILES = [
   './',
   './index.html',
@@ -7,9 +7,9 @@ const APP_FILES = [
   './data-english.js',
   './appwrite-config.js',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './privacy.html'
 ];
-
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
@@ -18,7 +18,6 @@ self.addEventListener('install', event => {
     await self.skipWaiting();
   })());
 });
-
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
@@ -26,11 +25,9 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
   })());
 });
-
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
   if (url.origin === self.location.origin) {
     if (request.mode === 'navigate') {
@@ -59,7 +56,6 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
-
   // Keep CDN assets available after their first successful visit.
   if (url.protocol === 'https:' && /fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net/.test(url.hostname)) {
     event.respondWith((async () => {
