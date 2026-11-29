@@ -3041,6 +3041,8 @@ const App = (() => {
 
   let cloudUser = null;
   let cloudSessionReady = false;
+  let initialCloudSyncPending = false;
+  let initialCloudHasLocalData = false;
   const APPWRITE = window.APPWRITE_CONFIG || {};
   const appwriteReady = () => APPWRITE.endpoint && !APPWRITE.endpoint.includes('<') && APPWRITE.projectId && !APPWRITE.projectId.includes('<') && APPWRITE.databaseId && !APPWRITE.databaseId.includes('<') && APPWRITE.tableId && !APPWRITE.tableId.includes('<');
   const appwriteHeaders = () => ({ 'X-Appwrite-Project': APPWRITE.projectId, 'Content-Type': 'application/json' });
@@ -3138,7 +3140,9 @@ const App = (() => {
       if (!cloudSessionReady) await getCloudUser();
       const backup = await readCloudDocument();
       const cfg = getCloudConfig();
-      const hasLocalData = SYNCED_KEYS.some(key => localStorage.getItem(key) !== null);
+      const hasLocalData = initialCloudSyncPending
+        ? initialCloudHasLocalData
+        : SYNCED_KEYS.some(key => localStorage.getItem(key) !== null);
       if (!backup) {
         if (hasLocalData) return await syncToCloud(false);
         if (manual) updateCloudBadge('', 'Aucune sauvegarde Cloud pour ce compte.');
@@ -3195,6 +3199,12 @@ const App = (() => {
     updateCloudBadge('offline', 'Mode hors ligne — progression enregistrée sur cet appareil');
   }
 
+  function showFirstTimeSetupIfNeeded() {
+    if (!localStorage.getItem(SK.settings)) {
+      $('#setupModal').classList.remove('hidden');
+    }
+  }
+
   function registerOfflineApp() {
     if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
     navigator.serviceWorker.register(new URL('sw.js', location.href)).catch(() => {});
@@ -3209,6 +3219,8 @@ const App = (() => {
     }
     if (!appwriteReady()) {
       updateCloudBadge('error', 'Configuration Appwrite nécessaire');
+      initialCloudSyncPending = false;
+      showFirstTimeSetupIfNeeded();
       return;
     }
     try {
@@ -3218,6 +3230,10 @@ const App = (() => {
     } catch {
       cloudSessionReady = false;
       updateCloudBadge(navigator.onLine ? '' : 'offline', navigator.onLine ? 'Non connecté — progression locale' : 'Hors ligne — progression locale');
+    } finally {
+      // Restore account settings before asking for first-time setup on a new device.
+      initialCloudSyncPending = false;
+      showFirstTimeSetupIfNeeded();
     }
     window.addEventListener('online', () => {
       if (appwriteReady()) syncFromCloud(false);
@@ -3361,6 +3377,10 @@ const App = (() => {
 
   // ── Init ──
   function init() {
+    // Record persisted data before rendering can generate a fresh daily plan.
+    initialCloudHasLocalData = SYNCED_KEYS.some(key => localStorage.getItem(key) !== null);
+    initialCloudSyncPending = true;
+
     // Apply theme
     const settings = getSettings();
     document.documentElement.setAttribute('data-theme', settings.theme || 'dark');
@@ -3373,11 +3393,6 @@ const App = (() => {
     renderDashboard();
     registerOfflineApp();
     initCloudSync();
-
-    // Check first-time
-    if (!localStorage.getItem(SK.settings)) {
-      $('#setupModal').classList.remove('hidden');
-    }
 
     // Dismiss loading screen
     setTimeout(() => {
