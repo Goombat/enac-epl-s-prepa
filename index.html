@@ -787,7 +787,7 @@ input,select,textarea{font-family:inherit;outline:none}
       <div class="cloud-badge" id="cloudStatusBadge" onclick="App.navigateTo('settings')" title="Configurer la sauvegarde Cloud GitHub ou Google">
         <i class="fas fa-cloud"></i> <span>Cloud non configuré</span>
       </div>
-      © 2025 ENAC Prépa • v1.0
+      © 2025 ENAC Prépa • v1.0<div style="margin-top:8px"><a href="privacy.html" style="color:inherit">Politique de confidentialité</a></div>
     </div>
   </aside>
 
@@ -3182,7 +3182,7 @@ const App = (() => {
       gate = document.createElement('div');
       gate.id = 'authGate';
       gate.style.cssText = 'position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:var(--bg-primary);';
-      gate.innerHTML = '<section class="glass-card" style="max-width:440px;width:100%;padding:28px;text-align:center"><h1 style="margin-bottom:12px">Votre espace de révision</h1><p id="authGateMessage" style="color:var(--text-muted);margin-bottom:20px"></p><div class="data-actions" style="justify-content:center"><button class="data-btn" onclick="App.loginCloud()"><i class="fab fa-github"></i> Se connecter avec GitHub</button><button class="data-btn" onclick="App.loginCloud(\'google\')"><i class="fab fa-google"></i> Se connecter avec Google</button><button class="data-btn" onclick="App.continueOffline()"><i class="fas fa-plane"></i> Continuer hors ligne</button></div></section>';
+      gate.innerHTML = '<section class="glass-card" style="max-width:440px;width:100%;padding:28px;text-align:center"><h1 style="margin-bottom:12px">Votre espace de révision</h1><p style="color:var(--text-muted);margin-bottom:18px">Révise les mathématiques, la physique et l’anglais pour le concours ENAC EPL/S, suis ta progression et retrouve tes données en ligne ou hors ligne.</p><p id="authGateMessage" style="color:var(--text-muted);margin-bottom:20px"></p><div class="data-actions" style="justify-content:center"><button class="data-btn" onclick="App.loginCloud()"><i class="fab fa-github"></i> Se connecter avec GitHub</button><button class="data-btn" onclick="App.loginCloud(\'google\')"><i class="fab fa-google"></i> Se connecter avec Google</button><button class="data-btn" onclick="App.continueOffline()"><i class="fas fa-plane"></i> Continuer hors ligne</button></div><p style="margin:18px 0 0;font-size:12px"><a href="privacy.html" style="color:var(--text-muted)">Politique de confidentialité</a></p></section>';
       document.body.appendChild(gate);
     }
     document.getElementById('authGateMessage').textContent = message;
