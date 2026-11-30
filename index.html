@@ -117,6 +117,7 @@ input,select,textarea{font-family:inherit;outline:none}
   align-items:center;justify-content:center;
   box-shadow:0 4px 12px rgba(0,0,0,.3);
 }
+.mobile-bottom-nav{display:none}
 .sidebar-overlay{
   display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;
   opacity:0;transition:opacity .3s;
@@ -581,8 +582,34 @@ input,select,textarea{font-family:inherit;outline:none}
   .sidebar{transform:translateX(-100%)}
   .sidebar.open{transform:translateX(0)}
   .sidebar-overlay.show{display:block;opacity:1}
-  .main-content{margin-left:0;padding:20px 16px;padding-top:68px}
+  .main-content{margin-left:0;padding:20px 16px;padding-top:68px;padding-bottom:92px}
   .dashboard-grid{grid-template-columns:1fr}
+  .nav-item{min-height:48px;padding-top:12px;padding-bottom:12px}
+  .sub-nav-item{min-height:44px;padding-top:10px;padding-bottom:10px}
+  .modal{max-height:calc(100dvh - 32px);overflow-y:auto;width:calc(100% - 24px);padding:24px 20px}
+  .modal .plane-icon{font-size:40px;margin-bottom:10px}
+  .modal h2{font-size:21px}
+  .modal p{margin-bottom:16px}
+  .setup-time-label{margin-top:6px}
+  .modal input,.modal select{min-height:48px}
+  .modal .modal-btn{min-height:52px}
+  .mobile-bottom-nav{
+    display:grid;position:fixed;left:0;right:0;bottom:0;z-index:150;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    background:rgba(15,29,53,.96);backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);
+  }
+  .mobile-bottom-nav button{
+    min-width:0;min-height:54px;padding:5px 2px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    background:none;color:var(--text-muted);font-size:10px;font-weight:600;
+  }
+  .mobile-bottom-nav button i{font-size:17px}
+  .mobile-bottom-nav button.active{color:var(--accent)}
+  .mobile-bottom-nav button.menu-button{color:var(--text)}
+  body:has(.exam-timer-bar[style*="display: flex"]) .mobile-bottom-nav{display:none}
+  body:has(.sidebar.open) .mobile-bottom-nav{display:none}
   .exam-timer-bar{left:0}
   .exam-subject-cards{grid-template-columns:1fr}
   .stats-grid{grid-template-columns:1fr}
@@ -601,10 +628,31 @@ input,select,textarea{font-family:inherit;outline:none}
   .exam-question-grid{margin-top:108px!important}
 }
 @media(max-width:480px){
+  .dashboard-header{margin-bottom:18px}
   .dashboard-header h1{font-size:22px}
+  .dashboard-header p{font-size:13px}
+  #page-dashboard .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+  #page-dashboard .stat-card{min-height:104px;padding:14px 10px;flex-direction:column;align-items:flex-start;gap:8px}
+  #page-dashboard .stat-icon{width:36px;height:36px;font-size:15px;border-radius:10px}
+  #page-dashboard .stat-info h3{font-size:20px}
+  #page-dashboard .stat-info p{font-size:11px;line-height:1.25}
+  .today-plan-preview{padding:16px!important;margin-bottom:16px!important}
+  .today-plan-preview > div{align-items:stretch!important}
+  .today-plan-preview > div > div{width:100%}
+  .today-plan-preview .quick-btn{width:100%;min-height:48px;margin-top:4px}
   .stat-info h3{font-size:20px}
   .stat-icon{width:42px;height:42px;font-size:18px}
   .main-content{padding-right:12px;padding-left:12px}
+  .dashboard-grid{gap:12px;margin-bottom:16px}
+  .quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
+  .quick-actions .quick-btn{min-height:48px;padding:10px 6px;font-size:12px}
+  #page-dashboard h3[style*="font-size:18px"]{margin:20px 0 12px!important}
+  .progress-ring-container,.subject-progress,.streak-card,.countdown-card,.weak-areas,.activity-list,.quote-card{padding:18px}
+  .weak-item{gap:8px}
+  .weak-item button{min-height:44px;flex:none}
+  .activity-time{white-space:nowrap}
+  .goal-forecast-head{gap:8px}
+  .goal-status{width:100%;text-align:center}
   .question-card{padding:18px 14px}
   .question-text{font-size:15px;line-height:1.65;overflow-wrap:anywhere}
   .answer-option{gap:10px;padding:13px 12px;font-size:14px;overflow-wrap:anywhere}
@@ -627,7 +675,10 @@ input,select,textarea{font-family:inherit;outline:none}
   .flashcard-actions{gap:8px}
   .flashcard-btn{flex:1;padding:12px 10px}
   .flashcard-container{margin-bottom:18px}
-  .question-nav .nav-btn{justify-content:center;width:100%}
+  .question-nav{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+  .question-nav .nav-btn{justify-content:center;width:100%;min-height:48px;padding:10px 8px}
+  .question-nav .question-progress{min-width:62px}
+  .question-progress-bar{width:62px}
   .passage-box{padding:14px;font-size:14px;overflow-wrap:anywhere}
   .theory-content{padding:18px 14px;font-size:15px}
   .theory-content h2{font-size:20px}
@@ -776,6 +827,23 @@ input,select,textarea{font-family:inherit;outline:none}
 <button class="mobile-toggle" id="mobileToggle" aria-label="Menu" onclick="App.toggleSidebar()">
   <i class="fas fa-bars"></i>
 </button>
+<nav class="mobile-bottom-nav" aria-label="Navigation rapide">
+  <button type="button" data-mobile-nav="dashboard" onclick="App.navigateTo('dashboard')">
+    <i class="fas fa-house"></i><span>Accueil</span>
+  </button>
+  <button type="button" data-mobile-nav="plan" onclick="App.navigateTo('plan')">
+    <i class="fas fa-calendar-check"></i><span>Plan</span>
+  </button>
+  <button type="button" data-mobile-nav="flashcards" onclick="App.navigateTo('flashcards')">
+    <i class="fas fa-layer-group"></i><span>Fiches</span>
+  </button>
+  <button type="button" data-mobile-nav="exam" onclick="App.navigateTo('exam')">
+    <i class="fas fa-graduation-cap"></i><span>Examen</span>
+  </button>
+  <button type="button" class="menu-button" onclick="App.toggleSidebar()">
+    <i class="fas fa-bars"></i><span>Menu</span>
+  </button>
+</nav>
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="App.toggleSidebar()"></div>
 
 <div class="app-wrapper">
@@ -1386,6 +1454,9 @@ const App = (() => {
   function setActiveNav(page, subject, chapter) {
     $$('.nav-item').forEach(n => n.classList.remove('active'));
     $$('.sub-nav-item').forEach(n => n.classList.remove('active'));
+    $$('.mobile-bottom-nav button[data-mobile-nav]').forEach(n => n.classList.remove('active'));
+    const mobileNav = $(`.mobile-bottom-nav button[data-mobile-nav="${page}"]`);
+    if (mobileNav) mobileNav.classList.add('active');
     if (page === 'chapter' && subject && chapter) {
       const subBtn = $(`.nav-item[data-subject="${subject}"]`);
       if (subBtn && !subBtn.classList.contains('expanded')) toggleSubject(subject);
@@ -1538,7 +1609,17 @@ const App = (() => {
         <p>Prêt pour votre session de révision ?</p>
       </div>
 
-      <div class="dashboard-grid">
+      <div class="glass-card today-plan-preview no-hover" style="padding:22px;margin-bottom:24px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+          <div>
+            <h3 style="font-size:17px;margin-bottom:4px"><i class="fas fa-calendar-check" style="color:var(--accent)"></i> Votre plan du jour</h3>
+            <p style="color:var(--text-muted);font-size:13px">${dailyPlan.dailyMinutes} min · ${dailyPlan.reviewQueue.length} fiches à réviser · ${dailyPlan.focus ? escapeHTML(dailyPlan.focus.title) : 'Aucun chapitre à travailler'}</p>
+          </div>
+          <button class="quick-btn math-btn" onclick="App.navigateTo('plan')">Voir ma séance <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <div class="dashboard-grid dashboard-stats">
         <div class="glass-card stat-card">
           <div class="stat-icon blue"><i class="fas fa-question-circle"></i></div>
           <div class="stat-info"><h3>${overall.answered}</h3><p>Questions répondues</p></div>
@@ -1554,16 +1635,6 @@ const App = (() => {
         <div class="glass-card stat-card">
           <div class="stat-icon red"><i class="fas fa-graduation-cap"></i></div>
           <div class="stat-info"><h3>${getExams().length}</h3><p>Examens blancs passés</p></div>
-        </div>
-      </div>
-
-      <div class="glass-card today-plan-preview no-hover" style="padding:22px;margin-bottom:24px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
-          <div>
-            <h3 style="font-size:17px;margin-bottom:4px"><i class="fas fa-calendar-check" style="color:var(--accent)"></i> Votre plan du jour</h3>
-            <p style="color:var(--text-muted);font-size:13px">${dailyPlan.dailyMinutes} min · ${dailyPlan.reviewQueue.length} fiches à réviser · ${dailyPlan.focus ? escapeHTML(dailyPlan.focus.title) : 'Aucun chapitre à travailler'}</p>
-          </div>
-          <button class="quick-btn math-btn" onclick="App.navigateTo('plan')">Voir ma séance <i class="fas fa-arrow-right"></i></button>
         </div>
       </div>
 
