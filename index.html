@@ -752,6 +752,11 @@ input,select,textarea{font-family:inherit;outline:none}
       <option value="45">45 minutes</option><option value="60">1 heure</option>
     </select>
     <button class="modal-btn" id="setupBtn" onclick="App.saveSetup()">Commencer la préparation 🚀</button>
+    <p style="margin:20px 0 10px;font-size:13px">Vous avez déjà un compte ? Connectez-vous pour retrouver votre progression.</p>
+    <div class="data-actions" style="flex-direction:column">
+      <button class="data-btn" style="width:100%" onclick="App.loginCloud('google')"><i class="fab fa-google"></i> Se connecter avec Google</button>
+      <button class="data-btn" style="width:100%" onclick="App.loginCloud()"><i class="fab fa-github"></i> Se connecter avec GitHub</button>
+    </div>
   </div>
 </div>
 
