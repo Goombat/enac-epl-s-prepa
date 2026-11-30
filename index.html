@@ -2008,7 +2008,7 @@ const App = (() => {
     const lastAttempt = new Date().toISOString();
     const firstAttempt = previous.firstAttempt || attempts[0]?.lastAttempt || lastAttempt;
     attempts.push({ correct: isCorrect, selected: userSelected, lastAttempt });
-    progress[qid] = { ...previous, answered: true, correct: isCorrect, selected: userSelected, firstAttempt, lastAttempt, attempts: attempts.slice(-30) };
+    progress[qid] = { ...previous, answered: true, correct: isCorrect, selected: userSelected, firstAttempt, lastAttempt, updatedAt: lastAttempt, attempts: attempts.slice(-30) };
     setProgress(progress);
     recordPlanAnswer(state.currentSubject, state.currentChapter);
 
@@ -2037,7 +2037,7 @@ const App = (() => {
     if (!previous?.answered) return;
     const attempts = Array.isArray(previous.attempts) ? previous.attempts.slice() : [];
     if (!attempts.length) attempts.push({ correct: previous.correct, selected: previous.selected || [], lastAttempt: previous.lastAttempt });
-    progress[qid] = { ...previous, answered: false, correct: null, selected: [], attempts };
+    progress[qid] = { ...previous, answered: false, correct: null, selected: [], updatedAt: new Date().toISOString(), attempts };
     setProgress(progress);
     state.questionFilter = 'all';
     state.difficultyFilter = 'all';
@@ -2933,6 +2933,9 @@ const App = (() => {
         throw new Error(restored ? 'storage' : 'rollback');
       }
 
+      markLocalModified();
+      scheduleCloudSync();
+
       const settings = getSettings();
       document.documentElement.setAttribute('data-theme', settings.theme || 'dark');
       buildSidebar();
@@ -2967,10 +2970,11 @@ const App = (() => {
         gistId: parsed.gistId || '',
         autoSync: parsed.autoSync !== false,
         lastSyncAt: parsed.lastSyncAt || null,
-        localUpdatedAt: parsed.localUpdatedAt || null
+        localUpdatedAt: parsed.localUpdatedAt || null,
+        accountId: parsed.accountId || null
       };
     } catch {
-      return { token: '', gistId: '', autoSync: true, lastSyncAt: null, localUpdatedAt: null };
+      return { token: '', gistId: '', autoSync: true, lastSyncAt: null, localUpdatedAt: null, accountId: null };
     }
   }
 
@@ -3014,7 +3018,7 @@ const App = (() => {
     };
   }
 
-  function applyCloudBackup(parsed) {
+  function applyCloudBackup(parsed, { markSynced = true, accountId = cloudUser?.$id || null } = {}) {
     const data = validateBackup(parsed);
     state.restoringCloud = true;
     try {
@@ -3024,19 +3028,21 @@ const App = (() => {
       });
       const cfg = getCloudConfig();
       cfg.localUpdatedAt = parsed.localUpdatedAt || parsed.exportedAt || new Date().toISOString();
-      cfg.lastSyncAt = new Date().toISOString();
+      cfg.lastSyncAt = markSynced ? new Date().toISOString() : null;
+      cfg.accountId = accountId;
       setCloudConfig(cfg);
+      if (!markSynced) state.cloudDirty = true;
+      const settings = getSettings();
+      document.documentElement.setAttribute('data-theme', settings.theme || 'dark');
+      buildSidebar();
+      if (state.currentPage === 'dashboard') renderDashboard();
+      else if (state.currentPage === 'tree') renderTree();
+      else if (state.currentPage === 'stats') renderStats();
+      else if (state.currentPage === 'plan') renderStudyPlan();
+      else if (state.currentPage === 'settings') renderSettings();
     } finally {
       state.restoringCloud = false;
     }
-    const settings = getSettings();
-    document.documentElement.setAttribute('data-theme', settings.theme || 'dark');
-    buildSidebar();
-    if (state.currentPage === 'dashboard') renderDashboard();
-    else if (state.currentPage === 'tree') renderTree();
-    else if (state.currentPage === 'stats') renderStats();
-    else if (state.currentPage === 'plan') renderStudyPlan();
-    else if (state.currentPage === 'settings') renderSettings();
   }
 
   let cloudUser = null;
@@ -3103,11 +3109,151 @@ const App = (() => {
     if (response.status === 404) return null;
     if (!response.ok) throw new Error(`Impossible de lire la sauvegarde Appwrite (${response.status}).`);
     const document = await response.json();
-    return JSON.parse(document.backup);
+    const backupText = document.backup ?? document.data?.backup;
+    if (typeof backupText !== 'string') throw new Error('La sauvegarde Appwrite est vide ou illisible.');
+    return JSON.parse(backupText);
+  }
+
+  const LOCAL_ACCOUNT_CACHE_PREFIX = 'enac_local_account_';
+
+  function hasStudyData(data = {}) {
+    const progress = data.progress && typeof data.progress === 'object' ? data.progress : {};
+    return Object.values(progress).some(item => item && (item.answered || item.lastAttempt || item.attempts?.length)) ||
+      (Array.isArray(data.exams) && data.exams.length > 0) ||
+      Object.keys(data.flash && typeof data.flash === 'object' ? data.flash : {}).length > 0 ||
+      (Array.isArray(data.activity) && data.activity.length > 0) ||
+      Number(data.streak?.count || 0) > 0;
+  }
+
+  function hasMeaningfulSettings(settings) {
+    if (!settings || typeof settings !== 'object') return false;
+    return Boolean((settings.name && settings.name !== 'Élève') || settings.examDate ||
+      (Number(settings.dailyMinutes) && Number(settings.dailyMinutes) !== 30) || settings.theme === 'light');
+  }
+
+  function sameSavedProfile(localSettings, cloudSettings) {
+    if (!localSettings || !cloudSettings) return false;
+    const localName = String(localSettings.name || '').trim().toLocaleLowerCase('fr');
+    const cloudName = String(cloudSettings.name || '').trim().toLocaleLowerCase('fr');
+    const localDate = localSettings.examDate || '';
+    const cloudDate = cloudSettings.examDate || '';
+    return (localName && localName !== 'élève' || localDate) && localName === cloudName && localDate === cloudDate;
+  }
+
+  function mergeCloudBackups(cloudBackup, localBackup, preferLocalSettings = false) {
+    const cloud = validateBackup(cloudBackup);
+    const local = validateBackup(localBackup);
+    const progress = { ...(cloud.progress || {}) };
+    Object.entries(local.progress || {}).forEach(([id, localItem]) => {
+      const cloudItem = progress[id];
+      if (!cloudItem) {
+        progress[id] = localItem;
+        return;
+      }
+      const attempts = new Map();
+      [cloudItem, localItem].forEach(item => (Array.isArray(item.attempts) ? item.attempts : []).forEach(attempt => {
+        const key = attempt?.lastAttempt || JSON.stringify(attempt);
+        attempts.set(key, attempt);
+      }));
+      const itemTime = item => Date.parse(item?.updatedAt || item?.lastAttempt || item?.attempts?.at(-1)?.lastAttempt || 0) || 0;
+      const latest = itemTime(localItem) > itemTime(cloudItem) ? localItem : cloudItem;
+      progress[id] = { ...latest, attempts: [...attempts.values()].sort((a, b) => Date.parse(a?.lastAttempt || 0) - Date.parse(b?.lastAttempt || 0)).slice(-30) };
+    });
+
+    const exams = new Map();
+    [...(cloud.exams || []), ...(local.exams || [])].forEach(exam => {
+      const key = `${exam.date || ''}|${exam.subjectKey || exam.subject || ''}|${exam.score ?? ''}`;
+      if (!exams.has(key)) exams.set(key, exam);
+    });
+
+    const flash = { ...(cloud.flash || {}) };
+    Object.entries(local.flash || {}).forEach(([id, localItem]) => {
+      const cloudItem = flash[id];
+      if (!cloudItem || (localItem.lastReviewedDate || '') > (cloudItem.lastReviewedDate || '')) {
+        flash[id] = localItem;
+      } else if (localItem.lastReviewedDate === cloudItem.lastReviewedDate) {
+        flash[id] = {
+          ...cloudItem,
+          repetitions: Math.max(Number(cloudItem.repetitions) || 0, Number(localItem.repetitions) || 0),
+          intervalDays: Math.max(Number(cloudItem.intervalDays) || 0, Number(localItem.intervalDays) || 0),
+          learned: Boolean(cloudItem.learned || localItem.learned)
+        };
+      }
+    });
+
+    const activity = new Map();
+    [...(cloud.activity || []), ...(local.activity || [])].forEach(item => {
+      const key = `${item.time || ''}|${item.type || ''}|${item.text || ''}|${item.correct ?? ''}`;
+      if (!activity.has(key)) activity.set(key, item);
+    });
+    const cloudStreak = cloud.streak || {};
+    const localStreak = local.streak || {};
+    const streak = (localStreak.lastDate || '') > (cloudStreak.lastDate || '')
+      ? localStreak
+      : (localStreak.lastDate || '') === (cloudStreak.lastDate || '')
+        ? { ...cloudStreak, count: Math.max(Number(cloudStreak.count) || 0, Number(localStreak.count) || 0) }
+        : cloudStreak;
+
+    const now = new Date().toISOString();
+    return {
+      format: BACKUP_FORMAT,
+      version: BACKUP_VERSION,
+      exportedAt: now,
+      localUpdatedAt: now,
+      data: {
+        progress,
+        settings: (preferLocalSettings ? local.settings : cloud.settings) || cloud.settings || local.settings || null,
+        exams: [...exams.values()].sort((a, b) => Date.parse(a.date || 0) - Date.parse(b.date || 0)),
+        streak,
+        flash,
+        activity: [...activity.values()].sort((a, b) => Date.parse(b.time || 0) - Date.parse(a.time || 0)).slice(0, 50),
+        dailyPlan: cloud.dailyPlan || local.dailyPlan || null
+      }
+    };
+  }
+
+  function accountCacheKey(accountId) {
+    return `${LOCAL_ACCOUNT_CACHE_PREFIX}${encodeURIComponent(accountId || 'guest')}`;
+  }
+
+  function cacheLocalAccount(accountId) {
+    if (!SYNCED_KEYS.some(key => localStorage.getItem(key) !== null)) return true;
+    try {
+      localStorage.setItem(accountCacheKey(accountId), JSON.stringify(buildBackupPayload()));
+      return true;
+    } catch { return false; }
+  }
+
+  function getCachedAccountBackup(accountId) {
+    try {
+      const raw = localStorage.getItem(accountCacheKey(accountId));
+      if (!raw) return null;
+      const backup = JSON.parse(raw);
+      validateBackup(backup);
+      return backup;
+    } catch { return null; }
+  }
+
+  function clearSyncedLocalData() {
+    const wasRestoring = state.restoringCloud;
+    state.restoringCloud = true;
+    try {
+      SYNCED_KEYS.forEach(key => localStorage.removeItem(key));
+      document.documentElement.setAttribute('data-theme', getSettings().theme || 'dark');
+      buildSidebar();
+      if (state.currentPage === 'dashboard') renderDashboard();
+      else if (state.currentPage === 'tree') renderTree();
+      else if (state.currentPage === 'stats') renderStats();
+      else if (state.currentPage === 'plan') renderStudyPlan();
+      else if (state.currentPage === 'settings') renderSettings();
+    } finally {
+      state.restoringCloud = wasRestoring;
+    }
   }
 
   function scheduleCloudSync() {
-    if (!cloudSessionReady || !getCloudConfig().autoSync) return;
+    const cfg = getCloudConfig();
+    if (!cloudSessionReady || !cfg.autoSync || cfg.accountId !== cloudUser?.$id) return;
     if (state.cloudTimer) clearTimeout(state.cloudTimer);
     state.cloudTimer = setTimeout(() => { syncToCloud(false); }, 2500);
   }
@@ -3117,7 +3263,12 @@ const App = (() => {
       if (manual) updateCloudBadge('error', 'Connectez-vous avec GitHub ou Google pour synchroniser.');
       return false;
     }
-    if (!manual && !getCloudConfig().autoSync) return false;
+    const activeConfig = getCloudConfig();
+    if (activeConfig.accountId !== cloudUser?.$id) {
+      if (manual) updateCloudBadge('error', 'La progression locale doit d’abord être associée au compte actif.');
+      return false;
+    }
+    if (!manual && !activeConfig.autoSync) return false;
     updateCloudBadge('syncing', 'Synchronisation…');
     try {
       const payload = buildBackupPayload();
@@ -3125,7 +3276,9 @@ const App = (() => {
       const cfg = getCloudConfig();
       cfg.lastSyncAt = new Date().toISOString();
       cfg.localUpdatedAt = payload.localUpdatedAt;
+      cfg.accountId = cloudUser.$id;
       setCloudConfig(cfg);
+      try { localStorage.removeItem(accountCacheKey(cloudUser.$id)); } catch {}
       state.cloudDirty = false;
       updateCloudBadge('synced', 'Progression synchronisée');
       return true;
@@ -3140,23 +3293,113 @@ const App = (() => {
       if (!cloudSessionReady) await getCloudUser();
       const backup = await readCloudDocument();
       const cfg = getCloudConfig();
+      const accountId = cloudUser.$id;
       const hasLocalData = initialCloudSyncPending
         ? initialCloudHasLocalData
         : SYNCED_KEYS.some(key => localStorage.getItem(key) !== null);
+      const localBackup = buildBackupPayload();
+      const cloudData = backup ? validateBackup(backup) : null;
+      const legacyAccountMatch = Boolean(!cfg.accountId && cfg.lastSyncAt && cloudData &&
+        sameSavedProfile(localBackup.data.settings, cloudData.settings));
+      if (legacyAccountMatch) {
+        cfg.accountId = accountId;
+        setCloudConfig(cfg);
+      }
+      const legacyAccountUnclear = Boolean(!cfg.accountId && cfg.lastSyncAt && !legacyAccountMatch);
+      const hasKnownOtherAccount = Boolean((cfg.accountId && cfg.accountId !== accountId) || legacyAccountUnclear);
+
+      if (hasKnownOtherAccount) {
+        if (!cacheLocalAccount(cfg.accountId || 'legacy')) {
+          updateCloudBadge('error', 'Changement de compte suspendu : impossible de protéger la progression locale. Libérez de l’espace ou exportez la sauvegarde avant de réessayer.');
+          return false;
+        }
+        if (manual && backup) {
+          applyCloudBackup(backup, { accountId });
+          updateCloudBadge('synced', 'Progression restaurée');
+          return true;
+        }
+        const cachedForAccount = getCachedAccountBackup(accountId);
+        if (backup) {
+          if (cachedForAccount && hasStudyData(validateBackup(cachedForAccount))) {
+            const merged = mergeCloudBackups(backup, cachedForAccount, false);
+            applyCloudBackup(merged, { markSynced: false, accountId });
+            if (getCloudConfig().autoSync) await syncToCloud(false);
+            else updateCloudBadge('', 'Progression fusionnée sur cet appareil ; synchronisation automatique désactivée.');
+          } else {
+            applyCloudBackup(backup, { accountId });
+            updateCloudBadge('synced', 'Progression restaurée pour ce compte');
+          }
+          return true;
+        }
+        if (cachedForAccount) {
+          applyCloudBackup(cachedForAccount, { markSynced: false, accountId });
+          if (getCloudConfig().autoSync) await syncToCloud(false);
+          else updateCloudBadge('', 'Progression locale restaurée ; synchronisation automatique désactivée.');
+          return true;
+        }
+        clearSyncedLocalData();
+        const nextConfig = getCloudConfig();
+        nextConfig.accountId = accountId;
+        nextConfig.lastSyncAt = null;
+        nextConfig.localUpdatedAt = null;
+        setCloudConfig(nextConfig);
+        if (manual || legacyAccountUnclear) updateCloudBadge('', 'Aucune sauvegarde Cloud pour ce compte ; les données locales précédentes ont été conservées sur cet appareil.');
+        return false;
+      }
+
       if (!backup) {
+        const cachedForAccount = getCachedAccountBackup(accountId);
+        if (cachedForAccount) {
+          applyCloudBackup(cachedForAccount, { markSynced: false, accountId });
+          if (getCloudConfig().autoSync) await syncToCloud(false);
+          else updateCloudBadge('', 'Progression locale restaurée ; synchronisation automatique désactivée.');
+          return true;
+        }
+        const nextConfig = getCloudConfig();
+        nextConfig.accountId = accountId;
+        setCloudConfig(nextConfig);
         if (hasLocalData) return await syncToCloud(false);
         if (manual) updateCloudBadge('', 'Aucune sauvegarde Cloud pour ce compte.');
         return false;
       }
-      const cloudTime = Date.parse(backup.localUpdatedAt || backup.exportedAt || 0);
-      const localTime = Date.parse(cfg.localUpdatedAt || 0);
-      if (manual || !hasLocalData || cloudTime > localTime) {
-        applyCloudBackup(backup);
+
+      if (manual) {
+        applyCloudBackup(backup, { accountId });
         updateCloudBadge('synced', 'Progression restaurée');
-      } else if (localTime > cloudTime) {
+        return true;
+      }
+
+      const cloudTime = Date.parse(backup.localUpdatedAt || backup.exportedAt || 0) || 0;
+      const localTime = Date.parse(cfg.localUpdatedAt || 0) || 0;
+      const sameAccount = cfg.accountId === accountId;
+      if (!sameAccount) {
+        const localHasWork = hasStudyData(localBackup.data);
+        const localHasSettings = hasMeaningfulSettings(localBackup.data.settings);
+        if (localHasWork || localHasSettings) {
+          const merged = mergeCloudBackups(backup, localBackup, localHasSettings && localTime > cloudTime);
+          applyCloudBackup(merged, { markSynced: false, accountId });
+          if (getCloudConfig().autoSync) await syncToCloud(false);
+          else updateCloudBadge('', 'Progression hors ligne fusionnée sur cet appareil ; synchronisation automatique désactivée.');
+        } else {
+          applyCloudBackup(backup, { accountId });
+          updateCloudBadge('synced', 'Progression restaurée');
+        }
+        return true;
+      }
+
+      const lastSyncTime = Date.parse(cfg.lastSyncAt || 0) || 0;
+      const localChanged = hasLocalData && localTime > lastSyncTime;
+      const cloudChanged = cloudTime > lastSyncTime;
+      if (localChanged && cloudChanged) {
+        const merged = mergeCloudBackups(backup, localBackup, localTime > cloudTime);
+        applyCloudBackup(merged, { markSynced: false, accountId });
+        if (getCloudConfig().autoSync) await syncToCloud(false);
+        else updateCloudBadge('', 'Progression fusionnée sur cet appareil ; synchronisation automatique désactivée.');
+      } else if (localChanged && localTime > cloudTime) {
         await syncToCloud(false);
       } else {
-        updateCloudBadge('synced', 'Progression synchronisée');
+        applyCloudBackup(backup, { accountId });
+        updateCloudBadge('synced', 'Progression restaurée');
       }
       return true;
     } catch (error) {
@@ -3178,6 +3421,7 @@ const App = (() => {
     setCloudConfig(cfg);
     const el = $('#cloudAutoToggle');
     if (el) { el.classList.toggle('active', cfg.autoSync); el.setAttribute('aria-checked', cfg.autoSync); }
+    if (cfg.autoSync && cloudSessionReady && state.cloudDirty) scheduleCloudSync();
   }
 
   function showAuthGate(message) {
@@ -3278,6 +3522,8 @@ const App = (() => {
       localStorage.removeItem(SK.flash);
       localStorage.removeItem(SK.activity);
       localStorage.removeItem(SK.dailyPlan);
+      markLocalModified();
+      scheduleCloudSync();
       buildSidebar();
       renderSettings();
     });
@@ -3388,9 +3634,14 @@ const App = (() => {
     // Track session start
     if (!ls.get(SK.session)) ls.set(SK.session, Date.now());
 
-    // Build UI
-    buildSidebar();
-    renderDashboard();
+    // Avoid marking a generated first-day plan as user progress before account sync.
+    state.restoringCloud = true;
+    try {
+      buildSidebar();
+      renderDashboard();
+    } finally {
+      state.restoringCloud = false;
+    }
     registerOfflineApp();
     initCloudSync();
 
