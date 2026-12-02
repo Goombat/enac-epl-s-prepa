@@ -172,7 +172,7 @@ input,select,textarea{font-family:inherit;outline:none}
 /* Subject progress */
 .subject-progress{padding:24px}
 .subject-bar{margin-bottom:16px}
-.subject-bar-header{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;font-weight:600}
+.subject-bar-header{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;margin-bottom:6px;font-size:13px;font-weight:600}
 .subject-bar-track{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
 .subject-bar-fill{height:100%;border-radius:4px;transition:width 1s ease;animation:progressFill 1s ease}
 .subject-bar-fill.math{background:linear-gradient(90deg,var(--accent),#0077b6)}
@@ -1118,7 +1118,15 @@ const App = (() => {
         }
       });
     });
-    return { total, answered, correct, pct: total ? Math.round((correct/total)*100) : 0 };
+    const coveragePct = total ? Math.round(answered / total * 100) : 0;
+    const accuracyPct = answered ? Math.round(correct / answered * 100) : 0;
+    const masteredChapters = chapters.filter(chapter => getChapterStats(subjectKey, chapter.id).mastered).length;
+    return {
+      total, answered, correct,
+      pct: total ? Math.round(correct / total * 100) : 0,
+      coveragePct, accuracyPct, masteredChapters, totalChapters: chapters.length,
+      masteryPct: chapters.length ? Math.round(masteredChapters / chapters.length * 100) : 0
+    };
   }
 
   function getChapterStats(subjectKey, chapterId) {
@@ -1129,19 +1137,36 @@ const App = (() => {
       const qid = `${subjectKey}_${chapterId}_${q.id}`;
       if (progress[qid]?.answered) { answered++; if (progress[qid].correct) correct++; }
     });
-    return { total, answered, correct, pct: total ? Math.round((correct/total)*100) : 0 };
+    const coveragePct = total ? Math.round(answered / total * 100) : 0;
+    const accuracyPct = answered ? Math.round(correct / answered * 100) : 0;
+    const minAnswers = Math.min(5, total);
+    return {
+      total, answered, correct,
+      pct: total ? Math.round(correct / total * 100) : 0,
+      coveragePct, accuracyPct,
+      mastered: total > 0 && answered >= minAnswers && coveragePct >= 80 && accuracyPct >= 80
+    };
   }
 
   function getOverallStats() {
     const subjects = getAllSubjects();
-    let total = 0, answered = 0, correct = 0;
+    let total = 0, answered = 0, correct = 0, masteredChapters = 0, totalChapters = 0;
     subjects.forEach(s => {
       const st = getSubjectStats(s.key);
       total += st.total;
       answered += st.answered;
       correct += st.correct;
+      masteredChapters += st.masteredChapters;
+      totalChapters += st.totalChapters;
     });
-    return { total, answered, correct, pct: total ? Math.round((correct/total)*100) : 0 };
+    const coveragePct = total ? Math.round(answered / total * 100) : 0;
+    const accuracyPct = answered ? Math.round(correct / answered * 100) : 0;
+    return {
+      total, answered, correct,
+      pct: total ? Math.round(correct / total * 100) : 0,
+      coveragePct, accuracyPct, masteredChapters, totalChapters,
+      masteryPct: totalChapters ? Math.round(masteredChapters / totalChapters * 100) : 0
+    };
   }
 
   function getProgressForecast(examDate) {
@@ -1267,12 +1292,25 @@ const App = (() => {
     let plan = ls.get(SK.dailyPlan, {});
     if (!plan || plan.date !== today || plan.dailyMinutes !== minutes) {
       const candidates = [];
+      const cards = getAllFlashcards();
+      const flashProgress = getFlashProgress();
+      const chapterCards = new Map();
+      cards.forEach(card => {
+        const key = `${card.subject}_${card.chapterId}`;
+        const record = chapterCards.get(key) || { total: 0, due: 0 };
+        record.total++;
+        const item = flashProgress[card.id];
+        if (item && (!item.dueDate || item.dueDate <= today)) record.due++;
+        chapterCards.set(key, record);
+      });
       getAllSubjects().forEach(subject => getChapters(subject.key).forEach(chapter => {
         const stats = getChapterStats(subject.key, chapter.id);
         const total = stats.total;
         if (!total) return;
-        const coverage = stats.answered / total;
-        const mastery = stats.answered ? stats.correct / stats.answered : 0;
+        const coverage = stats.coveragePct / 100;
+        const mastery = stats.accuracyPct / 100;
+        const review = chapterCards.get(`${subject.key}_${chapter.id}`) || { total: 0, due: 0 };
+        const duePressure = review.total ? review.due / review.total : 0;
         candidates.push({
           subject: subject.key,
           subjectLabel: subject.label,
@@ -1281,12 +1319,16 @@ const App = (() => {
           total,
           answered: stats.answered,
           pct: stats.pct,
-          priority: (1 - coverage) * 0.55 + (1 - mastery) * 0.45
+          coveragePct: stats.coveragePct,
+          accuracyPct: stats.accuracyPct,
+          mastered: stats.mastered,
+          dueCards: review.due,
+          priority: (1 - coverage) * 0.45 + (1 - mastery) * 0.4 + duePressure * 0.15
         });
       }));
       candidates.sort((a, b) => b.priority - a.priority || a.title.localeCompare(b.title, 'fr'));
       const keepToday = plan?.date === today;
-      const remainingChapters = candidates.filter(item => item.answered < Math.min(5, item.total) || item.pct < 80).length;
+      const remainingChapters = candidates.filter(item => !item.mastered).length;
       const daysLeft = settings.examDate ? Math.max(1, daysUntil(settings.examDate)) : Infinity;
       const chaptersPerDay = settings.examDate ? Math.max(1, Math.ceil(remainingChapters / daysLeft)) : 1;
       const focusCount = Math.min(3, chaptersPerDay, Math.max(1, candidates.length));
@@ -1306,8 +1348,6 @@ const App = (() => {
         reviewIds: []
       };
 
-      const cards = getAllFlashcards();
-      const flashProgress = getFlashProgress();
       const dueCards = cards.filter(card => {
         const item = flashProgress[card.id];
         return item && (!item.dueDate || item.dueDate <= today);
@@ -1548,9 +1588,6 @@ const App = (() => {
   function renderDashboard() {
     const settings = getSettings();
     const overall = getOverallStats();
-    const streak = getStreak();
-    const today = localDateKey();
-    const currentStreak = (streak.lastDate === today || streak.lastDate === dateKeyOffset(-1)) ? streak.count : 0;
     const subjects = getAllSubjects();
     const quote = QUOTES[Math.floor(Math.random()*QUOTES.length)];
     const dailyPlan = getDailyPlan();
@@ -1575,8 +1612,8 @@ const App = (() => {
     subjects.forEach(sub => {
       getChapters(sub.key).forEach(ch => {
         const st = getChapterStats(sub.key, ch.id);
-        if (st.answered > 0 && st.pct < 60) {
-          weakChapters.push({ subject: sub.key, subjectLabel: sub.label, chId: ch.id, title: ch.title || ch.name, pct: st.pct });
+        if (!st.mastered && (st.coveragePct < 80 || st.accuracyPct < 80)) {
+          weakChapters.push({ subject: sub.key, subjectLabel: sub.label, chId: ch.id, title: ch.title || ch.name, pct: st.pct, answered: st.answered, coveragePct: st.coveragePct, accuracyPct: st.accuracyPct });
         }
       });
     });
@@ -1587,7 +1624,7 @@ const App = (() => {
 
     // Ring circumference
     const r = 60, c = 2 * Math.PI * r;
-    const offset = c - (overall.pct / 100) * c;
+    const offset = c - (overall.masteryPct / 100) * c;
 
     const missingData = [];
     if (!window.SCIENCE_DATA) missingData.push('Sciences (data-sciences.js)');
@@ -1622,15 +1659,15 @@ const App = (() => {
       <div class="dashboard-grid dashboard-stats">
         <div class="glass-card stat-card">
           <div class="stat-icon blue"><i class="fas fa-question-circle"></i></div>
-          <div class="stat-info"><h3>${overall.answered}</h3><p>Questions répondues</p></div>
+          <div class="stat-info"><h3>${overall.coveragePct}%</h3><p>Couverture de la banque · ${overall.answered}/${overall.total}</p></div>
         </div>
         <div class="glass-card stat-card">
           <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
-          <div class="stat-info"><h3>${overall.pct}%</h3><p>Taux de réussite</p></div>
+          <div class="stat-info"><h3>${overall.answered ? `${overall.accuracyPct}%` : '—'}</h3><p>Réussite des réponses · ${overall.correct}/${overall.answered}</p></div>
         </div>
         <div class="glass-card stat-card">
-          <div class="stat-icon orange"><i class="fas fa-fire"></i></div>
-          <div class="stat-info"><h3>${currentStreak}</h3><p>Jours consécutifs</p></div>
+          <div class="stat-icon orange"><i class="fas fa-graduation-cap"></i></div>
+          <div class="stat-info"><h3>${overall.masteredChapters}/${overall.totalChapters}</h3><p>Chapitres maîtrisés</p></div>
         </div>
         <div class="glass-card stat-card">
           <div class="stat-icon red"><i class="fas fa-graduation-cap"></i></div>
@@ -1642,16 +1679,16 @@ const App = (() => {
 
       <div class="dashboard-grid">
         <div class="glass-card progress-ring-container no-hover">
-          <h3 style="font-size:16px;font-weight:700;margin-bottom:16px">Progression globale</h3>
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:16px">Chapitres maîtrisés</h3>
           <div class="progress-ring">
             <svg width="140" height="140">
               <circle class="bg" cx="70" cy="70" r="${r}"></circle>
               <circle class="fg" cx="70" cy="70" r="${r}"
                 stroke-dasharray="${c}" stroke-dashoffset="${offset}"></circle>
             </svg>
-            <div class="pct">${overall.pct}%</div>
+            <div class="pct">${overall.masteryPct}%</div>
           </div>
-          <div style="font-size:13px;color:var(--text-muted)">${overall.correct}/${overall.total} questions réussies</div>
+          <div style="font-size:13px;color:var(--text-muted)">${overall.masteredChapters}/${overall.totalChapters} chapitres validés</div>
         </div>
 
         <div class="glass-card subject-progress no-hover">
@@ -1660,10 +1697,10 @@ const App = (() => {
             <div class="subject-bar">
               <div class="subject-bar-header">
                 <span>${s.label}</span>
-                <span>${s.stats.pct}% (${s.stats.correct}/${s.stats.total})</span>
+                <span>Couverture ${s.stats.coveragePct}% · Réussite ${s.stats.answered ? `${s.stats.accuracyPct}%` : '—'} · Chapitres ${s.stats.masteredChapters}/${s.stats.totalChapters}</span>
               </div>
               <div class="subject-bar-track">
-                <div class="subject-bar-fill ${colorMap[s.key]||'blue'}" style="width:${s.stats.pct}%"></div>
+                <div class="subject-bar-fill ${colorMap[s.key]||'blue'}" style="width:${s.stats.coveragePct}%"></div>
               </div>
             </div>`).join('')}
         </div>
@@ -1688,11 +1725,11 @@ const App = (() => {
       <div class="dashboard-grid">
         ${weakChapters.length ? `
         <div class="glass-card weak-areas no-hover">
-          <h3><i class="fas fa-exclamation-triangle" style="color:var(--warning)"></i> Points faibles</h3>
+          <h3><i class="fas fa-bullseye" style="color:var(--warning)"></i> Priorités de révision</h3>
           ${weakChapters.slice(0,5).map(w => `
             <div class="weak-item">
               <span>${w.subjectLabel} – ${w.title}</span>
-              <span class="weak-score">${w.pct}%</span>
+              <span class="weak-score">Parcours ${w.coveragePct}% · Réussite ${w.answered ? `${w.accuracyPct}%` : 'à mesurer'}</span>
               <button onclick="App.openChapter('${w.subject}','${w.chId}')">Réviser</button>
             </div>`).join('')}
         </div>` : ''}
@@ -2173,8 +2210,10 @@ const App = (() => {
       exams.slice().reverse().forEach(e => {
         const d = new Date(e.date).toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
         const color = e.score >= 14 ? 'var(--success)' : e.score >= 10 ? 'var(--warning)' : 'var(--error)';
+        const chapterResults = Array.isArray(e.chapterResults) ? e.chapterResults : [];
+        const chapterDetails = chapterResults.length ? `<details style="margin-top:8px;font-size:12px;color:var(--text-muted)"><summary>Résultats par chapitre</summary><ul style="margin:8px 0 0 18px">${chapterResults.map(item => `<li>${escapeHTML(item.title)} · ${item.correct}/${item.graded} bonnes réponses (${item.accuracyPct}%)</li>`).join('')}</ul></details>` : '';
         historyHTML += `<div class="glass-card exam-history-item">
-          <div><strong>${escapeHTML(e.subject)}</strong><div style="font-size:12px;color:var(--text-muted)">${d}</div></div>
+          <div><strong>${escapeHTML(e.subject)}</strong><div style="font-size:12px;color:var(--text-muted)">${d}</div>${chapterDetails}</div>
           <div class="exam-hist-score" style="color:${color}">${e.score}/20</div>
         </div>`;
       });
@@ -2404,6 +2443,13 @@ const App = (() => {
     let correctCount = 0;
     let incorrectCount = 0;
     let totalGraded = 0;
+    const examChapterMap = new Map();
+    state.examQuestions.forEach(q => {
+      const key = q.chapterId || 'unknown';
+      const item = examChapterMap.get(key) || { chapterId: key, title: q.chapterTitle || key, total: 0, graded: 0, correct: 0 };
+      item.total++;
+      examChapterMap.set(key, item);
+    });
 
     state.examQuestions.forEach((q, idx) => {
       const userAns = state.examAnswers[idx];
@@ -2425,6 +2471,11 @@ const App = (() => {
 
       const userArr = Array.isArray(userAns) ? userAns : [userAns];
       const isCorrect = userArr.length === correctIndices.size && userArr.every(i => correctIndices.has(i));
+      const chapterResult = examChapterMap.get(q.chapterId || 'unknown');
+      if (chapterResult) {
+        chapterResult.graded++;
+        if (isCorrect) chapterResult.correct++;
+      }
       if (isCorrect) correctCount++;
       else incorrectCount++;
     });
@@ -2444,7 +2495,11 @@ const App = (() => {
       correct: correctCount,
       incorrect: incorrectCount,
       total: neededToAnswer,
-      graded: totalGraded
+      graded: totalGraded,
+      chapterResults: [...examChapterMap.values()].filter(item => item.graded > 0).map(item => ({
+        ...item,
+        accuracyPct: Math.round(item.correct / item.graded * 100)
+      }))
     };
     const exams = getExams();
     exams.push(examRecord);
@@ -2474,6 +2529,7 @@ const App = (() => {
           <div class="exam-detail-row"><span>Taux de réussite</span><strong>${neededToAnswer?Math.round((correctCount/neededToAnswer)*100):0}%</strong></div>
           <div class="exam-detail-row"><span>Temps utilisé</span><strong>${formatTimeUsed(7200 - state.examTimeLeft)}</strong></div>
         </div>
+        ${examRecord.chapterResults.length ? `<details class="glass-card no-hover" style="padding:20px;text-align:left;margin-top:12px"><summary style="font-weight:600;cursor:pointer">Résultats par chapitre du programme</summary><div style="margin-top:12px">${examRecord.chapterResults.map(item => `<div class="exam-detail-row"><span>${escapeHTML(item.title)} · ${item.graded}/${item.total} traitées</span><strong>${item.accuracyPct}%</strong></div>`).join('')}</div></details>` : ''}
         <button class="start-exam-btn" onclick="App.navigateTo('exam')" style="margin-top:24px">
           <i class="fas fa-arrow-left"></i> Retour aux examens
         </button>
@@ -2509,8 +2565,9 @@ const App = (() => {
         bars += `<div class="bar-row">
           <div class="bar-label" title="${ch.title||ch.name}">${ch.title||ch.name}</div>
           <div class="bar-track">
-            <div class="bar-fill ${colorMap[sub.key]||'blue'}" style="width:${Math.max(st.pct,2)}%">${st.pct > 10 ? st.pct+'%' : ''}</div>
+            <div class="bar-fill ${st.mastered ? 'green' : colorMap[sub.key]||'blue'}" style="width:${Math.max(st.coveragePct,2)}%">${st.coveragePct > 10 ? `${st.coveragePct}% parcouru` : ''}</div>
           </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Réussite ${st.answered ? `${st.accuracyPct}%` : 'à mesurer'} · ${st.mastered ? 'Chapitre validé' : 'À consolider'}</div>
         </div>`;
       });
       chapterBarsHTML += `<div class="glass-card chart-card no-hover">
@@ -2553,13 +2610,25 @@ const App = (() => {
       });
     }
 
+    const examChapterPerformance = new Map();
+    exams.forEach(exam => (Array.isArray(exam.chapterResults) ? exam.chapterResults : []).forEach(item => {
+      const key = `${exam.subjectKey || exam.subject}_${item.chapterId || item.title}`;
+      const result = examChapterPerformance.get(key) || { title: item.title, graded: 0, correct: 0 };
+      result.graded += Number(item.graded) || 0;
+      result.correct += Number(item.correct) || 0;
+      examChapterPerformance.set(key, result);
+    }));
+    const examChapterRows = [...examChapterPerformance.values()].sort((a,b) =>
+      (a.graded ? a.correct / a.graded : 0) - (b.graded ? b.correct / b.graded : 0)
+    );
+
     // Strongest / Weakest
     let chapterRankings = [];
     subjects.forEach(sub => {
       getChapters(sub.key).forEach(ch => {
         const st = getChapterStats(sub.key, ch.id);
         if (st.answered > 0) {
-          chapterRankings.push({ title: `${sub.label} – ${ch.title||ch.name}`, pct: st.pct });
+          chapterRankings.push({ title: `${sub.label} – ${ch.title||ch.name}`, pct: st.pct, coveragePct: st.coveragePct, accuracyPct: st.accuracyPct, mastered: st.mastered });
         }
       });
     });
@@ -2569,14 +2638,19 @@ const App = (() => {
 
     page.innerHTML = `
       <h1 style="font-size:28px;font-weight:700;margin-bottom:24px"><i class="fas fa-chart-bar"></i> Statistiques</h1>
+      <p style="color:var(--text-muted);margin:-12px 0 22px">Un chapitre est validé quand au moins 80 % de ses questions sont parcourues avec 80 % de réussite ; les chapitres courts doivent être entièrement traités.</p>
       <div class="dashboard-grid" style="margin-bottom:24px">
         <div class="glass-card stat-big no-hover">
-          <div class="number" style="color:var(--accent)">${overall.answered}</div>
-          <div class="label">Questions répondues</div>
+          <div class="number" style="color:var(--accent)">${overall.coveragePct}%</div>
+          <div class="label">Couverture · ${overall.answered}/${overall.total} questions</div>
         </div>
         <div class="glass-card stat-big no-hover">
-          <div class="number" style="color:var(--success)">${overall.pct}%</div>
-          <div class="label">Taux de réussite</div>
+          <div class="number" style="color:var(--success)">${overall.answered ? `${overall.accuracyPct}%` : '—'}</div>
+          <div class="label">Réussite · ${overall.correct}/${overall.answered} réponses</div>
+        </div>
+        <div class="glass-card stat-big no-hover">
+          <div class="number" style="color:var(--warning)">${overall.masteredChapters}/${overall.totalChapters}</div>
+          <div class="label">Chapitres maîtrisés</div>
         </div>
         <div class="glass-card stat-big no-hover">
           <div class="number" style="color:var(--warning)">${exams.length}</div>
@@ -2607,12 +2681,22 @@ const App = (() => {
           <div class="bar-chart">${examBarsHTML}</div>
         </div>` : ''}
 
+        ${examChapterRows.length ? `<div class="glass-card chart-card no-hover">
+          <h3><i class="fas fa-book-open"></i> Compétences observées en examen</h3>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Réussite cumulée par chapitre sur les examens blancs enregistrés.</p>
+          <div class="bar-chart">${examChapterRows.map(item => {
+            const pct = Math.round(item.correct / item.graded * 100);
+            return `<div class="bar-row"><div class="bar-label">${escapeHTML(item.title)}</div><div class="bar-track"><div class="bar-fill ${pct >= 80 ? 'green' : pct >= 50 ? 'orange' : 'red'}" style="width:${Math.max(pct,2)}%">${pct}%</div></div><small>${item.correct}/${item.graded} réponses justes</small></div>`;
+          }).join('')}</div>
+        </div>` : ''}
+
         ${strongest.length ? `<div class="glass-card chart-card no-hover">
           <h3><i class="fas fa-trophy" style="color:var(--success)"></i> Points forts</h3>
           <div class="bar-chart">
             ${strongest.map(c => `<div class="bar-row">
               <div class="bar-label">${c.title}</div>
-              <div class="bar-track"><div class="bar-fill green" style="width:${c.pct}%">${c.pct}%</div></div>
+              <div class="bar-track"><div class="bar-fill ${c.mastered ? 'green' : 'blue'}" style="width:${c.coveragePct}%">${c.coveragePct}% parcouru</div></div>
+              <small>Réussite ${c.accuracyPct}%</small>
             </div>`).join('')}
           </div>
         </div>` : ''}
@@ -2622,7 +2706,8 @@ const App = (() => {
           <div class="bar-chart">
             ${weakest.map(c => `<div class="bar-row">
               <div class="bar-label">${c.title}</div>
-              <div class="bar-track"><div class="bar-fill red" style="width:${Math.max(c.pct,2)}%">${c.pct}%</div></div>
+              <div class="bar-track"><div class="bar-fill red" style="width:${Math.max(c.coveragePct,2)}%">${c.coveragePct}% parcouru</div></div>
+              <small>Réussite ${c.accuracyPct}%</small>
             </div>`).join('')}
           </div>
         </div>` : ''}
@@ -2647,6 +2732,7 @@ const App = (() => {
               id: `flash_${sub.key}_${ch.id}_${fc.id || `fc${i}`}`,
               subject: sub.key,
               subjectLabel: sub.label,
+              chapterId: ch.id,
               chapter: ch.title || ch.name,
               front,
               back
@@ -2828,6 +2914,7 @@ const App = (() => {
   function renderSettings() {
     const page = $('#page-settings');
     const settings = getSettings();
+    const cloudConfig = getCloudConfig();
 
     page.innerHTML = `
       <h1 style="font-size:28px;font-weight:700;margin-bottom:24px"><i class="fas fa-cog"></i> Paramètres</h1>
@@ -2867,6 +2954,10 @@ const App = (() => {
         <div class="glass-card settings-group no-hover">
           <h3><i class="fas fa-cloud"></i> Compte et sauvegarde Cloud</h3>
           <p>Connectez-vous avec GitHub ou Google. Votre progression sera synchronisée sur vos appareils.</p>
+          <div class="setting-row">
+            <div class="setting-label">Synchronisation automatique<span>Envoyer les changements après leur enregistrement local</span></div>
+            <div class="toggle-switch ${cloudConfig.autoSync?'active':''}" id="cloudAutoToggle" onclick="App.toggleAutoSync()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.toggleAutoSync();}" role="switch" aria-checked="${cloudConfig.autoSync}" aria-label="Synchronisation automatique" tabindex="0"></div>
+          </div>
           <div class="data-actions" style="margin-top:12px;flex-wrap:wrap">
 <button class="data-btn" onclick="App.loginCloud()"><i class="fab fa-github"></i> Se connecter avec GitHub</button><button class="data-btn" onclick="App.loginCloud('google')"><i class="fab fa-google"></i> Se connecter avec Google</button>
             <button class="danger-btn" onclick="App.logoutCloud()"><i class="fas fa-right-from-bracket"></i> Se déconnecter</button>
@@ -3623,14 +3714,7 @@ const App = (() => {
   function renderTree() {
     const page = $('#page-tree');
     const subjects = getAllSubjects();
-    let totalAll = 0, correctAll = 0;
-    subjects.forEach(s => {
-      const st = getSubjectStats(s.key);
-      totalAll += st.total;
-      correctAll += st.correct;
-    });
-    const globalPct = totalAll ? Math.round((correctAll / totalAll) * 100) : 0;
-
+    const overall = getOverallStats();
     let branchesHtml = '';
     subjects.forEach(sub => {
       const st = getSubjectStats(sub.key);
@@ -3641,7 +3725,7 @@ const App = (() => {
         const cst = getChapterStats(sub.key, ch.id);
         let statusCls = 'status-none';
         let color = '#e74c3c';
-        if (cst.pct >= 80) { statusCls = 'status-mastered'; color = '#2ecc71'; }
+        if (cst.mastered) { statusCls = 'status-mastered'; color = '#2ecc71'; }
         else if (cst.pct >= 50) { statusCls = 'status-advanced'; color = '#00b4d8'; }
         else if (cst.answered > 0) { statusCls = 'status-started'; color = '#f39c12'; }
 
@@ -3649,12 +3733,12 @@ const App = (() => {
           <div class="tree-node ${statusCls}" onclick="App.openChapter('${sub.key}','${ch.id}')">
             <div class="tree-node-top">
               <span class="tree-node-name">${ch.icon || '📄'} ${ch.name || ch.title || ch.id}</span>
-              <span class="tree-node-badge" style="color:${color}">${cst.pct}%</span>
+              <span class="tree-node-badge" style="color:${color}">${cst.mastered ? 'Validé' : `${cst.pct}% maîtrise`}</span>
             </div>
             <div class="tree-node-bar">
               <div class="tree-node-fill" style="width:${cst.pct}%;background:${color}"></div>
             </div>
-            <div class="tree-node-sub">${cst.correct}/${cst.total} maîtrisées • ${cst.answered} tentées</div>
+            <div class="tree-node-sub">Parcours ${cst.coveragePct}% · Réussite ${cst.accuracyPct}% · ${cst.answered}/${cst.total} répondues</div>
           </div>`;
       });
 
@@ -3662,7 +3746,7 @@ const App = (() => {
         <div class="tree-branch">
           <div class="tree-branch-head">
             <div class="tree-branch-title"><span>${iconMap[sub.key] || '📚'}</span> ${sub.label}</div>
-            <div class="tree-branch-pct">${st.pct}%</div>
+          <div class="tree-branch-pct">${st.masteredChapters}/${st.totalChapters} validés</div>
           </div>
           <div class="tree-nodes">${nodesHtml}</div>
         </div>`;
@@ -3681,7 +3765,7 @@ const App = (() => {
       </div>
       <div class="tree-root-card">
         <h2>✈️ Objectif ENAC EPL/S</h2>
-        <p>Maîtrise globale : <strong>${globalPct}%</strong> (${correctAll}/${totalAll} questions)</p>
+        <p>Chapitres maîtrisés : <strong>${overall.masteredChapters}/${overall.totalChapters}</strong> · Couverture de la banque : ${overall.coveragePct}%</p>
       </div>
       <div class="tree-branches">${branchesHtml}</div>`;
   }
