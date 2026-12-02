@@ -1588,6 +1588,7 @@ const App = (() => {
   function renderDashboard() {
     const settings = getSettings();
     const overall = getOverallStats();
+    const currentStreak = Math.max(0, Number(getStreak()?.count) || 0);
     const subjects = getAllSubjects();
     const quote = QUOTES[Math.floor(Math.random()*QUOTES.length)];
     const dailyPlan = getDailyPlan();
