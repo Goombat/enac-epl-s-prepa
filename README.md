@@ -8,7 +8,10 @@ Application web locale de révision complète pour le concours **ENAC EPL/S** (*
 - **Physique (Programme MPSI)** : 13 chapitres, 223 QCM corrigés (0–2 bonnes réponses, sans calculatrice), dont 26 questions de niveau 3.
 - **Anglais (Général & Aéronautique)** : 14 chapitres, 229 QCM corrigés (1 bonne réponse parmi 5).
 - **Total** : 709 QCM, dont 66 questions de niveau 3 ; deux QCM de sciences ont la réponse E comme seule bonne réponse.
-- **Fonctionnalités** : tableau de bord, planning quotidien adaptatif, arbre de progression, fiches de cours (KaTeX), flashcards à répétition espacée, examens blancs chronométrés (2h), statistiques, export/import JSON, sauvegarde locale et **synchronisation Appwrite Cloud avec connexion GitHub ou Google**. L’application est installable et utilisable hors ligne après son premier chargement.
+- **Référentiel officiel** : cartographie de 38 domaines (PCSI maths, MPSI physique-chimie et anglais ENAC), avec correspondances aux chapitres existants et lacunes signalées. Ces rapprochements par chapitre ne certifient pas la couverture capacité par capacité.
+- **Fonctionnalités** : tableau de bord centré sur le programme officiel, planning adaptatif avec priorité ENAC et révisions générales, suivi des lacunes, arbre de progression, fiches de cours (KaTeX), 293 cartes de rappel à répétition espacée, examens blancs chronométrés (2h), statistiques, export/import JSON, sauvegarde locale et **synchronisation Appwrite Cloud avec connexion GitHub ou Google**. L’application est installable et utilisable hors ligne après son premier chargement.
+
+Le tableau « Programme officiel » distingue la présence de cours et de QCM, les lacunes identifiées, la réussite aux questions et la maîtrise validée (au moins cinq questions, 80 % de réussite sur deux jours). Cette mesure reste indicative tant que les questions ne sont pas reliées une à une aux capacités. Les quatre thèmes MPSI, dont la chimie, sont au programme pour tous ; plusieurs lacunes de cours et de QCM restent visibles. Les capacités expérimentales ne se valident pas par QCM papier.
 
 ---
 

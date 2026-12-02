@@ -3620,9 +3620,9 @@ window.SCIENCE_DATA = {
           {
             id: "phys_thermo_7",
             question: "Laquelle de ces équations correspond à la loi de Laplace pour une transformation adiabatique réversible d'un GP ?",
-            options: ["A) \\(PV^\\gamma = \\text{cste}\\)", "B) \\(TV^{\\gamma-1} = \\text{cste}\\)", "C) \\(PV = \\text{cste}\\)", "D) \\(T^\\gamma P^{1-\\gamma} = \\text{cste}\\)", "E) Aucune de ces réponses"],
+            options: ["A) \\(PV^\\gamma = \\text{cste}\\)", "B) \\(TV^{\\gamma-1} = \\text{cste}\\)", "C) \\(PV = \\text{cste}\\)", "D) \\(T^\\gamma P^{\\gamma-1} = \\text{cste}\\)", "E) Aucune de ces réponses"],
             correct: [0, 1],
-            explanation: "\\(PV^\\gamma = \\text{cste}\\) et \\(TV^{\\gamma-1} = \\text{cste}\\) (ainsi que D : \\(T^\\gamma P^{1-\\gamma} = \\text{cste}\\)) sont les formes équivalentes des lois de Laplace.",
+            explanation: "\\(PV^\\gamma = \\text{cste}\\) et \\(TV^{\\gamma-1} = \\text{cste}\\) sont deux formes équivalentes de la loi de Laplace. En utilisant \\(PV=nRT\\), une troisième forme est \\(T^\\gamma P^{1-\\gamma}=\\text{cste}\\) ; l’option D inverse l’exposant de \\(P\\).",
             difficulty: 1,
             tags: ["laplace"],
             formula: true
@@ -4352,10 +4352,10 @@ window.SCIENCE_DATA = {
           },
           {
             id: "phys_fl_6",
-            question: "Le principe de la portance d'une aile d'avion s'explique notamment par une vitesse d'écoulement :",
-            options: ["A) Plus grande sur l'extrados (au-dessus), donc pression plus faible", "B) Plus grande sur l'intrados (en-dessous), donc pression plus faible", "C) Nulle sur l'extrados", "D) Égale dessus et dessous", "E) Aucune de ces réponses"],
+            question: "Dans un modèle d'écoulement incompressible, parfait et stationnaire autour d'un profil, si la vitesse locale est plus grande sur l'extrados que sur l'intrados à même altitude, Bernoulli prédit :",
+            options: ["A) Une pression statique plus faible sur l'extrados", "B) Une pression statique plus forte sur l'extrados", "C) Des pressions statiques égales", "D) Une pression dynamique nulle sur l'extrados", "E) Aucune de ces réponses"],
             correct: [0],
-            explanation: "Dans le modèle simplifié du QCM, une vitesse plus élevée au-dessus correspond à une pression statique plus faible. La portance réelle dépend de toute la répartition de pression autour de l'aile et de la déviation de l'air ; Bernoulli seul n'en donne pas l'explication complète.",
+            explanation: "À altitude égale, Bernoulli donne P + ½ρv² = constante : si la vitesse locale est plus grande sur l'extrados dans les hypothèses indiquées, la pression statique y est plus faible. Cette relation ne détermine pas pourquoi le champ de vitesse prend cette forme ; Bernoulli seul ne constitue donc pas une explication complète de la portance.",
             difficulty: 1,
             tags: ["aérodynamique", "bernoulli"],
             formula: false
