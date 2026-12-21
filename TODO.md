@@ -1,5 +1,19 @@
 # Audit et suite à donner
 
+## Mise à jour locale du 21 décembre 2026
+
+- [x] Ajouter des cours introductifs et des exercices de physique-chimie pour les domaines signalés, ainsi que des questions de synthèse.
+- [x] Suivre les questions attribuées aux domaines et distinguer les domaines encore partiels.
+- [x] Exploiter les résultats des examens, les erreurs récurrentes et les rappels dans le planning. Mesurer les temps des nouvelles réponses.
+- [x] Fusionner les sauvegardes distantes modifiées avant l’envoi et conserver les résultats de révision générale.
+- [x] Séparer les styles et le script principal de la page HTML. Vérifier la structure des 749 questions.
+- [x] Ajouter un texte anglais daté sur une mission spatiale à partir d’une publication ESA.
+- [ ] Relire chaque capacité MPSI et chaque attribution de question avec les programmes officiels. Développer les cours et exercices encore partiels, particulièrement en chimie.
+- [ ] Terminer la relecture scientifique des QCM de physique et la comparaison aux annales officielles.
+- [ ] Actualiser les textes d’anglais avec des sources datées et vérifier la notice de la prochaine session.
+- [ ] Tester la connexion et les modifications sur deux appareils avec un compte Appwrite de test. La fusion avant envoi ne garantit pas l’absence de collision lors d’écritures simultanées.
+- [ ] Publier les fichiers après validation de la version locale.
+
 > Le dossier contient une application de préparation au concours ENAC EPL/S. Le plan proposé s’appuie sur les chapitres et questions effectivement présents dans les données locales.
 
 ## Corrections appliquées

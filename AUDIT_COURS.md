@@ -1,5 +1,9 @@
 # Audit pédagogique des cours
 
+## Mise à jour locale du 21 décembre 2026
+
+Des compléments introductifs de physique-chimie, cinq exercices de synthèse et deux questions de compréhension anglaise portent la banque à 749 QCM. Les domaines marqués partiels restent signalés comme tels. Les liens de certaines questions anciennes sont établis au niveau du domaine et demandent une validation pédagogique individuelle. Le contrôle automatique porte sur la structure des données, avec une vérification du programme et de la syntaxe. La relecture scientifique exhaustive et la confrontation aux annales restent à terminer.
+
 ## Verdict
 
 Les cours et QCM ont été largement enrichis pour couvrir les grands axes des programmes **PCSI (Mathématiques)**, **MPSI (Physique)** et **Anglais ENAC** : le site regroupe désormais **15 chapitres de mathématiques (257 QCM)**, **13 chapitres de physique (223 QCM)** et **14 chapitres d’anglais (229 QCM)**, soit **709 QCM corrigés**, dont **66 de niveau 3**.

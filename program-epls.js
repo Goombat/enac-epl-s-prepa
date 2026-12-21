@@ -3,6 +3,7 @@
    rapprochement éditorial, pas une validation officielle de leur contenu. */
 window.ENAC_SYLLABUS = {
   sources: [
+    {label:'Calendrier officiel ENAC EPL/S 2027', url:'https://concours.enac.fr/calendrier/concours/13648'},
     {label:'Notice officielle ENAC EPL/S 2026', url:'https://concours.enac.fr/concours/c13608/N_fr_NOTICE_EPLS_2026.pdf'},
     {label:'Programme officiel de mathématiques PCSI', url:'https://www.education.gouv.fr/sites/default/files/imported_files/document/programme-PCSI_252454.pdf'},
     {label:'Programme officiel de physique-chimie MPSI', url:'https://www.education.gouv.fr/sites/default/files/document/BOSPE1_MESRI_1378831.pdf-293100.pdf'}

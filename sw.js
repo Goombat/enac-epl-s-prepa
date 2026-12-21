@@ -1,9 +1,13 @@
-const CACHE_NAME = 'enac-epl-shell-v10';
+const CACHE_NAME = 'enac-epl-shell-v13';
 const APP_FILES = [
   './',
   './index.html',
+  './app.css',
+  './app.js',
   './data-sciences.js',
   './data-sciences-niveau3.js',
+  './data-physique-complements.js',
+  './data-synthese.js',
   './data-english.js',
   './program-epls.js',
   './data-review-cards.js',

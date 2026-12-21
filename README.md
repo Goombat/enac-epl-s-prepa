@@ -1,17 +1,32 @@
 # ENAC EPL/S — Prépa Concours
 
-Application web locale de révision complète pour le concours **ENAC EPL/S** (*Élève Pilote de Ligne — Voie Scientifique*).
+Application web locale de révision pour le concours **ENAC EPL/S** (*Élève Pilote de Ligne — Voie Scientifique*).
 
 ## Contenu pédagogique
 
 - **Mathématiques (Programme PCSI)** : 15 chapitres, 257 QCM corrigés (0–2 bonnes réponses, sans calculatrice), dont 30 questions de niveau 3.
 - **Physique (Programme MPSI)** : 13 chapitres, 223 QCM corrigés (0–2 bonnes réponses, sans calculatrice), dont 26 questions de niveau 3.
 - **Anglais (Général & Aéronautique)** : 14 chapitres, 229 QCM corrigés (1 bonne réponse parmi 5).
-- **Total** : 709 QCM, dont 66 questions de niveau 3 ; deux QCM de sciences ont la réponse E comme seule bonne réponse.
+- **Total** : 749 QCM après ajout des compléments, des exercices de synthèse et de deux questions de compréhension anglaise fondées sur une publication ESA de septembre 2026. Le nombre peut être contrôlé avec `node check-content.js`.
 - **Référentiel officiel** : cartographie de 38 domaines (PCSI maths, MPSI physique-chimie et anglais ENAC), avec correspondances aux chapitres existants et lacunes signalées. Ces rapprochements par chapitre ne certifient pas la couverture capacité par capacité.
 - **Fonctionnalités** : tableau de bord centré sur le programme officiel, planning adaptatif avec priorité ENAC et révisions générales, suivi des lacunes, arbre de progression, fiches de cours (KaTeX), 293 cartes de rappel à répétition espacée, examens blancs chronométrés (2h), statistiques, export/import JSON, sauvegarde locale et **synchronisation Appwrite Cloud avec connexion GitHub ou Google**. L’application est installable et utilisable hors ligne après son premier chargement.
 
-Le tableau « Programme officiel » distingue la présence de cours et de QCM, les lacunes identifiées, la réussite aux questions et la maîtrise validée (au moins cinq questions, 80 % de réussite sur deux jours). Cette mesure reste indicative tant que les questions ne sont pas reliées une à une aux capacités. Les quatre thèmes MPSI, dont la chimie, sont au programme pour tous ; plusieurs lacunes de cours et de QCM restent visibles. Les capacités expérimentales ne se valident pas par QCM papier.
+Le tableau « Programme officiel » distingue la présence de cours et de QCM, les lacunes identifiées et les questions attribuées au domaine. La validation indicative demande cinq questions distinctes, 80 % de réussite et deux jours de travail. Les domaines encore partiels ne sont pas validés. Les quatre thèmes MPSI, dont la chimie, sont au programme pour tous. Les capacités expérimentales exigent une pratique réelle.
+
+Le planning tient compte des erreurs récurrentes, des rappels dus et des résultats des derniers examens blancs. Les temps de réponse sont enregistrés pour les nouvelles tentatives. Les fiches portent sur des connaissances de cours et ne sont pas générées à partir des QCM.
+
+## Maintenance locale
+
+La page `index.html` charge les styles dans `app.css` et les interactions dans `app.js`. Les compléments sont dans `data-physique-complements.js` et les exercices de synthèse dans `data-synthese.js`. Les données sont chargées avant `app.js` dans l’ordre indiqué dans la page.
+
+```powershell
+node check-content.js
+node check-logic.js
+node --check app.js
+node --check sw.js
+```
+
+Le contrôle vérifie la structure et les identifiants des questions, les liens au programme et la syntaxe du script. Il ne valide pas les solutions scientifiques. Avant publication, augmenter la version du cache dans `sw.js` si les ressources changent. La synchronisation lit et fusionne une sauvegarde distante modifiée avant l’envoi. Deux écritures strictement simultanées restent susceptibles de se chevaucher en l’absence de verrou côté serveur. Un essai réel avec deux appareils reste à effectuer.
 
 ---
 
