@@ -38,7 +38,7 @@ Pour comparer le candidat à la version publiée sans toucher aux données de pr
 git worktree add --detach ..\baseline-preview <SHA-publié>
 ```
 
-Dans le worktree baseline uniquement, videz `endpoint`, `projectId`, `databaseId` et `tableId` dans `appwrite-config.js` afin d’empêcher tout accès au compte ou aux données Appwrite. Ne validez pas cette modification locale.
+Dans le worktree baseline uniquement, videz `endpoint`, `projectId`, `databaseId` et `tableId` dans `appwrite-config.js`, puis désactivez localement le bouton et le gestionnaire d’importation de sauvegarde. Ces protections empêchent tout accès Appwrite ou import accidentel de données de production ; ne validez pas ces modifications locales.
 
 Dans deux fenêtres de terminal distinctes, démarrez un serveur depuis chaque dossier :
 
@@ -50,7 +50,7 @@ python -m http.server 8766 --bind 127.0.0.1
 python -m http.server 8767 --bind 127.0.0.1
 ```
 
-Ouvrez `http://127.0.0.1:8766/?review=1` pour le candidat et `http://127.0.0.1:8767/` pour le baseline. Les ports différents isolent leur stockage navigateur. Le mode candidat bloque la connexion, la synchronisation Appwrite et l’importation de sauvegardes ; utilisez uniquement des données fictives. Le candidat porte le libellé `v1.1.0`, tandis que la version publiée actuelle est `v1.0`. Consultez `PROJECT_STATUS.md` pour les révisions, limites connues et validations restantes.
+Ouvrez `http://127.0.0.1:8766/?review=1` pour le candidat et `http://127.0.0.1:8767/` pour le baseline. Les ports différents isolent leur stockage navigateur. Les deux aperçus locaux bloquent l’accès Appwrite et l’importation de sauvegardes ; utilisez uniquement des données fictives. Le candidat porte le libellé `v1.1.0`, tandis que la version publiée actuelle est `v1.0`. Consultez `PROJECT_STATUS.md` pour les révisions, limites connues et validations restantes.
 
 ---
 

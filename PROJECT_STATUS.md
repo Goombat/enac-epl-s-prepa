@@ -13,7 +13,7 @@
 - Integration branch: `review/codex-749`
 - Candidate app snapshot: `db29b8bde2660408aaeead33e83c19af3dc52afb`
 - Candidate label: `v1.1.0`; local review URL: `http://127.0.0.1:8766/?review=1`
-- Local published-baseline preview: `http://127.0.0.1:8767/` (detached worktree at the live `main` commit; local Appwrite config blanked)
+- Local published-baseline preview: `http://127.0.0.1:8767/` (detached worktree at the live `main` commit; local Appwrite access and backup import disabled)
 - Publication state: not approved, not deployed to Pages
 - Candidate application snapshot and review workflow documentation/checks are committed on the local review branch.
 - Pull request: [draft #3](https://github.com/Goombat/enac-epl-s-prepa/pull/3); no merge or publication has occurred.
