@@ -28,6 +28,12 @@ node --check sw.js
 
 Le contrôle vérifie la structure et les identifiants des questions, les liens au programme et la syntaxe du script. Il ne valide pas les solutions scientifiques. Avant publication, augmenter la version du cache dans `sw.js` si les ressources changent. La synchronisation lit et fusionne une sauvegarde distante modifiée avant l’envoi. Deux écritures strictement simultanées restent susceptibles de se chevaucher en l’absence de verrou côté serveur. Un essai réel avec deux appareils reste à effectuer.
 
+## Workflow de revue et publication
+
+`main` est la version publiée sur GitHub Pages. Le candidat actuel est conservé sur `review/codex-749` ; chaque agent travaille dans un worktree et une branche `agent/<outil>/<tâche>`, puis ouvre une pull request vers cette branche de revue. Les contrôles automatisés sont définis dans `.github/workflows/validate.yml`. Aucune modification n’est publiée sans approbation explicite.
+
+Pour prévisualiser le candidat sans toucher aux données de production, lancez `python -m http.server 8765`, puis ouvrez `http://localhost:8765/?review=1`. Ce mode bloque la connexion et la synchronisation Appwrite ; les données de démonstration restent locales et doivent être fictives. Le candidat porte le libellé `v1.1.0`, tandis que la version publiée actuelle est `v1.0`. Consultez `PROJECT_STATUS.md` pour les révisions, limites connues et validations restantes.
+
 ---
 
 ## Accès web, connexion et synchronisation

@@ -1,0 +1,1 @@
+Read and follow the repository-root `AGENTS.md` before making changes. It defines the source of truth, branch/PR workflow, local preview safeguards, required checks, and the rule that `main` must not be published without explicit user approval.

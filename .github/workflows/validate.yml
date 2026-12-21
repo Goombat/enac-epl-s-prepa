@@ -1,0 +1,28 @@
+name: Validate project
+
+on:
+  pull_request:
+    branches:
+      - main
+      - review/codex-749
+  push:
+    branches:
+      - main
+      - review/codex-749
+      - "agent/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node check-content.js
+      - run: node check-logic.js
+      - run: node --check app.js
+      - run: node --check sw.js

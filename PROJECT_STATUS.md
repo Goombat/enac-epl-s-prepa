@@ -1,0 +1,37 @@
+# Project status
+
+## Published baseline
+
+- URL: https://goombat.github.io/enac-epl-s-prepa/
+- Source: `main`, repository root
+- Live commit: `580264f3542841efac6e2c303bdb0851501c1645`
+- Latest Pages build observed: successful, 2026-12-08
+- Published version label: `v1.0`
+
+## Unpublished candidate
+
+- Integration branch: `review/codex-749`
+- Candidate app snapshot: `db29b8bde2660408aaeead33e83c19af3dc52afb`
+- Candidate label: `v1.1.0`; local review URL: `http://localhost:8765/?review=1`
+- Publication state: not approved, not deployed to Pages
+- Candidate application snapshot: committed; review workflow documentation and automated checks are being added separately.
+- Pull request: not opened yet; the review branch will be pushed only after the setup checks are complete.
+
+## Candidate changes
+
+- Expands the question bank from 709 to 749 QCM and physics from 13 to 21 chapters.
+- Splits the app shell into `index.html`, `app.css`, and `app.js`.
+- Adds adaptive planning, synthesis questions, response-time tracking, and improved backup merging.
+- Adds a local review mode that disables Appwrite login and synchronization.
+
+## Pending work and limitations
+
+- Scientific correctness has not received an exhaustive independent review.
+- Detailed MPSI capacity-by-capacity coverage remains incomplete.
+- Real synchronization between two devices has not been tested.
+- Automated checks cover data structure and selected logic, not scientific validity or live cloud behavior.
+- The local preview starts with isolated browser storage; do not import production user data.
+
+## Integration policy
+
+Keep `main` as the published version. Integrate agent work into `review/codex-749` through pull requests and automated checks. Do not merge to `main` or publish until the user explicitly approves the candidate.
