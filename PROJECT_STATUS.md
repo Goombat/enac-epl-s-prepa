@@ -1,5 +1,10 @@
 # Project status
 
+## Pending image zoom
+
+- The candidate adds image enlargement for course and question illustrations, with keyboard, wheel and touch controls.
+- Desktop and mobile browser checks use a synthetic illustration. No production deployment has been requested.
+
 ## Published release
 
 - URL: https://goombat.github.io/enac-epl-s-prepa/

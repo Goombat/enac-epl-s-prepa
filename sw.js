@@ -1,9 +1,11 @@
-const CACHE_NAME = 'enac-epl-shell-v15';
+const CACHE_NAME = 'enac-epl-shell-v16';
 const APP_FILES = [
   './',
   './index.html',
   './app.css',
   './app.js',
+  './image-zoom.css',
+  './image-zoom.js',
   './data-sciences.js',
   './data-sciences-niveau3.js',
   './data-physique-complements.js',
