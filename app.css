@@ -93,6 +93,13 @@ input,select,textarea{font-family:inherit;outline:none}
   font-size:12px;color:var(--text-dim);text-align:center;
 }
 .app-version{display:block;margin-top:8px;color:var(--text-muted);font-weight:600}
+body.review-mode #setupCloudPrompt,
+body.review-mode #setupCloudActions,
+body.review-mode #cloudSettings,
+body.review-mode #progressImportButton,
+body.review-mode #progressImportFile{display:none!important}
+.review-mode-note{display:none;margin:12px 0;color:var(--text-muted);font-size:13px}
+body.review-mode .review-mode-note{display:block}
 
 /* Mobile toggle */
 .mobile-toggle{

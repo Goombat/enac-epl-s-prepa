@@ -2401,7 +2401,7 @@ const App = (() => {
           </div>
         </div>
 
-        <div class="glass-card settings-group no-hover">
+        <div class="glass-card settings-group no-hover" id="cloudSettings">
           <h3><i class="fas fa-cloud"></i> Compte et sauvegarde Cloud</h3>
           <p>Connectez-vous avec GitHub ou Google. Votre progression sera synchronisée sur vos appareils.</p>
           <div class="setting-row">
@@ -2423,10 +2423,11 @@ const App = (() => {
             <div class="setting-label">Sauvegarder la progression<span>Exporter ou restaurer vos données depuis un fichier JSON</span></div>
             <div class="data-actions">
               <button class="data-btn" onclick="App.exportProgress()"><i class="fas fa-download"></i> Exporter</button>
-              <button class="data-btn" onclick="document.getElementById('progressImportFile').click()"><i class="fas fa-upload"></i> Importer</button>
+              <button class="data-btn" id="progressImportButton" onclick="document.getElementById('progressImportFile').click()"><i class="fas fa-upload"></i> Importer</button>
               <input type="file" id="progressImportFile" accept=".json,application/json" onchange="App.importProgress(this)" hidden>
             </div>
           </div>
+          <p class="review-mode-note" role="note">Aperçu local : utilisez uniquement des données de démonstration. L’importation de sauvegardes est désactivée pour protéger vos données de production.</p>
           <p class="data-status" id="dataStatus" role="status" aria-live="polite"></p>
           <div class="setting-row">
             <div class="setting-label">Réinitialiser la progression<span>Effacer toutes les réponses et les scores</span></div>
@@ -2518,6 +2519,11 @@ const App = (() => {
   }
 
   async function importProgress(input) {
+    if (REVIEW_MODE) {
+      input.value = '';
+      setDataStatus('Importation désactivée dans l’aperçu local.', 'error');
+      return;
+    }
     const file = input.files && input.files[0];
     if (!file) return;
     try {
@@ -3271,6 +3277,7 @@ const App = (() => {
 
   // ── Init ──
   function init() {
+    document.body.classList.toggle('review-mode', REVIEW_MODE);
     // Record persisted data before rendering can generate a fresh daily plan.
     initialCloudHasLocalData = SYNCED_KEYS.some(key => localStorage.getItem(key) !== null);
     initialCloudSyncPending = true;

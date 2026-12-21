@@ -32,7 +32,25 @@ Le contrôle vérifie la structure et les identifiants des questions, les liens 
 
 `main` est la version publiée sur GitHub Pages. Le candidat actuel est conservé sur `review/codex-749` ; chaque agent travaille dans un worktree et une branche `agent/<outil>/<tâche>`, puis ouvre une pull request vers cette branche de revue. Les contrôles automatisés sont définis dans `.github/workflows/validate.yml`. Aucune modification n’est publiée sans approbation explicite.
 
-Pour prévisualiser le candidat sans toucher aux données de production, lancez `python -m http.server 8765`, puis ouvrez `http://localhost:8765/?review=1`. Ce mode bloque la connexion et la synchronisation Appwrite ; les données de démonstration restent locales et doivent être fictives. Le candidat porte le libellé `v1.1.0`, tandis que la version publiée actuelle est `v1.0`. Consultez `PROJECT_STATUS.md` pour les révisions, limites connues et validations restantes.
+Pour comparer le candidat à la version publiée sans toucher aux données de production, créez une fois le worktree baseline depuis la racine du dépôt avec le SHA publié indiqué dans `PROJECT_STATUS.md` :
+
+```powershell
+git worktree add --detach ..\baseline-preview <SHA-publié>
+```
+
+Dans le worktree baseline uniquement, videz `endpoint`, `projectId`, `databaseId` et `tableId` dans `appwrite-config.js` afin d’empêcher tout accès au compte ou aux données Appwrite. Ne validez pas cette modification locale.
+
+Dans deux fenêtres de terminal distinctes, démarrez un serveur depuis chaque dossier :
+
+```powershell
+# Depuis la racine du candidat (branche review/codex-749)
+python -m http.server 8766 --bind 127.0.0.1
+
+# Depuis le worktree baseline, détaché sur le commit publié indiqué dans PROJECT_STATUS.md
+python -m http.server 8767 --bind 127.0.0.1
+```
+
+Ouvrez `http://127.0.0.1:8766/?review=1` pour le candidat et `http://127.0.0.1:8767/` pour le baseline. Les ports différents isolent leur stockage navigateur. Le mode candidat bloque la connexion, la synchronisation Appwrite et l’importation de sauvegardes ; utilisez uniquement des données fictives. Le candidat porte le libellé `v1.1.0`, tandis que la version publiée actuelle est `v1.0`. Consultez `PROJECT_STATUS.md` pour les révisions, limites connues et validations restantes.
 
 ---
 

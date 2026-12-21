@@ -12,17 +12,18 @@
 
 - Integration branch: `review/codex-749`
 - Candidate app snapshot: `db29b8bde2660408aaeead33e83c19af3dc52afb`
-- Candidate label: `v1.1.0`; local review URL: `http://localhost:8765/?review=1`
+- Candidate label: `v1.1.0`; local review URL: `http://127.0.0.1:8766/?review=1`
+- Local published-baseline preview: `http://127.0.0.1:8767/` (detached worktree at the live `main` commit; local Appwrite config blanked)
 - Publication state: not approved, not deployed to Pages
-- Candidate application snapshot: committed; review workflow documentation and automated checks are being added separately.
-- Pull request: not opened yet; the review branch will be pushed only after the setup checks are complete.
+- Candidate application snapshot and review workflow documentation/checks are committed on the local review branch.
+- Pull request: not opened yet; the review branch will be pushed after the setup checks are complete.
 
 ## Candidate changes
 
 - Expands the question bank from 709 to 749 QCM and physics from 13 to 21 chapters.
 - Splits the app shell into `index.html`, `app.css`, and `app.js`.
 - Adds adaptive planning, synthesis questions, response-time tracking, and improved backup merging.
-- Adds a local review mode that disables Appwrite login and synchronization.
+- Adds a local review mode that disables Appwrite login, synchronization, and backup import.
 
 ## Pending work and limitations
 
@@ -30,7 +31,7 @@
 - Detailed MPSI capacity-by-capacity coverage remains incomplete.
 - Real synchronization between two devices has not been tested.
 - Automated checks cover data structure and selected logic, not scientific validity or live cloud behavior.
-- The local preview starts with isolated browser storage; do not import production user data.
+- The candidate and local baseline previews use separate browser storage. Use demonstration data only; do not log in or import production backups.
 
 ## Integration policy
 

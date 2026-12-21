@@ -12,8 +12,8 @@ This repository is the canonical source for ENAC EPL/S Prépa. GitHub Pages serv
 
 ## Local preview and data safety
 
-- Run `python -m http.server 8765` from the repository root and open `http://localhost:8765/?review=1`.
-- The `review=1` mode disables Appwrite login and synchronization. Preview progress is synthetic and stored only in local browser storage.
+- Create the baseline worktree from the published SHA in `PROJECT_STATUS.md` with `git worktree add --detach ..\baseline-preview <published-sha>`. In that worktree only, blank all four values in `appwrite-config.js` to prevent Appwrite access; do not commit this local preview change. Run the candidate on `127.0.0.1:8766` with `?review=1` and the baseline on `127.0.0.1:8767`, using separate terminals.
+- The candidate's `review=1` mode disables Appwrite login, synchronization, and backup import. Preview progress is synthetic and stored only in local browser storage.
 - Never sign into a real account in a preview, copy a production backup into it, or use production user data as demo data.
 - The production site and localhost have separate browser storage. Keep demo data fictional and reproducible.
 
