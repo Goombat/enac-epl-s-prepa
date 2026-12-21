@@ -3,7 +3,7 @@
    ================================================================ */
 const App = (() => {
   "use strict";
-  const APP_VERSION = '1.1.0';
+  const APP_VERSION = '1.1.1';
   const REVIEW_MODE = new URLSearchParams(location.search).get('review') === '1';
 
   // ── Storage keys ──
@@ -2595,6 +2595,7 @@ const App = (() => {
         token: parsed.token || '',
         gistId: parsed.gistId || '',
         autoSync: parsed.autoSync !== false,
+        autoSyncAccountId: parsed.autoSyncAccountId || null,
         lastSyncAt: parsed.lastSyncAt || null,
         lastRemoteRevision: parsed.lastRemoteRevision || null,
         localUpdatedAt: parsed.localUpdatedAt || null,
@@ -2683,9 +2684,25 @@ const App = (() => {
   const appwriteReady = () => !REVIEW_MODE && APPWRITE.endpoint && !APPWRITE.endpoint.includes('<') && APPWRITE.projectId && !APPWRITE.projectId.includes('<') && APPWRITE.databaseId && !APPWRITE.databaseId.includes('<') && APPWRITE.tableId && !APPWRITE.tableId.includes('<');
   const appwriteHeaders = () => ({ 'X-Appwrite-Project': APPWRITE.projectId, 'Content-Type': 'application/json' });
   const appwriteUrl = path => `${APPWRITE.endpoint.replace(/\/$/, '')}${path}`;
+  const fallbackKey = () => 'enac_appwrite_session_' + APPWRITE.projectId;
+  const oauthStateKey = () => 'enac_oauth_state_' + APPWRITE.projectId;
+
+  async function appwriteFetch(path, options = {}) {
+    let fallback = '';
+    try { fallback = localStorage.getItem(fallbackKey()) || ''; } catch {}
+    const response = await fetch(appwriteUrl(path), {
+      credentials: 'include', ...options,
+      headers: { ...appwriteHeaders(), ...(fallback ? {'X-Fallback-Cookies':fallback} : {}), ...(options.headers || {}) }
+    });
+    const nextFallback = response.headers.get('X-Fallback-Cookies');
+    if (response.ok && nextFallback) {
+      try { localStorage.setItem(fallbackKey(), nextFallback); } catch {}
+    }
+    return response;
+  }
 
   async function appwriteRequest(path, options = {}) {
-    const response = await fetch(appwriteUrl(path), { credentials: 'include', ...options, headers: { ...appwriteHeaders(), ...(options.headers || {}) } });
+    const response = await appwriteFetch(path, options);
     if (!response.ok) {
       let detail = '';
       try { detail = (await response.json()).message || ''; } catch {}
@@ -2698,6 +2715,13 @@ const App = (() => {
     if (!appwriteReady()) throw new Error('Configurez les identifiants Appwrite dans appwrite-config.js.');
     cloudUser = await appwriteRequest('/account');
     cloudSessionReady = true;
+    const cfg = getCloudConfig();
+    // Older versions stored the preference globally on the device.
+    if (cfg.autoSyncAccountId !== cloudUser.$id) {
+      cfg.autoSync = true;
+      cfg.autoSyncAccountId = cloudUser.$id;
+      setCloudConfig(cfg);
+    }
     return cloudUser;
   }
 
@@ -2710,12 +2734,47 @@ const App = (() => {
       updateCloudBadge('error', 'Configuration Appwrite nécessaire — consultez README.md.');
       return;
     }
-    if (!['github', 'google'].includes(provider)) throw new Error('Fournisseur de connexion non pris en charge.'); const base = `${location.origin}${location.pathname}`;
-    const url = new URL(appwriteUrl(`/account/sessions/oauth2/${provider}`));
+    if (!['github', 'google'].includes(provider)) throw new Error('Fournisseur de connexion non pris en charge.');
+    if (cloudSessionReady) {
+      updateCloudBadge('', 'Déconnectez-vous avant de choisir un autre compte.');
+      return;
+    }
+    const nonce = Array.from(crypto.getRandomValues(new Uint8Array(24)), n => n.toString(16).padStart(2, '0')).join('');
+    try { sessionStorage.setItem(oauthStateKey(), nonce); }
+    catch { updateCloudBadge('error', 'Connexion impossible sans stockage de session dans ce navigateur.'); return; }
+    const base = `${location.origin}${location.pathname}`;
+    const url = new URL(appwriteUrl(`/account/tokens/oauth2/${provider}`));
     url.searchParams.set('project', APPWRITE.projectId);
     url.searchParams.set('success', base);
-    url.searchParams.set('failure', base);
+    url.searchParams.set('failure', base + '?oauth=failed');
+    url.searchParams.set('state', nonce);
     location.assign(url.toString());
+  }
+
+  async function completeOAuth() {
+    const url = new URL(location.href);
+    const params = url.searchParams;
+    const tokenId = params.get('tokenId') || params.get('userId');
+    const secret = params.get('secret');
+    const failed = params.get('oauth') === 'failed';
+    if (!tokenId && !secret && !failed) return '';
+    const returnedState = params.get('state');
+    let expected = '';
+    try {
+      expected = sessionStorage.getItem(oauthStateKey()) || '';
+      sessionStorage.removeItem(oauthStateKey());
+    } catch {}
+    ['tokenId','userId','secret','state','oauth'].forEach(key => params.delete(key));
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+    if (failed || !tokenId || !secret || !expected || returnedState !== expected) {
+      return 'Connexion annulée ou retour invalide. Réessayez depuis les paramètres.';
+    }
+    try {
+      await appwriteRequest('/account/sessions/token', {method:'POST', body:JSON.stringify({tokenId, secret})});
+      return '';
+    } catch {
+      return 'Impossible de terminer la connexion. Réessayez avec votre fournisseur.';
+    }
   }
 
   async function saveCloudDocument(payload) {
@@ -2724,7 +2783,7 @@ const App = (() => {
     const permissions = [`read("user:${user.$id}")`, `update("user:${user.$id}")`, `delete("user:${user.$id}")`];
     const data = { data: { backup: JSON.stringify(payload) }, permissions };
     const rowPath = `${path}/${encodeURIComponent(user.$id)}`;
-    const existing = await fetch(appwriteUrl(rowPath), { credentials: 'include', headers: appwriteHeaders() });
+    const existing = await appwriteFetch(rowPath);
     if (existing.ok) {
       await appwriteRequest(rowPath, { method: 'PATCH', body: JSON.stringify(data) });
     } else if (existing.status === 404) {
@@ -2739,7 +2798,7 @@ const App = (() => {
   async function readCloudDocument() {
     const user = cloudUser || await getCloudUser();
     const path = `/tablesdb/${encodeURIComponent(APPWRITE.databaseId)}/tables/${encodeURIComponent(APPWRITE.tableId)}/rows/${encodeURIComponent(user.$id)}`;
-    const response = await fetch(appwriteUrl(path), { credentials: 'include', headers: appwriteHeaders() });
+    const response = await appwriteFetch(path);
     if (response.status === 404) return null;
     if (!response.ok) throw new Error(`Impossible de lire la sauvegarde Appwrite (${response.status}).`);
     const document = await response.json();
@@ -2999,8 +3058,11 @@ const App = (() => {
         const nextConfig = getCloudConfig();
         nextConfig.accountId = accountId;
         nextConfig.lastSyncAt = null;
+        nextConfig.lastRemoteRevision = null;
         nextConfig.localUpdatedAt = null;
+        nextConfig.autoSync = true;
         setCloudConfig(nextConfig);
+        if (nextConfig.autoSync) await syncToCloud(false);
         if (manual || legacyAccountUnclear) updateCloudBadge('', 'Aucune sauvegarde Cloud pour ce compte ; les données locales précédentes ont été conservées sur cet appareil.');
         return false;
       }
@@ -3015,10 +3077,13 @@ const App = (() => {
         }
         const nextConfig = getCloudConfig();
         nextConfig.accountId = accountId;
+        nextConfig.lastRemoteRevision = null;
+        // A newly linked account starts with automatic synchronization enabled.
+        if (cfg.accountId !== accountId) nextConfig.autoSync = true;
         setCloudConfig(nextConfig);
-        if (hasLocalData) return await syncToCloud(false);
-        if (manual) updateCloudBadge('', 'Aucune sauvegarde Cloud pour ce compte.');
-        return false;
+        if (nextConfig.autoSync || manual) return await syncToCloud(manual);
+        updateCloudBadge('', 'Aucune sauvegarde Cloud pour ce compte.');
+        return true;
       }
 
       if (manual) {
@@ -3070,6 +3135,7 @@ const App = (() => {
 
   async function logoutCloud() {
     try { if (cloudSessionReady) await appwriteRequest('/account/sessions/current', { method: 'DELETE' }); } catch {}
+    try { localStorage.removeItem(fallbackKey()); } catch {}
     cloudUser = null;
     cloudSessionReady = false;
     updateCloudBadge('offline', 'Déconnecté — progression conservée sur cet appareil');
@@ -3078,6 +3144,7 @@ const App = (() => {
   function toggleAutoSync() {
     const cfg = getCloudConfig();
     cfg.autoSync = !cfg.autoSync;
+    cfg.autoSyncAccountId = cloudUser?.$id || null;
     setCloudConfig(cfg);
     const el = $('#cloudAutoToggle');
     if (el) { el.classList.toggle('active', cfg.autoSync); el.setAttribute('aria-checked', cfg.autoSync); }
@@ -3127,13 +3194,16 @@ const App = (() => {
       showFirstTimeSetupIfNeeded();
       return;
     }
+    let oauthMessage = '';
     try {
+      oauthMessage = await completeOAuth();
+      if (oauthMessage) updateCloudBadge('error', oauthMessage);
       await getCloudUser();
       updateCloudBadge('synced', `Connecté : ${cloudUser.name || cloudUser.email || cloudUser.$id}`);
       await syncFromCloud(false);
     } catch {
       cloudSessionReady = false;
-      updateCloudBadge(navigator.onLine ? '' : 'offline', navigator.onLine ? 'Non connecté — progression locale' : 'Hors ligne — progression locale');
+      updateCloudBadge(oauthMessage ? 'error' : navigator.onLine ? '' : 'offline', oauthMessage || (navigator.onLine ? 'Non connecté — progression locale' : 'Hors ligne — progression locale'));
     } finally {
       // Restore account settings before asking for first-time setup on a new device.
       initialCloudSyncPending = false;

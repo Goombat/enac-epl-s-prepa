@@ -1,5 +1,11 @@
 # Project status
 
+## Release approved by user
+
+- Candidate v1.1.1 adds OAuth token exchange with state verification and Appwrite session fallback support.
+- Automatic sync is enabled on first use for each account and a private backup is created when none exists.
+- Appwrite table permissions and web platform were inspected. Live OAuth consent and a second-device test still require an actual user sign-in.
+
 ## Published baseline
 
 - URL: https://goombat.github.io/enac-epl-s-prepa/
