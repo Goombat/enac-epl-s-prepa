@@ -16,7 +16,7 @@
 - Local published-baseline preview: `http://127.0.0.1:8767/` (detached worktree at the live `main` commit; local Appwrite config blanked)
 - Publication state: not approved, not deployed to Pages
 - Candidate application snapshot and review workflow documentation/checks are committed on the local review branch.
-- Pull request: not opened yet; the review branch will be pushed after the setup checks are complete.
+- Pull request: [draft #3](https://github.com/Goombat/enac-epl-s-prepa/pull/3); no merge or publication has occurred.
 
 ## Candidate changes
 
