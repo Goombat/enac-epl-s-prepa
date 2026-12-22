@@ -1,4 +1,4 @@
-const CACHE_NAME = 'enac-epl-shell-v32';
+const CACHE_NAME = 'enac-epl-shell-v33';
 const APP_FILES = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const APP_FILES = [
   './image-zoom.css',
   './image-zoom.js',
   './app.js',
+  './study-workload.js',
   './data-sciences.js',
   './data-sciences-niveau3.js',
   './data-physique-complements.js',

@@ -2,6 +2,8 @@
 
 ## Publication
 
+- Candidat local : charge de séance automatique pour parcourir les QCM et répéter 10 % des questions avant la date cible. Sans date, horizon initial de 90 jours. Mode manuel disponible.
+
 - Site GitHub Pages https://goombat.github.io/enac-epl-s-prepa/
 - Mise à jour regroupant le rendu des notations mathématiques dans les cours et fiches, la recherche dans le texte des cours avec extraits et les compléments pédagogiques PCSI/MPSI.
 - Les révisions adaptatives des fiches, l'accueil simplifié et la navigation regroupée sont conservés.
