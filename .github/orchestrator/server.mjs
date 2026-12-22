@@ -116,19 +116,38 @@ async function execute(task) {
   } else if (task.agent === "Antigravity" && task.model && adapter.args?.includes("--print")) {
     providerArgs = ["--model", task.model, ...args];
   }
+  task.messages ||= [];
+  const appendMessage = (role, text) => {
+    if (!text?.trim()) return;
+    task.messages.push({ role, text: text.trim().slice(0, 12000), at: new Date().toISOString(), round: task.round });
+    task.messages = task.messages.slice(-200);
+  };
+  if (!task.messages.length) appendMessage("Toi", task.description);
+  if (task.feedback && task.lastFeedbackRound !== task.round) {
+    appendMessage("Retour", task.feedback);
+    task.lastFeedbackRound = task.round;
+  }
+  await persist();
+  let logTimer;
+  const saveLog = () => {
+    if (!logTimer) logTimer = setTimeout(() => { logTimer = null; void persist(); }, 1000);
+  };
   const output = await run(adapter.command, providerArgs, worktree(task), {
     env: { ENAC_TASK_BRIEF: brief, ENAC_TASK_ID: task.id },
-    onLine: smart ? line => {
+    onLine: line => {
       try {
         const item = JSON.parse(line);
         if (item.type === "thread.started" && item.thread_id) {
           task.conversationId = item.thread_id;
           void persist();
         }
-        if (item.type === "item.completed" && item.item?.type === "agent_message") summary = item.item.text;
-      } catch { /* sortie non JSON */ }
-    } : undefined
+        if (item.type === "item.completed" && item.item?.type === "agent_message") {
+          summary = item.item.text; appendMessage(task.agent, summary); saveLog();
+        }
+      } catch { if (!smart) { appendMessage(task.agent, line); saveLog(); } }
+    }
   });
+  clearTimeout(logTimer);
   task.summary = smart ? summary || codexResult(output).summary || "Agent terminé." : output || "Agent terminé.";
   await finish(task);
 }

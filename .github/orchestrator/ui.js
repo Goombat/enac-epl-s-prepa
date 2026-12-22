@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-let session, selected, reportIndex = 0;
+let session, selected, reportIndex = 0, conversationTask;
 const labels = { queued:"À faire", preparing:"Préparation", running:"En cours", checking:"Contrôles",
   manual:"Handoff manuel", review:"À vérifier", correction:"À corriger", blocked:"Bloquée", publishing:"Publication", done:"Terminée" };
 function element(tag, text) { const el = document.createElement(tag); el.textContent = text; return el; }
@@ -19,6 +19,7 @@ async function refresh() {
   $("agents").replaceChildren(new Option("Automatique (recommandé)", "auto"), new Option("Manuel", "manual"), ...(session.agents || []).map(a => new Option(a,a)));
   if ([...$("agents").options].some(o => o.value === currentAgent)) $("agents").value = currentAgent;
   else if (session.agents?.length) $("agents").value = session.agents[0];
+  if (conversationTask) renderConversation();
   const signature = JSON.stringify(session.tasks);
   if (signature === previous) return;
   previous = signature;
@@ -30,6 +31,7 @@ async function refresh() {
     }
     const row = element("article", `${task.title} · ${labels[task.status] || task.status}`);
     if (task.routingReason) row.append(element("p", `${task.agent}${task.model ? " · " + task.model : ""} · ${task.routingReason}`));
+    row.append(button("Voir les échanges", () => openConversation(task.id)));
     if (task.error) row.append(element("p",task.error));
     if (task.status === "review") {
       row.append(button("Ouvrir la revue", () => openReview(task)));
@@ -139,3 +141,31 @@ $("refreshAgents").onclick = refreshProviders;
 $("providerPanel").addEventListener("toggle", () => {
   if ($("providerPanel").open) refreshProviders();
 });
+
+function openConversation(id) {
+  conversationTask = id;
+  $("conversation").hidden = false;
+  renderConversation();
+  $("conversation").scrollIntoView({behavior:"smooth"});
+}
+function renderConversation() {
+  const task = session.tasks.find(t => t.id === conversationTask);
+  if (!task) return;
+  $("conversationTitle").textContent = "Échanges · " + task.title;
+  $("conversationInfo").textContent = [labels[task.status], task.agent, task.model || "modèle par défaut",
+    task.conversationId ? "Session " + task.conversationId : ""].filter(Boolean).join(" · ");
+  const list = $("conversationMessages");
+  const messages = task.messages?.length ? task.messages : [
+    {role:"Toi",text:task.description}, ...(task.summary ? [{role:task.agent,text:task.summary}] : [])
+  ];
+  const signature = JSON.stringify(messages);
+  if (list.dataset.signature === signature) return;
+  list.dataset.signature = signature;
+  list.replaceChildren(...messages.map(m => {
+    const card = element("article", "");
+    card.append(element("strong", m.role + (m.at ? " · " + new Date(m.at).toLocaleTimeString("fr-FR") : "")),
+      element("pre", m.text));
+    return card;
+  }));
+}
+$("closeConversation").onclick = () => { conversationTask = null; $("conversation").hidden = true; };
