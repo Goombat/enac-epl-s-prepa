@@ -1,0 +1,11 @@
+{
+  "repository": "Goombat/enac-epl-s-prepa",
+  "gh": "gh",
+  "agents": {},
+  "checks": [
+    ["node", "check-content.js"],
+    ["node", "check-logic.js"],
+    ["node", "--check", "app.js"],
+    ["node", "--check", "sw.js"]
+  ]
+}

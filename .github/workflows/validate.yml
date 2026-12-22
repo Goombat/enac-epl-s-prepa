@@ -24,3 +24,4 @@ jobs:
       - run: node check-logic.js
       - run: node --check app.js
       - run: node --check sw.js
+      - run: node --test .github/orchestrator/test/core.test.mjs .github/orchestrator/test/flow.test.mjs

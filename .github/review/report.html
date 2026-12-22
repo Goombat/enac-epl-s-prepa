@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Revue guidée · ENAC EPL/S</title>
+  <link rel="stylesheet" href="./report.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top"><span aria-hidden="true">✈</span> ENAC EPL/S · Revue</a>
+    <p id="overallVerdict" class="verdict" role="status" aria-live="polite">Préparation de la revue…</p>
+    <p id="saveStatus" class="visually-hidden" role="status" aria-live="polite"></p>
+  </header>
+  <main id="top" class="page">
+    <section class="overview" aria-labelledby="pageTitle">
+      <div class="heading">
+        <div>
+          <h1 id="pageTitle">Revue guidée des différences</h1>
+          <p id="runInfo" class="muted">Chargement du rapport…</p>
+        </div>
+      </div>
+      <div class="version-pair" aria-label="Versions comparées">
+        <span><strong>Référence GitHub</strong><span id="baselineVersion">Chargement…</span></span>
+        <span aria-hidden="true">→</span>
+        <span><strong>Version locale</strong><span id="candidateVersion">Chargement…</span></span>
+      </div>
+      <details class="review-help">
+        <summary>À propos de cette revue</summary>
+        <p>Les comparaisons ne sont faites que lorsque les deux versions atteignent le même état. Les ajouts et suppressions sont traités à part. Les aperçus sont locaux et utilisent des données fictives.</p>
+      </details>
+      <details id="automationSummaryContainer" class="automation-summary" hidden>
+        <summary id="automationSummaryLabel"></summary>
+        <p id="automationSummary"></p>
+      </details>
+    </section>
+
+    <section id="reviewShell" class="review-shell" aria-labelledby="reviewTitle" hidden>
+      <header class="review-header">
+        <div class="review-heading">
+          <h2 id="reviewTitle"></h2>
+          <p id="reviewMeta" class="review-meta"></p>
+          <p id="reviewDescription" class="muted review-description"></p>
+        </div>
+        <div class="review-header-actions">
+          <p id="reviewCounter" class="counter"></p>
+          <button id="acceptAllVerified" class="secondary" type="button" disabled hidden aria-label="Accepter tous les changements vérifiés"></button>
+        </div>
+      </header>
+      <details id="automationDetails" class="automation-results">
+        <summary id="stateSummary"></summary>
+        <div class="automation-detail-grid" aria-label="Résultat des vérifications automatiques">
+          <span id="baselineStatus"></span>
+          <span id="candidateStatus"></span>
+          <span id="stateMatchStatus" class="state"></span>
+        </div>
+      </details>
+      <nav class="journey-timeline" aria-label="Chronologie des changements du parcours">
+        <ol id="journeyTimeline"></ol>
+      </nav>
+      <details id="componentDetails" class="component-details">
+        <summary id="componentSummaryLabel">Détails du changement</summary>
+        <p id="componentSummary" class="component-summary"></p>
+      </details>
+      <div class="difference-controls">
+        <div class="view-mode" role="group" aria-label="Mode de comparaison">
+          <button id="screenshotsMode" class="secondary" type="button" aria-pressed="true">Captures</button>
+          <button id="interactiveMode" class="secondary" type="button" aria-pressed="false">Aperçus interactifs</button>
+        </div>
+        <button id="toggleDifferences" class="secondary" type="button" aria-pressed="false" aria-controls="screens">Afficher les surlignages</button>
+      </div>
+      <section id="screens" class="screens" aria-label="Comparaison des deux versions">
+        <figure class="review-figure" id="baselineFigure">
+          <figcaption><span>Référence · avant</span><span class="figure-legends"><span class="removed-legend">Retraits</span><span class="modified-legend">Modifications</span><span class="pixel-legend">Pixels</span></span></figcaption>
+          <div class="screen-frame">
+            <button id="baselineZoomTrigger" class="zoom-trigger" type="button" aria-label="Agrandir la capture de référence">
+              <img id="baselineImage" class="screen-image" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="">
+              <img id="baselinePixelDiff" class="pixel-diff-layer" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" aria-hidden="true" hidden>
+              <img id="baselineHighlight" class="highlight-layer removed-layer" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" aria-hidden="true" hidden>
+            </button>
+            <span class="hover-hint" aria-hidden="true" hidden>Clique pour agrandir</span>
+          </div>
+        </figure>
+        <figure class="review-figure" id="candidateFigure">
+          <figcaption><span>Candidat · après</span><span class="figure-legends"><span class="added-legend">Ajouts</span><span class="modified-legend">Modifications</span><span class="pixel-legend">Pixels</span></span></figcaption>
+          <div class="screen-frame">
+            <button id="candidateZoomTrigger" class="zoom-trigger" type="button" aria-label="Agrandir la capture candidate">
+              <img id="candidateImage" class="screen-image" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="">
+              <img id="candidatePixelDiff" class="pixel-diff-layer" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" aria-hidden="true" hidden>
+              <img id="candidateHighlight" class="highlight-layer added-layer" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" aria-hidden="true" hidden>
+            </button>
+            <span class="hover-hint" aria-hidden="true" hidden>Clique pour agrandir</span>
+          </div>
+        </figure>
+      </section>
+      <section id="interactivePreviews" class="interactive-previews" data-active-side="baseline" aria-label="Aperçus interactifs au point de contrôle" hidden>
+        <div class="mobile-preview-side" role="group" aria-label="Version à afficher">
+          <button class="secondary" type="button" data-preview-side="baseline" aria-pressed="true">Référence</button>
+          <button class="secondary" type="button" data-preview-side="candidate" aria-pressed="false">Candidat</button>
+        </div>
+        <figure class="preview-figure" data-preview-side="baseline">
+          <figcaption>
+            <span>Référence · <span id="baselinePreviewSize"></span></span>
+            <span class="preview-actions">
+              <button class="secondary" type="button" data-preview-expand="baseline">Agrandir</button>
+              <button id="resetBaselinePreview" class="secondary" type="button">Réinitialiser</button>
+            </span>
+          </figcaption>
+          <div class="preview-viewport" id="baselinePreviewViewport">
+            <iframe id="baselinePreview" title="Aperçu interactif de la version de référence" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer"></iframe>
+          </div>
+          <p id="baselinePreviewStatus" class="preview-status visually-hidden" role="status" aria-live="polite"></p>
+        </figure>
+        <figure class="preview-figure" data-preview-side="candidate">
+          <figcaption>
+            <span>Candidat · <span id="candidatePreviewSize"></span></span>
+            <span class="preview-actions">
+              <button class="secondary" type="button" data-preview-expand="candidate">Agrandir</button>
+              <button id="resetCandidatePreview" class="secondary" type="button">Réinitialiser</button>
+            </span>
+          </figcaption>
+          <div class="preview-viewport" id="candidatePreviewViewport">
+            <iframe id="candidatePreview" title="Aperçu interactif du candidat" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer"></iframe>
+          </div>
+          <p id="candidatePreviewStatus" class="preview-status visually-hidden" role="status" aria-live="polite"></p>
+        </figure>
+      </section>
+      <footer class="review-footer">
+        <section class="decision-field" aria-labelledby="decisionLabel">
+          <h3 id="decisionLabel">Ton avis</h3>
+          <div id="reviewChoices" class="review-choices">
+            <button type="button" data-choice="accepted" aria-pressed="false">J’accepte cette différence</button>
+            <button type="button" data-choice="published" aria-pressed="false">Je préfère la référence</button>
+            <button type="button" data-choice="candidate" aria-pressed="false">Je préfère le candidat</button>
+            <button type="button" data-choice="needs-fix" aria-pressed="false">À corriger</button>
+            <button type="button" data-choice="comment-only" aria-pressed="false">Commenter seulement</button>
+            <button type="button" data-choice="undecided" aria-pressed="false">Indécis</button>
+          </div>
+        </section>
+        <details id="noteDetails" class="note-field">
+          <summary id="noteSummary">Ajouter un commentaire</summary>
+          <label for="reviewNotes">Commentaire facultatif</label>
+          <textarea id="reviewNotes" rows="3" placeholder="Remarque sur cette différence…"></textarea>
+          <p id="storageError" class="save-status" role="alert" hidden></p>
+        </details>
+      </footer>
+      <nav class="item-navigation" aria-label="Navigation de la revue">
+        <button id="previousItem" class="secondary" type="button">← Précédent</button>
+        <button id="nextItem" type="button">Suivant →</button>
+      </nav>
+    </section>
+
+    <dialog id="zoomDialog" class="zoom-dialog" aria-labelledby="zoomTitle">
+      <header class="zoom-header">
+        <div class="zoom-heading">
+          <p id="zoomContext" class="eyebrow"></p>
+          <h2 id="zoomTitle">Capture agrandie</h2>
+        </div>
+        <div class="zoom-controls" aria-label="Commandes de zoom">
+          <button id="zoomOut" class="zoom-step secondary" type="button" aria-label="Réduire l’image">−</button>
+          <output id="zoomLevel" aria-live="polite">100 %</output>
+          <button id="zoomIn" class="zoom-step secondary" type="button" aria-label="Agrandir l’image">+</button>
+          <button id="zoomFit" class="secondary" type="button">Adapter</button>
+          <button id="zoomClose" type="button">Fermer</button>
+        </div>
+      </header>
+      <div id="zoomViewport" class="zoom-viewport" tabindex="0" aria-label="Capture agrandie ; utilisez les commandes de zoom pour examiner les détails">
+        <div id="zoomStage" class="zoom-stage">
+          <img id="zoomImage" class="zoom-image" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="">
+          <img id="zoomPixelDiff" class="zoom-image zoom-pixel-diff" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" aria-hidden="true" hidden>
+          <img id="zoomHighlight" class="zoom-image zoom-highlight" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" aria-hidden="true" hidden>
+        </div>
+      </div>
+      <p id="zoomChanges" class="zoom-changes"></p>
+      <details id="zoomExamples" class="zoom-examples" hidden>
+        <summary>Voir les éléments concernés</summary>
+        <p id="zoomExamplesText"></p>
+      </details>
+    </dialog>
+
+    <section id="emptyState" class="empty-state" hidden>
+      <h2>Aucune différence à examiner</h2>
+      <p>Les parcours n’ont détecté ni changement de composant dans le DOM ni différence visuelle significative dans les captures.</p>
+    </section>
+
+    <section id="finishScreen" class="finish-screen" hidden>
+      <p class="eyebrow">Revue terminée</p>
+      <h2>Ton débrief est prêt</h2>
+      <p id="finishSummary" class="muted"></p>
+      <p>Les avis restent dans ce navigateur. Le débrief peut être copié ou téléchargé ; il ne valide pas de PR et ne publie aucune modification.</p>
+      <div class="export-actions" aria-label="Exporter le débrief">
+        <button id="copyReport" class="secondary" type="button" disabled>Copier le débrief</button>
+        <button id="downloadReport" type="button" disabled>Télécharger</button>
+      </div>
+      <button id="returnToReview" class="secondary" type="button">Revoir le dernier élément</button>
+    </section>
+
+    <p id="reportError" class="error" role="alert" hidden></p>
+  </main>
+
+  <dialog id="previewDialog" class="preview-dialog" aria-labelledby="previewDialogTitle">
+    <header class="preview-dialog-header">
+      <div>
+        <h2 id="previewDialogTitle">Aperçu interactif</h2>
+        <p id="previewDialogContext"></p>
+      </div>
+      <button id="closePreviewDialog" type="button">Fermer</button>
+    </header>
+    <div id="previewDialogViewport" class="preview-dialog-viewport"></div>
+  </dialog>
+
+  <script src="./report-ui.js" defer></script>
+</body>
+</html>

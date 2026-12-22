@@ -1,0 +1,100 @@
+const $ = id => document.getElementById(id);
+let session, selected, reportIndex = 0;
+const labels = { queued:"À faire", preparing:"Préparation", running:"En cours", checking:"Contrôles",
+  manual:"Handoff manuel", review:"À vérifier", correction:"À corriger", blocked:"Bloquée", publishing:"Publication", done:"Terminée" };
+function element(tag, text) { const el = document.createElement(tag); el.textContent = text; return el; }
+function button(text, fn) { const el = element("button", text); el.onclick = () => Promise.resolve(fn()).catch(showError); return el; }
+function showError(error) { $("message").textContent = error.message; }
+async function post(route, data) {
+  const res = await fetch(route, { method:"POST", headers:{"Content-Type":"application/json","x-enac-token":session.token}, body:JSON.stringify(data) });
+  const result = await res.json();
+  if (!res.ok) throw new Error(result.error);
+  $("message").textContent = "";
+  await refresh();
+}
+let previous;
+async function refresh() {
+  session = await (await fetch("/api/session")).json();
+  for (const agent of session.agents || []) if (![...$("agents").options].some(o => o.value === agent)) $("agents").add(new Option(agent,agent));
+  const signature = JSON.stringify(session.tasks);
+  if (signature === previous) return;
+  previous = signature;
+  $("reviews").replaceChildren(); $("tasks").replaceChildren();
+  for (const task of session.tasks) {
+    if (task.status === "blocked" && previousReviews && !previousReviews.has("blocked:" + task.id + task.updated)
+      && "Notification" in window && Notification.permission === "granted") {
+      new Notification("Tâche ENAC bloquée", {body:task.title});
+    }
+    const row = element("article", `${task.title} · ${labels[task.status] || task.status}`);
+    if (task.error) row.append(element("p",task.error));
+    if (task.status === "review") {
+      row.append(button("Ouvrir la revue", () => openReview(task)));
+      $("reviews").append(row);
+      if (previousReviews && !previousReviews.has(task.id + task.head) && "Notification" in window && Notification.permission === "granted") {
+        const notice = new Notification("Revue ENAC demandée", {body:task.title});
+        notice.onclick = () => { window.focus(); openReview(task).catch(showError); };
+      }
+    } else {
+      if (task.status === "manual") {
+        row.append(element("p", `Worktree : ${task.worktree || ".enac-local/worktrees/" + task.id}`),
+          element("p", `Brief : ${task.brief}`),
+          button("Travail terminé", () => post("/api/finish",{id:task.id})));
+      }
+      if (task.status === "blocked") row.append(button("Reprendre", () => post("/api/retry",{id:task.id})));
+      $("tasks").append(row);
+    }
+  }
+  previousReviews = new Set(session.tasks.flatMap(t => t.status === "review" ? [t.id + t.head] :
+    t.status === "blocked" ? ["blocked:" + t.id + t.updated] : []));
+  if (!$("reviews").children.length) $("reviews").append(element("p","Aucune revue en attente."));
+  $("events").textContent = session.events.map(e => `${e.at} · ${e.task} · ${e.message}`).join("\n");
+}
+let previousReviews;
+async function openReview(task) {
+  selected = task; reportIndex = 0;
+  $("detail").hidden = false; $("detailTitle").textContent = task.title;
+  $("feedback").value = "";
+  $("report").textContent = [task.summary, ...task.checks.map(c => `${c.command.join(" ")} · OK\n${c.output}`)].join("\n\n");
+  $("comparison").replaceChildren();
+  if (task.report) {
+    const response = await fetch(`/reports/${task.id}/report.json`);
+    if (!response.ok) throw new Error("Rapport indisponible.");
+    const data = await response.json();
+    const items = data.flows.flatMap(f => f.steps.flatMap(s => Object.entries(s.viewports || {})
+      .filter(([,v]) => v.screenshots && v.stateComparison?.verified)
+      .map(([vp,v]) => ({title:`${f.title} · ${s.title} · ${vp}`, images:v.screenshots}))));
+    if (!items.length) $("comparison").append(element("p","Aucune différence visuelle vérifiée. Consulte le rapport de tests."));
+    const render = () => {
+      if (!items.length) return;
+      $("comparison").replaceChildren(element("h3",items[reportIndex].title));
+      const pair = element("div",""); pair.className = "pair";
+      for (const [key,label] of [["baseline","Avant"],["candidate","Après"]]) {
+        const figure = element("div",label), img = document.createElement("img");
+        img.src = `/reports/${task.id}/${items[reportIndex].images[key]}`; img.alt = label;
+        img.onclick = () => window.open(img.src,"_blank","noopener");
+        figure.append(img); pair.append(figure);
+      }
+      $("comparison").append(pair,button("Précédent",() => { reportIndex = Math.max(0,reportIndex-1); render(); }),
+        button("Suivant",() => { reportIndex = Math.min(items.length-1,reportIndex+1); render(); }));
+    };
+    render();
+  }
+  $("detail").scrollIntoView();
+}
+$("create").onsubmit = async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target)); data.visual = !!data.visual;
+  try { await post("/api/tasks",data); e.target.reset(); } catch(error) { showError(error); }
+};
+for (const [id,verdict] of [["approve","approved"],["fix","fix"]]) $(id).onclick = async () => {
+  try {
+    await post("/api/review",{id:selected.id,head:selected.head,verdict,comment:$("feedback").value});
+    $("detail").hidden = true;
+  } catch(error) { showError(error); }
+};
+if ("Notification" in window) {
+  const notify = button("Activer les notifications",async () => { await Notification.requestPermission(); notify.remove(); });
+  document.querySelector("header").append(notify);
+}
+refresh().catch(showError);
+setInterval(() => refresh().catch(showError),3000);

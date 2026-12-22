@@ -1,5 +1,10 @@
 # ENAC EPL/S — Prépa Concours
 
+## Développement local
+
+Le tableau des tâches et la revue automatique se lancent avec `node .github/orchestrator/server.mjs`.
+Consulter [le guide de l’orchestrateur](.github/orchestrator/README.md) pour configurer les agents et la publication.
+
 Application web locale de révision pour le concours **ENAC EPL/S** (*Élève Pilote de Ligne — Voie Scientifique*).
 
 ## Contenu pédagogique

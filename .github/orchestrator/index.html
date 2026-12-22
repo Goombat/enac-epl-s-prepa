@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ENAC · Tâches locales</title><link rel="stylesheet" href="/ui.css"></head>
+<body><header><h1>ENAC · Tâches locales</h1><p>Développement et revue</p></header>
+<main><form id="create"><h2>Nouvelle tâche</h2>
+<label>Titre <input name="title" required maxlength="150"></label>
+<label>Idée ou bug <textarea name="description" required></textarea></label>
+<label>Agent <select name="agent" id="agents"><option value="manual">Manuel</option></select></label>
+<label><input type="checkbox" name="visual"> Comparaison visuelle</label>
+<button>Ajouter et lancer</button></form>
+<p id="message" role="status"></p><section><h2>À vérifier</h2><div id="reviews"></div></section>
+<section><h2>Autres tâches</h2><div id="tasks"></div></section>
+<section id="detail" hidden><h2 id="detailTitle"></h2><div id="comparison"></div><pre id="report"></pre>
+<label>Retour <textarea id="feedback"></textarea></label>
+<button id="approve">Approuver et publier</button><button id="fix">À corriger</button></section>
+<details><summary>Journal</summary><pre id="events"></pre></details></main>
+<script type="module" src="/ui.js"></script></body></html>
