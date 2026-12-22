@@ -2,6 +2,8 @@
 
 ## Publication
 
+- Candidat local : présentation de l’accueil et du bouton de déconnexion simplifiée. Publication non effectuée.
+
 - Candidat 1.3.1 : simplification des encarts du programme, des cours et du tableau de bord. Publication à vérifier après déploiement.
 
 - Site GitHub Pages https://goombat.github.io/enac-epl-s-prepa/

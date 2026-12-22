@@ -30,10 +30,10 @@
 
 <!-- First-time setup modal -->
 <div class="modal-overlay hidden" id="setupModal">
-  <div class="modal">
+  <div class="modal setup-welcome">
     <div class="plane-icon">✈️</div>
     <h2>Bienvenue, futur pilote !</h2>
-    <p>Configurez votre espace de préparation au concours ENAC EPL/S.</p>
+    <p>Personnalisez votre espace de préparation au concours ENAC EPL/S.</p>
     <input type="text" id="setupName" placeholder="Votre prénom" aria-label="Prénom">
     <input type="date" id="setupDate" aria-label="Date du concours">
     <label class="setup-time-label" for="setupDailyMinutes">Temps de révision quotidien</label>
@@ -41,8 +41,8 @@
       <option value="15">15 minutes</option><option value="30" selected>30 minutes</option>
       <option value="45">45 minutes</option><option value="60">1 heure</option>
     </select>
-    <button class="modal-btn" id="setupBtn" onclick="App.saveSetup()">Commencer la préparation 🚀</button>
-    <p id="setupCloudPrompt" style="margin:20px 0 10px;font-size:13px">Vous avez déjà un compte ? Connectez-vous pour retrouver votre progression.</p>
+    <button class="modal-btn" id="setupBtn" onclick="App.saveSetup()">Commencer la préparation</button>
+    <p id="setupCloudPrompt" class="setup-account-prompt"><strong>Vous avez déjà un compte ?</strong><br>Retrouvez votre progression avec Google ou GitHub.</p>
     <div class="data-actions" id="setupCloudActions" style="flex-direction:column">
       <button class="data-btn" style="width:100%" onclick="App.loginCloud('google')"><i class="fab fa-google"></i> Se connecter avec Google</button>
       <button class="data-btn" style="width:100%" onclick="App.loginCloud()"><i class="fab fa-github"></i> Se connecter avec GitHub</button>

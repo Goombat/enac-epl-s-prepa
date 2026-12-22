@@ -2422,7 +2422,7 @@ const App = (() => {
         </div>
 
         <div class="glass-card settings-group no-hover" id="cloudSettings">
-          <h3><i class="fas fa-cloud"></i> Compte et sauvegarde Cloud</h3>
+          <h3><i class="fas fa-cloud"></i> Compte et sauvegarde</h3>
           <p>Connectez-vous avec GitHub ou Google. Votre progression sera synchronisée sur vos appareils.</p>
           <div class="setting-row">
             <div class="setting-label">Synchronisation automatique<span>Envoyer les changements après leur enregistrement local</span></div>
@@ -2430,10 +2430,13 @@ const App = (() => {
           </div>
           <div class="data-actions" style="margin-top:12px;flex-wrap:wrap">
 <button class="data-btn" onclick="App.loginCloud()"><i class="fab fa-github"></i> Se connecter avec GitHub</button><button class="data-btn" onclick="App.loginCloud('google')"><i class="fab fa-google"></i> Se connecter avec Google</button>
-            <button class="danger-btn" onclick="App.logoutCloud()"><i class="fas fa-right-from-bracket"></i> Se déconnecter</button>
             <button class="data-btn" onclick="App.syncFromCloud(true)"><i class="fas fa-cloud-arrow-down"></i> Restaurer la sauvegarde</button>
           </div>
           <p class="data-status" id="cloudStatusText" role="status" aria-live="polite"></p>
+          <div class="account-exit-row">
+            <div class="setting-label">Quitter le compte<span>Revenir à l’utilisation sur cet appareil.</span></div>
+            <button class="account-exit-btn" onclick="App.logoutCloud()"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> Se déconnecter</button>
+          </div>
           <p class="cloud-details">La progression reste disponible hors ligne sur cet appareil. Connectez-vous avec GitHub ou Google pour la synchroniser entre appareils ; la configuration Appwrite est décrite dans README.md.</p>
         </div>
 

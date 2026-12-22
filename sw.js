@@ -1,4 +1,4 @@
-const CACHE_NAME = 'enac-epl-shell-v25';
+const CACHE_NAME = 'enac-epl-shell-v26';
 const APP_FILES = [
   './',
   './index.html',
