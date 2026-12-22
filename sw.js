@@ -4,6 +4,8 @@ const APP_FILES = [
   './index.html',
   './app.css',
   './app.js',
+  './image-zoom.css',
+  './image-zoom.js',
   './data-sciences.js',
   './data-sciences-niveau3.js',
   './data-physique-complements.js',
