@@ -128,7 +128,7 @@ const App = (() => {
     const subjects = [];
     if (window.SCIENCE_DATA) {
       if (SCIENCE_DATA.mathematiques) subjects.push({ key:'mathematiques', label:'Mathématiques', icon:'fa-square-root-variable', color:'blue', data: SCIENCE_DATA.mathematiques });
-      if (SCIENCE_DATA.physique) subjects.push({ key:'physique', label:'Physique-chimie', icon:'fa-bolt', color:'orange', data: SCIENCE_DATA.physique });
+      if (SCIENCE_DATA.physique) subjects.push({ key:'physique', label:'Physique', icon:'fa-bolt', color:'orange', data: SCIENCE_DATA.physique });
     }
     if (window.ENGLISH_DATA) {
       subjects.push({ key:'anglais', label:'Anglais', icon:'fa-language', color:'red', data: ENGLISH_DATA });
@@ -258,11 +258,19 @@ const App = (() => {
     };
   }
 
+  function isProgramQuestion(subject, chapter, question) {
+    if (subject !== 'physique') return true;
+    if (window.ENAC_OPTIONAL_PHYSICS_CHAPTERS?.includes(chapter.id) || question.enrichment) return false;
+    const optionalSkills = new Set((window.ENAC_SYLLABUS?.subjects || [])
+      .find(s => s.key === subject)?.sections.filter(s => s.optional).map(s => s.id) || []);
+    return !question.skills?.length || !question.skills.every(id => optionalSkills.has(id));
+  }
+
   function getSkillEvidence(section, subject) {
     const progress = getProgress();
     const evidence = [];
     section.chapters.forEach(chapter => (chapter.questions || []).forEach(question => {
-      if (!question.skills?.includes(section.id)) return;
+      if (!isProgramQuestion(subject, chapter, question) || !question.skills?.includes(section.id)) return;
       const item = progress[`${subject}_${chapter.id}_${question.id}`];
       if (!item?.answered || item.excludedFromProgram) return;
       const attempts = item.attempts?.length ? item.attempts : [{correct:item.correct, lastAttempt:item.lastAttempt}];
@@ -280,9 +288,10 @@ const App = (() => {
     const syllabus = window.ENAC_SYLLABUS;
     if (!syllabus) return [];
     const progress = getProgress();
-    return syllabus.subjects.flatMap(subject => subject.sections.map(section => {
-      const chapters = section.chapters.map(id => getChapters(subject.key).find(ch => ch.id === id)).filter(Boolean);
+    return syllabus.subjects.flatMap(subject => subject.sections.filter(section => !section.optional).map(section => {
+      const chapters = section.chapters.filter(id => !(subject.key === 'physique' && window.ENAC_OPTIONAL_PHYSICS_CHAPTERS?.includes(id))).map(id => getChapters(subject.key).find(ch => ch.id === id)).filter(Boolean);
       const questions = chapters.flatMap(ch => (ch.questions || []).map(q => ({chapter:ch, question:q})))
+        .filter(({chapter, question}) => isProgramQuestion(subject.key, chapter, question))
         .filter(({chapter, question}) => !progress[`${subject.key}_${chapter.id}_${question.id}`]?.excludedFromProgram);
       const attempted = questions.map(({chapter, question}) => progress[`${subject.key}_${chapter.id}_${question.id}`]).filter(item => item?.answered);
       const correct = attempted.filter(item => item.correct).length;
@@ -317,7 +326,7 @@ const App = (() => {
     const chapters = new Map();
     getProgramItems().forEach(item => item.chapters.forEach(chapter => chapters.set(`${item.subject}_${chapter.id}`, {subject:item.subject, chapter})));
     let total = 0, answered = 0, correct = 0;
-    chapters.forEach(({subject, chapter}) => (chapter.questions || []).forEach(question => {
+    chapters.forEach(({subject, chapter}) => (chapter.questions || []).filter(question => isProgramQuestion(subject, chapter, question)).forEach(question => {
       total++;
       const state = progress[`${subject}_${chapter.id}_${question.id}`];
       if (state?.answered) { answered++; if (state.correct) correct++; }
@@ -516,11 +525,12 @@ const App = (() => {
 
   function getDailyPlan() {
     const settings = getSettings();
+    const automatic = settings.planningMode !== 'manual';
     const minutes = Math.max(5, Math.min(480, Number(settings.dailyMinutes) || 30));
     const today = localDateKey();
     let plan = ls.get(SK.dailyPlan, {});
     const examRevision = getExams().map(exam => exam.date || '').join('|');
-    if (!plan || plan.date !== today || plan.dailyMinutes !== minutes || plan.examDate !== settings.examDate || plan.examRevision !== examRevision) {
+    if (!plan || plan.date !== today || plan.dailyMinutes !== minutes || plan.examDate !== settings.examDate || plan.examRevision !== examRevision || plan.programRevision !== 'workload-110-v1' || plan.automatic !== automatic) {
       const byChapter = new Map();
       const progress = getProgress();
       const recentExams = getExams().slice(-5);
@@ -555,12 +565,12 @@ const App = (() => {
       }));
       const candidates = [...byChapter.values()];
       candidates.sort((a, b) => b.priority - a.priority || a.title.localeCompare(b.title, 'fr'));
-      const keepToday = plan?.date === today && plan?.examDate === settings.examDate;
+      const keepToday = plan?.date === today && plan?.examDate === settings.examDate && plan.programRevision === 'workload-110-v1' && plan.automatic === automatic;
       const remainingChapters = candidates.filter(item => item.answered < Math.min(5, item.total) || item.pct < 80).length;
       const daysLeft = settings.examDate ? Math.max(1, daysUntil(settings.examDate)) : Infinity;
       const chaptersPerDay = settings.examDate ? Math.max(1, Math.ceil(remainingChapters / daysLeft)) : 1;
       const focusCount = Math.min(minutes >= 60 ? 3 : minutes >= 30 ? 2 : 1, chaptersPerDay, Math.max(1, candidates.length));
-      const selectedFocuses = keepToday && plan.examRevision === examRevision && Array.isArray(plan.focuses)
+      let selectedFocuses = keepToday && plan.examRevision === examRevision && Array.isArray(plan.focuses)
         ? plan.focuses
         : keepToday && plan.examRevision === examRevision && plan.focus
           ? [plan.focus]
@@ -569,11 +579,29 @@ const App = (() => {
               attempts: keepToday ? (plan.focuses || []).find(focus => focus.subject === item.subject && focus.id === item.id)?.attempts || 0 : 0,
               reason: item.reasons.join(' · ') || 'Réactivation planifiée du programme'
             }));
+      const goalDate = settings.examDate || (!plan?.examDate && plan?.goalDate) || addDaysToDateKey(today, 90);
+      let workload = null;
+      if (automatic) {
+        const chapters = candidates.map(item => {
+          const chapter = getChapters(item.subject).find(ch => ch.id === item.id);
+          const questions = (chapter?.questions || []).filter(q => isProgramQuestion(item.subject, chapter, q))
+            .map(q => progress[`${item.subject}_${item.id}_${q.id}`])
+            .filter(p => !p?.excludedFromProgram);
+          return { ...item, questions:questions.map(p => ({
+            answered:Boolean(p?.answered || p?.attempts?.length),
+            attempts:Math.max(p?.answered ? 1 : 0, p?.attempts?.length || 0)
+          })) };
+        });
+        workload = StudyWorkload.allocate(chapters, Math.max(1, daysUntil(goalDate) + 1));
+        if (!keepToday || !Array.isArray(plan.focuses)) selectedFocuses = workload.focuses;
+      }
       plan = {
         date: today,
         dailyMinutes: minutes,
         examDate: settings.examDate || '',
         examRevision,
+        programRevision:'workload-110-v1',
+        automatic, goalDate, workload,
         focuses: selectedFocuses,
         focus: selectedFocuses[0] || null,
         focusAttempts: keepToday ? (Number(plan.focusAttempts) || 0) : 0,
@@ -585,7 +613,7 @@ const App = (() => {
       const cards = getAllFlashcards();
       const mandatoryChapterKeys = new Set(getProgramItems().flatMap(item => item.chapters.map(chapter => `${item.subject}_${chapter.id}`)));
       const standaloneProgramCardIds = new Set((window.ENAC_SYLLABUS?.subjects || []).flatMap(subject =>
-        (subject.sections || []).flatMap(section => [
+        (subject.sections || []).filter(section => !section.optional).flatMap(section => [
           ...(section.reviewCards || []).map(card => `flash_${subject.key}_${section.id}_${card.id}`),
           ...(window.ENAC_EXTRA_GAP_CARDS?.[section.id] || []).map(card => `flash_${subject.key}_${section.id}_extra_${card.id}`)
         ])));
@@ -593,10 +621,12 @@ const App = (() => {
         const item = flashProgress[card.id];
         return item && (standaloneProgramCardIds.has(card.id) || [...mandatoryChapterKeys].some(key => card.id.startsWith(`flash_${key}_`))) && isFlashcardDue(item, today);
       }).sort((a, b) => flashcardDueDate(flashProgress[a.id]).localeCompare(flashcardDueDate(flashProgress[b.id])));
-      const reviewLimit = Math.max(3, Math.floor(minutes / 3));
+      const reviewLimit = automatic ? allDueCards.length : Math.max(3, Math.floor(minutes / 3));
       const selectedReviews = allDueCards.slice(0, reviewLimit);
       const selectedDueCount = selectedReviews.length;
-      const newCardLimit = Math.max(0, Math.min(5, Math.floor(minutes / 4) - selectedReviews.length));
+      const newCardLimit = automatic
+        ? Math.ceil((workload?.target || 0) / 2)
+        : Math.max(0, Math.min(5, Math.floor(minutes / 4) - selectedReviews.length));
       if (newCardLimit && plan.focus) {
         const focusNewCards = cards.filter(card => card.subject === plan.focus.subject && card.id.includes(`_${plan.focus.id}_`) && !flashProgress[card.id]);
         selectedReviews.push(...focusNewCards.slice(0, newCardLimit));
@@ -627,15 +657,15 @@ const App = (() => {
         subjectLabel: getSubject(item.subject)?.label || item.subject,
         reason: item.reason || 'Réactivation planifiée du programme',
         total,
-        target: Math.min(focusTarget, total),
-        done: Math.min(focusTarget, Number(item.attempts) || (item === plan.focus ? Number(plan.focusAttempts) || 0 : 0))
+        target: automatic ? Number(item.target) || 0 : Math.min(focusTarget, total),
+        done: Math.min(automatic ? Number(item.target) || 0 : focusTarget, Number(item.attempts) || (item === plan.focus ? Number(plan.focusAttempts) || 0 : 0))
       };
     }).filter(Boolean);
     const focus = focuses[0] || null;
 
     return {
       ...plan,
-      dailyMinutes: minutes,
+      dailyMinutes: automatic ? reviewQueue.length + focuses.reduce((sum, f) => sum + 12 + 3 * f.target, 0) : minutes,
       reviewQueue,
       focuses,
       focus,
@@ -692,8 +722,9 @@ const App = (() => {
       }).join('')}</div></div>`).join('');
     nav.innerHTML = `
       <div class="nav-section">${links('dashboard', 'fa-house', 'Accueil')}</div>
+      <div class="chapter-search"><label for="chapterSearch">Rechercher dans les cours</label><input id="chapterSearch" type="search" placeholder="Titre ou notion…" oninput="App.filterChapters(this.value)" autocomplete="off"><div id="chapterSearchResults" aria-live="polite"></div></div>
       ${group('training', 'Entraînement', links('plan', 'fa-calendar-check', 'Plan du jour') + links('flashcards', 'fa-layer-group', 'Flash cards') + links('exam', 'fa-clipboard-list', 'Examens blancs') + links('general-reviews', 'fa-book-open', 'Révision générale'))}
-      ${group('program', 'Programme', links('program', 'fa-list-check', 'Programme officiel') + `<div class="chapter-search"><label for="chapterSearch">Rechercher dans les cours</label><input id="chapterSearch" type="search" placeholder="Titre ou notion…" oninput="App.filterChapters(this.value)" autocomplete="off"><div id="chapterSearchResults" aria-live="polite"></div></div>` + chapterLists)}
+      ${group('program', 'Programme', links('program', 'fa-list-check', 'Programme officiel') + chapterLists)}
       ${group('follow', 'Suivi', links('tree', 'fa-sitemap', 'Arbre de progression') + links('stats', 'fa-chart-bar', 'Statistiques'))}
       <div class="nav-section">${links('settings', 'fa-cog', 'Paramètres')}</div>`;
     nav.querySelectorAll('.nav-group').forEach(group => { group.open = openGroups.has(group.dataset.navGroup); });
@@ -1067,11 +1098,13 @@ const App = (() => {
       </div>
       ${state.sessionFinished ? '<div class="session-next" role="status"><strong>Étapes ENAC prévues terminées.</strong><p>Tu peux consulter les autres révisions ci-dessous ou revenir à l’accueil.</p><button class="ux-secondary" onclick="App.navigateTo(\'dashboard\')">Retour à l’accueil</button></div>' : ''}
       <div class="glass-card no-hover" style="padding:22px;margin-bottom:22px">
-        <label for="dailyMinutes" style="font-weight:600">Temps disponible aujourd’hui</label>
+        <label for="dailyMinutes" style="font-weight:600">Charge de la séance</label>
         <div style="display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap">
-          <input id="dailyMinutes" class="qcm-filter" type="number" min="5" max="480" step="5" value="${plan.dailyMinutes}" onchange="App.updateDailyMinutes(this.value)" aria-label="Temps disponible aujourd’hui en minutes">
-          <span style="color:var(--text-muted);font-size:13px">En minutes · le plan réserve d’abord le temps estimé pour l’objectif ENAC.</span>
+          ${plan.automatic ? `<strong>${plan.dailyMinutes} min estimées</strong>` : `<input id="dailyMinutes" class="qcm-filter" type="number" min="5" max="480" step="5" value="${plan.dailyMinutes}" onchange="App.updateDailyMinutes(this.value)" aria-label="Temps disponible aujourd’hui en minutes">`}
+          <button class="qcm-filter-btn" onclick="App.updateDailyMinutes('auto')">${plan.automatic ? 'Mode automatique actif' : 'Activer le mode automatique'}</button>
+          <span style="color:var(--text-muted);font-size:13px">${plan.automatic ? 'Durée estimée · objectif 100 % + 10 % de répétitions.' : 'Durée choisie manuellement.'}</span>
         </div>
+        ${plan.automatic ? `<p style="margin-top:12px;color:var(--text-muted)">Objectif au ${escapeHTML(plan.goalDate)} · ${plan.workload.target} question(s) prévues aujourd’hui · ${plan.workload.remaining} passage(s) restant(s). Sans date de concours, l’horizon initial est de 90 jours.</p>` : ''}
         <p style="margin-top:12px;color:var(--text-muted)"><strong>Répartition :</strong> ${enacMinutes} min pour l’objectif ENAC · ${generalPlan.available} min disponibles pour les autres chapitres.</p>
       </div>
       <div class="study-plan-list">
@@ -1083,7 +1116,7 @@ const App = (() => {
         <section class="glass-card no-hover" style="padding:24px">
           <div class="question-header"><h2 style="font-size:18px">2. Apprendre et s’entraîner</h2><span class="question-number">${hasFocus ? `${plan.focuses.length} chapitre${plan.focuses.length>1?'s':''}` : 'Aucun chapitre'}</span></div>
           <p style="color:var(--text-muted)">${plan.remainingChapters} chapitres à consolider${settings.examDate ? ` · cadence cible : ${plan.chaptersPerDay}/jour` : ' · ajoutez une date cible pour calculer la cadence'}</p>
-          ${settings.examDate && plan.chaptersPerDay > plan.focuses.length ? `<p style="color:var(--warning);margin-top:8px">La date cible demande environ ${plan.chaptersPerDay} chapitres par jour ; le plan propose ${plan.focuses.length} priorité(s) aujourd’hui. Augmentez le temps quotidien ou rapprochez-vous du programme officiel pour ajuster la charge.</p>` : ''}
+          ${!plan.automatic && settings.examDate && plan.chaptersPerDay > plan.focuses.length ? `<p style="color:var(--warning);margin-top:8px">La date cible demande environ ${plan.chaptersPerDay} chapitres par jour ; le plan propose ${plan.focuses.length} priorité(s) aujourd’hui.</p>` : ''}
           ${hasFocus ? focusTasksHTML : '<p style="margin-top:14px">Les données ne contiennent pas de chapitre avec des questions pour construire une séance.</p>'}
         </section>
         <section class="glass-card no-hover" style="padding:24px">
@@ -1098,12 +1131,14 @@ const App = (() => {
 
   function updateDailyMinutes(value) {
     const settings = getSettings();
-    settings.dailyMinutes = Math.max(5, Math.min(480, Number(value) || 30));
+    settings.planningMode = value === 'auto' ? 'auto' : 'manual';
+    if (value !== 'auto') settings.dailyMinutes = Math.max(5, Math.min(480, Number(value) || 30));
     setSettings(settings);
     const currentPlan = ls.get(SK.dailyPlan, {});
     currentPlan.dailyMinutes = -1;
     ls.set(SK.dailyPlan, currentPlan);
-    renderStudyPlan();
+    if (state.currentPage === 'settings') renderSettings();
+    else renderStudyPlan();
   }
 
   function startPlannedReviews() {
@@ -1135,28 +1170,33 @@ const App = (() => {
   }
 
   function startPlanQuestions() {
-    const questions = getQuestions(state.currentSubject, state.currentChapter);
-    const progress = getProgress();
-    const unanswered = questions.findIndex(q => !progress[`${state.currentSubject}_${state.currentChapter}_${q.id}`]?.answered);
     state.questionFilter = 'all';
     state.difficultyFilter = 'all';
-    state.currentQuestionIdx = Math.max(0, unanswered);
     switchTab('qcm');
-    $('#chapterContent')?.scrollIntoView({block:'start', behavior:'smooth'});
+    selectPlannedQuestion();
   }
 
-  function nextPlannedQuestion() {
+  function selectPlannedQuestion() {
     const questions = getQuestions(state.currentSubject, state.currentChapter);
     const progress = getProgress();
     const key = q => `${state.currentSubject}_${state.currentChapter}_${q.id}`;
-    let index = questions.findIndex(q => !progress[key(q)]?.answered);
-    if (index < 0) index = questions.findIndex(q => progress[key(q)]?.answered && !progress[key(q)].correct && q.id !== questions[state.currentQuestionIdx]?.id);
-    if (index < 0) index = (state.currentQuestionIdx + 1) % Math.max(1, questions.length);
-    state.currentQuestionIdx = index;
+    const chapter = getChapters(state.currentSubject).find(ch => ch.id === state.currentChapter);
+    const ranked = questions.map((q, index) => ({q, index, p:progress[key(q)]}))
+      .filter(({q, p}) => !p?.excludedFromProgram && isProgramQuestion(state.currentSubject, chapter, q))
+      .sort((a, b) => {
+        const rank = p => !(p?.answered || p?.attempts?.length) ? 0 : (p.attempts?.length || 1) < 2 ? 1 : 2;
+        return rank(a.p) - rank(b.p) || Number(Boolean(a.p?.correct)) - Number(Boolean(b.p?.correct));
+      });
+    const chosen = ranked[0];
+    if (!chosen) return;
+    state.currentQuestionIdx = chosen.index;
     selectedOptions.clear();
-    renderQCM();
+    if (chosen.p?.answered) retryQuestion();
+    else renderQCM();
     $('#chapterContent')?.scrollIntoView({block:'start', behavior:'smooth'});
   }
+
+  function nextPlannedQuestion() { selectPlannedQuestion(); }
 
   function startPlanChapter(index = 0) {
     const plan = getDailyPlan();
@@ -1247,6 +1287,7 @@ const App = (() => {
     const next = state.guidedSession && state.plannedChapter
       ? `<div class="session-next"><strong>Étape suivante · Entraînement</strong><p>Vérifie les notions du cours avec les QCM prévus.</p><button class="ux-primary" onclick="App.startPlanQuestions()">Passer aux QCM <i class="fas fa-arrow-right" aria-hidden="true"></i></button></div>` : '';
     content.innerHTML = `${guideHtml}<div class="glass-card theory-content no-hover">${theory || '<p style="color:var(--text-muted)">Aucun cours disponible pour ce chapitre.</p>'}</div>${next}`;
+    if (window.formatMathNotation) window.formatMathNotation(content.querySelector('.theory-content'));
     renderMath(content);
   }
 
@@ -1624,7 +1665,7 @@ const App = (() => {
     const chapters = getChapters(state.examSubject).filter(chapter => mandatoryIds.has(chapter.id));
     let allQs = [];
     chapters.forEach(ch => {
-      (ch.questions || []).forEach(q => {
+      (ch.questions || []).filter(q => isProgramQuestion(state.examSubject, ch, q)).forEach(q => {
         allQs.push({ ...q, chapterId: ch.id, chapterTitle: ch.title || ch.name });
       });
     });
@@ -2343,6 +2384,7 @@ const App = (() => {
         </button>
       </div>
     `;
+    if (window.formatMathNotation) page.querySelectorAll('.flashcard-face').forEach(window.formatMathNotation);
     renderMath(page);
   }
 
@@ -2471,16 +2513,17 @@ const App = (() => {
             </div>
           </div>
           <div class="setting-row">
-            <div class="setting-label">Date du concours<span>Pour le compte à rebours</span></div>
+            <div class="setting-label">Date du concours<span>Utilisée pour calculer la charge automatique</span></div>
             <div class="setting-input">
               <input type="date" id="settingDate" value="${escapeHTML(settings.examDate||'')}" onchange="App.updateSetting('examDate', this.value)" aria-label="Date du concours">
             </div>
           </div>
           <div class="setting-row">
-            <div class="setting-label">Temps de révision quotidien<span>Utilisé pour dimensionner le plan du jour</span></div>
+            <div class="setting-label">Charge quotidienne<span>Le mode automatique vise la couverture du programme et 10 % de répétitions supplémentaires</span></div>
             <div class="setting-input">
               <select id="settingDailyMinutes" onchange="App.updateDailyMinutes(this.value)" aria-label="Temps de révision quotidien">
-                ${[15,30,45,60,90,120].map(value => `<option value="${value}" ${(Number(settings.dailyMinutes)||30)===value?'selected':''}>${value < 60 ? `${value} minutes` : `${value/60} h`}</option>`).join('')}
+                <option value="auto" ${settings.planningMode !== 'manual' ? 'selected' : ''}>Automatique · objectif 110 %</option>
+                ${[15,30,45,60,90,120].map(value => `<option value="${value}" ${settings.planningMode === 'manual' && (Number(settings.dailyMinutes)||30)===value?'selected':''}>${value < 60 ? `${value} minutes` : `${value/60} h`}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -3434,8 +3477,9 @@ const App = (() => {
   function saveSetup() {
     const name = $('#setupName').value.trim() || 'Élève';
     const date = $('#setupDate').value || '';
-    const dailyMinutes = Number($('#setupDailyMinutes').value) || 30;
-    setSettings({ name, examDate: date, dailyMinutes, theme: 'dark' });
+    const choice = $('#setupDailyMinutes').value;
+    const dailyMinutes = Number(choice) || 30;
+    setSettings({ name, examDate: date, dailyMinutes, planningMode:choice === 'auto' ? 'auto' : 'manual', theme: 'dark' });
     $('#setupModal').classList.add('hidden');
     renderDashboard();
     buildSidebar();

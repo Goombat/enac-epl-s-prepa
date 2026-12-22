@@ -18,6 +18,7 @@ const context = {
 };
 vm.createContext(context);
 vm.runInContext(extract('mergeCloudBackups', 'accountCacheKey') +
+  extract('isProgramQuestion', 'getSkillEvidence') +
   extract('getSkillEvidence', 'getProgramItems'), context);
 const cloud = {data:{progress:{q:{answered:true, correct:false, lastAttempt:'2026-01-01', attempts:[{lastAttempt:'2026-01-01',correct:false}]}}, generalReviews:[{id:'a'}]}};
 const local = {data:{progress:{q:{answered:true, correct:true, lastAttempt:'2026-01-02', attempts:[{lastAttempt:'2026-01-02',correct:true}]}}, generalReviews:[{id:'b'}]}};

@@ -6,14 +6,14 @@ La [fusion locale](FUSION_LOCALE.md) décrit les versions réunies et les choix 
 
 ## Contenu pédagogique
 
-- **Mathématiques (Programme PCSI)** : 16 chapitres, 315 QCM.
-- **Physique-chimie (Programme MPSI)** : 21 chapitres, 332 QCM.
+- **Mathématiques (Programme PCSI)** : 16 chapitres, 383 QCM.
+- **Physique (Programme MPSI)** : 21 chapitres, 402 QCM, dont la chimie conservée en option.
 - **Anglais (Général & Aéronautique)** : 14 chapitres, 231 QCM (1 bonne réponse parmi 5).
-- **Total** : 878 QCM. Les QCM scientifiques suivent le format A à D avec E pour aucune proposition juste. La comparaison scientifique et ses limites figurent dans [AUDIT_SCIENTIFIQUE.md](AUDIT_SCIENTIFIQUE.md). Les contrôles ciblés de calcul se lancent avec `node check-science.js`.
+- **Total** : 1 016 QCM. Les QCM scientifiques suivent le format A à D avec E pour aucune proposition juste. La comparaison scientifique et ses limites figurent dans [la revue des cours](REVUE_COURS_PCSI_MPSI.md) et [l’audit scientifique antérieur](AUDIT_SCIENTIFIQUE.md). Les contrôles ciblés de calcul se lancent avec `node check-science.js`.
 - **Référentiel officiel** : cartographie de 38 domaines (PCSI maths, MPSI physique-chimie et anglais ENAC), avec correspondances aux chapitres existants et lacunes signalées. Ces rapprochements par chapitre ne certifient pas la couverture capacité par capacité.
 - **Fonctionnalités** : tableau de bord centré sur le programme officiel, planning adaptatif avec priorité ENAC et révisions générales, suivi des lacunes, arbre de progression, fiches de cours (KaTeX), cartes de rappel à répétition espacée, examens blancs chronométrés (2h), statistiques, export/import JSON, sauvegarde locale et **synchronisation Appwrite Cloud avec connexion GitHub ou Google**. L’application est installable et utilisable hors ligne après son premier chargement.
 
-Le tableau « Programme officiel » distingue la présence de cours et de QCM, les lacunes identifiées et les questions attribuées au domaine. La validation indicative demande cinq questions distinctes, 80 % de réussite et deux jours de travail. Les domaines encore partiels ne sont pas validés. Les quatre thèmes MPSI, dont la chimie, sont au programme pour tous. Les capacités expérimentales exigent une pratique réelle.
+Le tableau « Programme officiel » distingue la présence de cours et de QCM, les lacunes identifiées et les questions attribuées au domaine. La validation indicative demande cinq questions distinctes, 80 % de réussite et deux jours de travail. Le parcours ciblé retient les mathématiques PCSI et la physique MPSI. La chimie et la sécurité au laboratoire restent accessibles en option. Les capacités expérimentales exigent une pratique réelle. Voir la [revue des cours](REVUE_COURS_PCSI_MPSI.md).
 
 Le planning tient compte des erreurs récurrentes, des rappels dus et des résultats des derniers examens blancs. Les temps de réponse sont enregistrés pour les nouvelles tentatives. Les fiches portent sur des connaissances de cours et ne sont pas générées à partir des QCM.
 
@@ -24,6 +24,7 @@ La page `index.html` charge les styles dans `app.css` et les interactions dans `
 ```powershell
 node check-content.js
 node check-science.js
+node check-cours-scientifiques.js
 node check-logic.js
 node --check app.js
 node --check sw.js

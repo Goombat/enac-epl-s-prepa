@@ -1,5 +1,7 @@
 # Audit scientifique et pédagogique — ENAC EPL/S
 
+Cet audit décrit une version antérieure. Le périmètre actuel et les nouveaux compléments figurent dans la [revue des cours PCSI et physique MPSI](REVUE_COURS_PCSI_MPSI.md).
+
 ## Conclusion
 
 La [carte scientifique par chapitre](CARTE_SCIENTIFIQUE.md) détaille les résultats à mobiliser et leurs hypothèses.
