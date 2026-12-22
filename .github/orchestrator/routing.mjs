@@ -32,8 +32,8 @@ export function route(task, agents, policy = {}, models = []) {
 export function codexInvocation(adapter, task, prompt) {
   const prefix = adapter.args?.[0] === "exec" ? [] : null;
   if (!prefix) return null;
-  if (task.conversationId) return ["exec", "resume", "--json", ...(task.model ? ["--model", task.model] : []), task.conversationId, prompt];
-  return ["exec", "--json", "--sandbox", "workspace-write", ...(task.model ? ["--model", task.model] : []), prompt];
+  if (task.conversationId) return ["-c", 'approval_policy="never"', "exec", "resume", "--json", ...(task.model ? ["--model", task.model] : []), task.conversationId, prompt];
+  return ["-c", 'approval_policy="never"', "exec", "--json", "--sandbox", "workspace-write", ...(task.model ? ["--model", task.model] : []), prompt];
 }
 export function codexResult(output) {
   let id, messages = [];

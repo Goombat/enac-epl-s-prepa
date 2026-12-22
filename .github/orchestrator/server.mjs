@@ -98,7 +98,7 @@ async function execute(task) {
   await status(task, "running");
   const args = (adapter.args || []).map(arg => arg.replaceAll("{brief}", brief).replaceAll("{worktree}", worktree(task)));
   const smart = task.agent === "Codex" && adapter.args?.[0] === "exec";
-  const prompt = "Lis le brief " + brief + ". Réalise la tâche dans ce worktree, exécute les contrôles utiles et fournis un résumé. Ne pousse et ne publie rien.";
+  const prompt = smart ? "Réalise la tâche décrite dans le brief transmis en entrée. Exécute les contrôles utiles et fournis un résumé. Ne pousse et ne publie rien." : "Lis le brief " + brief + ". Réalise la tâche dans ce worktree, exécute les contrôles utiles et fournis un résumé. Ne pousse et ne publie rien.";
   const invocation = smart ? codexInvocation(adapter, task, prompt) : null;
   let summary = "";
   let providerArgs = invocation || args;
@@ -134,6 +134,8 @@ async function execute(task) {
     if (!logTimer) logTimer = setTimeout(() => { logTimer = null; void persist(); }, 1000);
   };
   const output = await run(adapter.command, providerArgs, worktree(task), {
+    cleanCodexEnv: smart,
+    input: smart ? await readFile(brief, "utf8") : undefined,
     env: { ENAC_TASK_BRIEF: brief, ENAC_TASK_ID: task.id },
     onLine: line => {
       try {
@@ -160,7 +162,7 @@ async function finish(task) {
   const staged = await git(dir, "diff", "--cached", "--name-only");
   if (staged) await git(dir, "commit", "-m", task.title);
   task.head = await gitHead(dir);
-  if (task.head === task.base) throw new Error("Aucune modification à examiner.");
+  if (task.head === task.base) throw new Error("Aucune modification à examiner. " + (task.summary || "Consulte les échanges de l’agent."));
   await git(dir, "merge-base", "--is-ancestor", task.base, task.head);
   task.checks = [];
   for (const command of checks) {

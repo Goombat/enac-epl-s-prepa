@@ -5,8 +5,16 @@ import path from "node:path";
 export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 export function run(command, args, cwd, options = {}) {
   return new Promise((resolve, reject) => {
+    const env = { ...process.env };
+    if (options.cleanCodexEnv) {
+      for (const key of Object.keys(env)) if (key.startsWith("CODEX_") && key !== "CODEX_HOME") delete env[key];
+    }
     const child = spawn(command, args, { cwd, shell: false, windowsHide: true,
-      env: { ...process.env, GIT_TERMINAL_PROMPT: "0", ...options.env }, stdio: ["ignore", "pipe", "pipe"] });
+      env: { ...env, GIT_TERMINAL_PROMPT: "0", ...options.env }, stdio: [options.input !== undefined ? "pipe" : "ignore", "pipe", "pipe"] });
+    if (child.stdin) {
+      child.stdin.on("error", () => {});
+      child.stdin.end(options.input);
+    }
     let output = "", errors = "";
     let pending = "";
     child.stdout.on("data", chunk => {

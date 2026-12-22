@@ -15,7 +15,7 @@ test("reprise ciblée et lecture des événements Codex", () => {
   const adapter = {args:["exec"]};
   assert.ok(codexInvocation(adapter,{model:"large"},"bonjour").includes("--json"));
   assert.deepEqual(codexInvocation(adapter,{conversationId:"thread",model:"large"},"corrige"),
-    ["exec","resume","--json","--model","large","thread","corrige"]);
+    ["-c",'approval_policy="never"',"exec","resume","--json","--model","large","thread","corrige"]);
   const result = codexResult('{"type":"thread.started","thread_id":"thread"}\n{"type":"item.completed","item":{"type":"agent_message","text":"Fini"}}');
   assert.deepEqual(result,{id:"thread",summary:"Fini"});
 });
