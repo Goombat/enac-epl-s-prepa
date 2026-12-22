@@ -906,9 +906,13 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
 .account-exit-btn:hover { border-color: var(--accent); }
 
 .mobile-settings-shortcut { display:none; }
+.mobile-navigation-shortcut { display:none; }
 .flashcard-content { font-size:16px; line-height:1.7; }
 
 @media (max-width:768px) {
+  .mobile-navigation-shortcut { display:inline-flex; margin-bottom:16px; }
+  .app-wrapper { width:100%; min-width:0; }
+  .main-content { width:100%; min-width:0; flex:1 1 0; }
   .mobile-settings-shortcut {
     display:flex;
     align-items:center;
@@ -917,7 +921,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
     width:calc(100% - 24px);
   }
   .sidebar-nav > .nav-section:last-child { display:none; }
-  #page-flashcards { min-width:0; }
+  #page-flashcards { width:100%; min-width:0; max-width:100%; }
   #page-flashcards .flashcard-controls {
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -941,8 +945,11 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
     transform-style:flat;
   }
   #page-flashcards .flashcard-face {
-    min-height:180px;
-    padding:20px 14px;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    min-height:clamp(150px, 30dvh, 260px);
+    padding:clamp(12px, 4vw, 22px);
     transform:none;
     backface-visibility:visible;
     overflow-wrap:anywhere;
@@ -952,7 +959,14 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
   #page-flashcards .flashcard-back { display:none; }
   #page-flashcards .flashcard.flipped .flashcard-front { display:none; }
   #page-flashcards .flashcard.flipped .flashcard-back { display:flex; }
-  #page-flashcards .flashcard-content { min-width:0; max-width:100%; overflow-x:auto; }
+  #page-flashcards .flashcard-content {
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    font-size:clamp(14px, 4vw, 16px);
+    overflow-wrap:anywhere;
+    overflow-x:auto;
+  }
   #page-flashcards .katex-display { max-width:100%; overflow-x:auto; overflow-y:hidden; padding:4px 0; }
   #page-flashcards .flashcard-rating {
     grid-template-columns:repeat(2,minmax(0,1fr));

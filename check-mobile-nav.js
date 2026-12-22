@@ -10,5 +10,5 @@ for (const page of ['dashboard', 'plan', 'flashcards', 'program']) {
   assert.ok(matching[0].includes(`App.navigateTo('${page}')`));
   assert.ok(html.includes(`id="page-${page}"`));
 }
-assert.ok(nav.includes('App.toggleSidebar()'));
+assert.ok(nav.includes("App.navigateTo('settings')"));
 console.log('Liens de navigation mobile vérifiés.');

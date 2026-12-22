@@ -2395,7 +2395,21 @@ const App = (() => {
     `;
     if (window.formatMathNotation) page.querySelectorAll('.flashcard-face').forEach(window.formatMathNotation);
     renderMath(page);
+    requestAnimationFrame(fitMobileFlashcardMath);
   }
+
+  function fitMobileFlashcardMath() {
+    const face = document.querySelector('#page-flashcards .flashcard-face[aria-hidden="false"]');
+    if (!face) return;
+    face.querySelectorAll('.katex').forEach(math => {
+      math.style.zoom = '';
+      if (window.innerWidth > 768 || !math.getClientRects().length) return;
+      const available = face.clientWidth - parseFloat(getComputedStyle(face).paddingLeft) - parseFloat(getComputedStyle(face).paddingRight);
+      const width = math.getBoundingClientRect().width;
+      if (width > available && available > 0) math.style.zoom = String(Math.max(.55, available / width));
+    });
+  }
+  window.addEventListener('resize', fitMobileFlashcardMath);
 
   function flipFlashcard() {
     state.flashcardFlipped = !state.flashcardFlipped;
@@ -2405,6 +2419,7 @@ const App = (() => {
       fc.setAttribute('aria-pressed', String(state.flashcardFlipped));
       fc.querySelector('.flashcard-front')?.setAttribute('aria-hidden', String(state.flashcardFlipped));
       fc.querySelector('.flashcard-back')?.setAttribute('aria-hidden', String(!state.flashcardFlipped));
+      requestAnimationFrame(fitMobileFlashcardMath);
     }
   }
 
@@ -2517,6 +2532,7 @@ const App = (() => {
 
     page.innerHTML = `
       <h1 style="font-size:28px;font-weight:700;margin-bottom:24px"><i class="fas fa-cog"></i> Paramètres</h1>
+      <button class="mobile-navigation-shortcut qcm-filter-btn" onclick="App.toggleSidebar()">Ouvrir la navigation complète</button>
       <div class="settings-section">
         <div class="glass-card settings-group no-hover">
           <h3>Profil</h3>
