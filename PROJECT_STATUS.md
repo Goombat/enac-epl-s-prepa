@@ -3,6 +3,10 @@
 ## Publication
 
 - Candidat local : rendu KaTeX des notations textuelles reconnues dans les cours et les fiches. Publication non effectuée.
+- Candidat local sur la base `ea82703b10e9eed1dd8c1a02bb1398ae314ef95e` sur la branche `agent/codex/cours-pcsi-physique-mpsi`. Compléments scientifiques PCSI et physique MPSI, questions liées et chimie en option. Aucune publication effectuée.
+- La [revue des cours](REVUE_COURS_PCSI_MPSI.md) précise les références, les domaines traités et les limites de validation.
+- Contrôles de contenu, de calcul et de logique exécutés localement. Aperçu vérifié dans Chrome à 1 440 et 390 pixels avec des données fictives.
+- La difficulté des nouveaux exercices reste à étalonner sur des passations chronométrées. La synchronisation sur deux appareils n’a pas été testée.
 
 - Candidat : échelle de maîtrise et répétition espacée automatique des fiches. Déploiement à vérifier après publication.
 

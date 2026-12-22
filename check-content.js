@@ -5,7 +5,7 @@ const context = { console: { log() {}, warn() {}, error: console.error } };
 context.window = context;
 vm.createContext(context);
 const scripts = ['data-sciences.js','data-sciences-niveau3.js','data-english.js',
-  'program-epls.js','data-physique-complements.js','data-cours-complements.js','data-audit-complements.js','data-concours.js','data-approfondissement.js','data-synthese.js','data-format-epls.js','data-review-cards.js'];
+  'program-epls.js','data-physique-complements.js','data-cours-complements.js','data-audit-complements.js','data-concours.js','data-approfondissement.js','data-synthese.js','data-format-epls.js','data-review-cards.js','data-cours-scientifiques.js'];
 for (const file of scripts) vm.runInContext(fs.readFileSync(file, 'utf8'), context, {filename:file});
 const html = fs.readFileSync('index.html', 'utf8');
 if (!html.includes('src="app.js"') || !html.includes('href="app.css"')) throw Error('Ressources principales absentes');

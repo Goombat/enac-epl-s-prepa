@@ -1,4 +1,4 @@
-const CACHE_NAME = 'enac-epl-shell-v30';
+const CACHE_NAME = 'enac-epl-shell-v31';
 const APP_FILES = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const APP_FILES = [
   './program-epls.js',
   './data-review-cards.js',
   './math-notation.js',
+  './data-cours-scientifiques.js',
   './appwrite-config.js',
   './manifest.webmanifest',
   './icon.svg',

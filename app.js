@@ -128,7 +128,7 @@ const App = (() => {
     const subjects = [];
     if (window.SCIENCE_DATA) {
       if (SCIENCE_DATA.mathematiques) subjects.push({ key:'mathematiques', label:'Mathématiques', icon:'fa-square-root-variable', color:'blue', data: SCIENCE_DATA.mathematiques });
-      if (SCIENCE_DATA.physique) subjects.push({ key:'physique', label:'Physique-chimie', icon:'fa-bolt', color:'orange', data: SCIENCE_DATA.physique });
+      if (SCIENCE_DATA.physique) subjects.push({ key:'physique', label:'Physique', icon:'fa-bolt', color:'orange', data: SCIENCE_DATA.physique });
     }
     if (window.ENGLISH_DATA) {
       subjects.push({ key:'anglais', label:'Anglais', icon:'fa-language', color:'red', data: ENGLISH_DATA });
@@ -258,11 +258,19 @@ const App = (() => {
     };
   }
 
+  function isProgramQuestion(subject, chapter, question) {
+    if (subject !== 'physique') return true;
+    if (window.ENAC_OPTIONAL_PHYSICS_CHAPTERS?.includes(chapter.id) || question.enrichment) return false;
+    const optionalSkills = new Set((window.ENAC_SYLLABUS?.subjects || [])
+      .find(s => s.key === subject)?.sections.filter(s => s.optional).map(s => s.id) || []);
+    return !question.skills?.length || !question.skills.every(id => optionalSkills.has(id));
+  }
+
   function getSkillEvidence(section, subject) {
     const progress = getProgress();
     const evidence = [];
     section.chapters.forEach(chapter => (chapter.questions || []).forEach(question => {
-      if (!question.skills?.includes(section.id)) return;
+      if (!isProgramQuestion(subject, chapter, question) || !question.skills?.includes(section.id)) return;
       const item = progress[`${subject}_${chapter.id}_${question.id}`];
       if (!item?.answered || item.excludedFromProgram) return;
       const attempts = item.attempts?.length ? item.attempts : [{correct:item.correct, lastAttempt:item.lastAttempt}];
@@ -280,9 +288,10 @@ const App = (() => {
     const syllabus = window.ENAC_SYLLABUS;
     if (!syllabus) return [];
     const progress = getProgress();
-    return syllabus.subjects.flatMap(subject => subject.sections.map(section => {
-      const chapters = section.chapters.map(id => getChapters(subject.key).find(ch => ch.id === id)).filter(Boolean);
+    return syllabus.subjects.flatMap(subject => subject.sections.filter(section => !section.optional).map(section => {
+      const chapters = section.chapters.filter(id => !(subject.key === 'physique' && window.ENAC_OPTIONAL_PHYSICS_CHAPTERS?.includes(id))).map(id => getChapters(subject.key).find(ch => ch.id === id)).filter(Boolean);
       const questions = chapters.flatMap(ch => (ch.questions || []).map(q => ({chapter:ch, question:q})))
+        .filter(({chapter, question}) => isProgramQuestion(subject.key, chapter, question))
         .filter(({chapter, question}) => !progress[`${subject.key}_${chapter.id}_${question.id}`]?.excludedFromProgram);
       const attempted = questions.map(({chapter, question}) => progress[`${subject.key}_${chapter.id}_${question.id}`]).filter(item => item?.answered);
       const correct = attempted.filter(item => item.correct).length;
@@ -317,7 +326,7 @@ const App = (() => {
     const chapters = new Map();
     getProgramItems().forEach(item => item.chapters.forEach(chapter => chapters.set(`${item.subject}_${chapter.id}`, {subject:item.subject, chapter})));
     let total = 0, answered = 0, correct = 0;
-    chapters.forEach(({subject, chapter}) => (chapter.questions || []).forEach(question => {
+    chapters.forEach(({subject, chapter}) => (chapter.questions || []).filter(question => isProgramQuestion(subject, chapter, question)).forEach(question => {
       total++;
       const state = progress[`${subject}_${chapter.id}_${question.id}`];
       if (state?.answered) { answered++; if (state.correct) correct++; }
@@ -520,7 +529,7 @@ const App = (() => {
     const today = localDateKey();
     let plan = ls.get(SK.dailyPlan, {});
     const examRevision = getExams().map(exam => exam.date || '').join('|');
-    if (!plan || plan.date !== today || plan.dailyMinutes !== minutes || plan.examDate !== settings.examDate || plan.examRevision !== examRevision) {
+    if (!plan || plan.date !== today || plan.dailyMinutes !== minutes || plan.examDate !== settings.examDate || plan.examRevision !== examRevision || plan.programRevision !== 'pcsi-mpsi-physics') {
       const byChapter = new Map();
       const progress = getProgress();
       const recentExams = getExams().slice(-5);
@@ -555,7 +564,7 @@ const App = (() => {
       }));
       const candidates = [...byChapter.values()];
       candidates.sort((a, b) => b.priority - a.priority || a.title.localeCompare(b.title, 'fr'));
-      const keepToday = plan?.date === today && plan?.examDate === settings.examDate;
+      const keepToday = plan?.date === today && plan?.examDate === settings.examDate && plan.programRevision === 'pcsi-mpsi-physics';
       const remainingChapters = candidates.filter(item => item.answered < Math.min(5, item.total) || item.pct < 80).length;
       const daysLeft = settings.examDate ? Math.max(1, daysUntil(settings.examDate)) : Infinity;
       const chaptersPerDay = settings.examDate ? Math.max(1, Math.ceil(remainingChapters / daysLeft)) : 1;
@@ -574,6 +583,7 @@ const App = (() => {
         dailyMinutes: minutes,
         examDate: settings.examDate || '',
         examRevision,
+        programRevision:'pcsi-mpsi-physics',
         focuses: selectedFocuses,
         focus: selectedFocuses[0] || null,
         focusAttempts: keepToday ? (Number(plan.focusAttempts) || 0) : 0,
@@ -585,7 +595,7 @@ const App = (() => {
       const cards = getAllFlashcards();
       const mandatoryChapterKeys = new Set(getProgramItems().flatMap(item => item.chapters.map(chapter => `${item.subject}_${chapter.id}`)));
       const standaloneProgramCardIds = new Set((window.ENAC_SYLLABUS?.subjects || []).flatMap(subject =>
-        (subject.sections || []).flatMap(section => [
+        (subject.sections || []).filter(section => !section.optional).flatMap(section => [
           ...(section.reviewCards || []).map(card => `flash_${subject.key}_${section.id}_${card.id}`),
           ...(window.ENAC_EXTRA_GAP_CARDS?.[section.id] || []).map(card => `flash_${subject.key}_${section.id}_extra_${card.id}`)
         ])));
@@ -1626,7 +1636,7 @@ const App = (() => {
     const chapters = getChapters(state.examSubject).filter(chapter => mandatoryIds.has(chapter.id));
     let allQs = [];
     chapters.forEach(ch => {
-      (ch.questions || []).forEach(q => {
+      (ch.questions || []).filter(q => isProgramQuestion(state.examSubject, ch, q)).forEach(q => {
         allQs.push({ ...q, chapterId: ch.id, chapterTitle: ch.title || ch.name });
       });
     });
