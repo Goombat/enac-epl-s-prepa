@@ -3,7 +3,7 @@
    ================================================================ */
 const App = (() => {
   "use strict";
-  const APP_VERSION = '1.3.0';
+  const APP_VERSION = '1.3.1';
   const REVIEW_MODE = new URLSearchParams(location.search).get('review') === '1';
 
   // ── Storage keys ──
@@ -482,37 +482,32 @@ const App = (() => {
     const subjects = window.ENAC_SYLLABUS?.subjects || [];
     const subjectSections = subjects.filter(subject => state.programSubject === 'all' || subject.key === state.programSubject).map(subject => {
       const items = summary.items.filter(item => item.subject === subject.key);
-      const covered = items.filter(item => item.courseCovered).length;
-      const practiced = items.filter(item => item.qcmCovered).length;
       const mastered = items.filter(item => item.mastered).length;
       return `<section class="glass-card no-hover" style="padding:20px;margin-bottom:16px">
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
           <h2 style="font-size:19px">${escapeHTML(subject.label)}</h2>
-          <span style="color:var(--text-muted);font-size:13px">Cours correspondant ${covered}/${items.length} · QCM ${practiced}/${items.length} · maîtrise validée ${mastered}/${items.length}</span>
+      <span style="color:var(--text-muted);font-size:13px">Maîtrise validée ${mastered}/${items.length}</span>
         </div>
         ${items.filter(item => (!state.programGapsOnly || !item.courseCovered || item.gap) && (!state.programUnmasteredOnly || !item.mastered)).map(item => {
-          const status = item.gap ? ['Couverture partielle · lacune identifiée','var(--error)'] : item.mastered ? ['Maîtrise validée','var(--success)'] : item.qcmCovered && item.attempted ? [`En entraînement · ${item.accuracy}% de réussite`,'var(--warning)'] : item.qcmCovered ? ['À travailler','var(--text-muted)'] : item.courseCovered ? ['Cours repéré · QCM manquants','var(--warning)'] : ['Lacune de contenu','var(--error)'];
+          const status = item.mastered ? ['Maîtrise validée','var(--success)'] : item.attempted ? [`En entraînement · ${item.accuracy}% de réussite`,'var(--warning)'] : ['À travailler','var(--text-muted)'];
           const actions = item.chapters.map(ch => `<button class="qcm-filter-btn" onclick="App.openChapter('${subject.key}','${ch.id}')">Ouvrir ${escapeHTML(ch.name || ch.title || ch.id)}</button>`).join(' ');
           return `<article style="padding:14px 0;border-top:1px solid var(--border-light)">
             <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong>${escapeHTML(item.title)}</strong><span style="color:${status[1]};font-size:13px;font-weight:600">${status[0]}</span></div>
             <ul style="margin:8px 0 8px 20px;color:var(--text-muted);font-size:13px">${item.items.map(text => `<li>${escapeHTML(text)}</li>`).join('')}</ul>
-            <p style="font-size:12px;color:var(--text-dim);margin-bottom:9px">${item.questionCount} QCM dans les chapitres rapprochés · ${item.skillEvidence.count} questions attribuées à ce domaine et tentées · ${item.skillEvidence.days} jour(s) de travail. Validation à partir de 5 questions distinctes, 80 % de réussite et 2 jours.</p>
-            ${actions || '<span style="color:var(--error);font-size:13px">Aucun cours ou QCM relié dans l’application. Lacune à combler ; la source officielle est indiquée ci-dessous.</span>'}
+            <p style="font-size:12px;color:var(--text-dim);margin-bottom:9px">${item.skillEvidence.count} questions traitées · ${item.skillEvidence.days} jour(s) de travail. Validation à partir de 5 questions distinctes, 80 % de réussite et 2 jours.</p>
+            ${actions}
           </article>`;
         }).join('') || '<p class="search-empty">Aucun domaine ne correspond à ce filtre.</p>'}
       </section>`;
     }).join('');
     page.innerHTML = `<div class="dashboard-header"><h1><i class="fas fa-list-check" style="color:var(--accent)"></i> Programme EPL/S</h1><p>Le périmètre officiel sert de référence. Une notion parcourue ou une bonne réponse isolée ne vaut pas maîtrise.</p></div>
       <div class="dashboard-grid" style="margin-bottom:16px">
-        <div class="glass-card stat-card"><div class="stat-icon blue"><i class="fas fa-book-open"></i></div><div class="stat-info"><h3>${summary.coveragePct}%</h3><p>Notions avec cours correspondant</p></div></div>
-        <div class="glass-card stat-card"><div class="stat-icon orange"><i class="fas fa-list-check"></i></div><div class="stat-info"><h3>${summary.practicePct}%</h3><p>Notions avec QCM associé</p></div></div>
         <div class="glass-card stat-card"><div class="stat-icon green"><i class="fas fa-award"></i></div><div class="stat-info"><h3>${summary.masteryPct}%</h3><p>Maîtrise validée</p></div></div>
       </div>
-      <div class="glass-card no-hover" style="padding:18px;margin-bottom:18px"><strong>Références officielles</strong><p style="margin-top:8px;line-height:1.9">${sourceLinks}</p><p style="font-size:12px;color:var(--text-dim);margin-top:8px">La notice ENAC définit le niveau des écrits. Les regroupements et liens vers les cours/QCM sont une cartographie de travail par chapitre : la maîtrise affichée reste indicative tant que les questions ne sont pas reliées une à une aux capacités officielles. Les compétences expérimentales exigent une pratique qui ne peut être validée par des QCM papier.</p></div>
+      <div class="glass-card no-hover" style="padding:18px;margin-bottom:18px"><strong>Références officielles</strong><p style="margin-top:8px;line-height:1.9">${sourceLinks}</p></div>
       <div class="program-filters" aria-label="Filtres du programme">
         <button class="qcm-filter-btn ${state.programSubject === 'all' && !state.programGapsOnly && !state.programUnmasteredOnly ? 'active' : ''}" onclick="App.openProgram()">Tout le programme</button>
         ${subjects.map(sub => `<button class="qcm-filter-btn ${state.programSubject === sub.key && !state.programGapsOnly && !state.programUnmasteredOnly ? 'active' : ''}" onclick="App.openProgram('${sub.key}')">${escapeHTML(sub.label)}</button>`).join('')}
-        <button class="qcm-filter-btn ${state.programGapsOnly ? 'active' : ''}" onclick="App.openProgram('all',true)">Lacunes de contenu</button>
         <button class="qcm-filter-btn ${state.programUnmasteredOnly ? 'active' : ''}" onclick="App.openProgram('all',false,true)">À consolider</button>
       </div>
       ${subjectSections}`;
@@ -868,16 +863,14 @@ const App = (() => {
     const rank = item => {
       const focusIndex = plan.focuses.findIndex(f => f.subject === item.subject && item.chapters.some(ch => ch.id === f.id));
       return [focusIndex < 0 ? 99 : focusIndex, item.skillEvidence.count ? 0 : 1,
-        item.skillEvidence.count ? item.skillEvidence.correct / item.skillEvidence.count : 1,
-        item.gap || !item.courseCovered ? 1 : 0];
+        item.skillEvidence.count ? item.skillEvidence.correct / item.skillEvidence.count : 1];
     };
-    const priorities = program.items.filter(item => !item.mastered).sort((a,b) => {
+    const priorities = program.items.filter(item => !item.mastered && item.chapters.length).sort((a,b) => {
       const x = rank(a), y = rank(b);
       for (let i=0; i<x.length; i++) if (x[i] !== y[i]) return x[i]-y[i];
       return a.title.localeCompare(b.title, 'fr');
     });
     const priorityReason = item => {
-      if (item.gap || !item.courseCovered) return 'Contenu du programme à compléter';
       const e = item.skillEvidence;
       if (!e.count) return 'Aucune réponse attribuée à ce domaine';
       if (e.correct / e.count < .8) return `Réussite à consolider · ${e.correct}/${e.count}`;
@@ -885,7 +878,7 @@ const App = (() => {
     };
     const priorityAction = item => {
       const chapter = item.chapters.find(ch => (ch.questions || []).some(q => q.skills?.includes(item.id))) || item.chapters[0];
-      if (item.gap || !item.courseCovered || !chapter) return `<button class="ux-secondary" onclick="App.openProgram('${item.subject}',true)">Voir le programme</button>`;
+      if (!chapter) return `<button class="ux-secondary" onclick="App.openProgram('${item.subject}')">Voir le programme</button>`;
       return `<button class="ux-secondary" onclick="App.openChapter('${item.subject}','${chapter.id}')">Réviser</button>`;
     };
     const subjectCards = subjects.map(sub => {
@@ -1220,15 +1213,12 @@ const App = (() => {
       : isMath
         ? { title: 'La démarche de résolution', intro: 'Une propriété s’applique seulement si ses hypothèses sont vérifiées.', steps: [['Identifier', 'ce que l’énoncé donne et demande'], ['Choisir', 'la définition ou le théorème adapté'], ['Conclure', 'en vérifiant domaine et cohérence']], icon: 'fa-route' }
         : { title: 'La démarche de résolution', intro: 'Le schéma du système et le choix du modèle précèdent le calcul.', steps: [['Modéliser', 'système, repère et grandeurs utiles'], ['Appliquer', 'la loi avec ses hypothèses'], ['Vérifier', 'signe, unité et ordre de grandeur']], icon: 'fa-compass-drafting' };
-    const scope = isEnglish
-      ? 'Ces cours couvrent des points de grammaire, de vocabulaire et de compréhension. Elles constituent une sélection de révision, pas un inventaire complet de tous les sujets possibles.'
-      : `Ces cours sont une sélection de révision du programme ${isMath ? 'PCSI' : 'MPSI'} indiqué par l’ENAC. Consulte Programme officiel pour distinguer les chapitres couverts des lacunes ; certains chapitres ne font pas partie du parcours obligatoire.`;
     const guideHtml = `<details class="study-guide compact-guide">
       <summary><i class="fas ${guide.icon}" aria-hidden="true"></i> ${guide.title}</summary>
       <p>${guide.intro}</p>
       <div class="study-flow">${guide.steps.map(([label, text]) => `<div class="study-step"><strong>${label}</strong><span>${text}</span></div>`).join('')}</div>
     </details>
-    <details class="study-scope compact-scope"><summary>À propos de ce cours</summary><p>${scope}</p></details>`;
+    `;
     const next = state.guidedSession && state.plannedChapter
       ? `<div class="session-next"><strong>Étape suivante · Entraînement</strong><p>Vérifie les notions du cours avec les QCM prévus.</p><button class="ux-primary" onclick="App.startPlanQuestions()">Passer aux QCM <i class="fas fa-arrow-right" aria-hidden="true"></i></button></div>` : '';
     content.innerHTML = `${guideHtml}<div class="glass-card theory-content no-hover">${theory || '<p style="color:var(--text-muted)">Aucun cours disponible pour ce chapitre.</p>'}</div>${next}`;
@@ -2457,7 +2447,7 @@ const App = (() => {
               <input type="file" id="progressImportFile" accept=".json,application/json" onchange="App.importProgress(this)" hidden>
             </div>
           </div>
-          <p class="review-mode-note" role="note">Aperçu local avec données de démonstration.</p>
+          ${REVIEW_MODE ? '<p class="review-mode-note" role="note">Aperçu local avec données de démonstration.</p>' : ''}
           <p class="data-status" id="dataStatus" role="status" aria-live="polite"></p>
           <div class="setting-row">
             <div class="setting-label">Réinitialiser la progression<span>Effacer toutes les réponses et les scores</span></div>
@@ -3378,8 +3368,6 @@ const App = (() => {
   // ── Init ──
   function init() {
     document.body.classList.toggle('review-mode', REVIEW_MODE);
-    const appVersion = $('#appVersion');
-    if (appVersion) appVersion.textContent = REVIEW_MODE ? 'Aperçu local · ' + APP_VERSION : 'Version ' + APP_VERSION;
     // Record persisted data before rendering can generate a fresh daily plan.
     initialCloudHasLocalData = SYNCED_KEYS.some(key => localStorage.getItem(key) !== null);
     initialCloudSyncPending = true;

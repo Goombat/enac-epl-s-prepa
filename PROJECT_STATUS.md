@@ -2,6 +2,8 @@
 
 ## Publication
 
+- Candidat 1.3.1 : simplification des encarts du programme, des cours et du tableau de bord. Publication à vérifier après déploiement.
+
 - Site GitHub Pages https://goombat.github.io/enac-epl-s-prepa/
 - Version 1.3.0, issue de la révision `dd4da4aa26acc0ec53bd056b0335ec6c361aa66c` (1.2.0).
 - Cette révision apporte l’accueil centré sur la séance et la maîtrise, la navigation regroupée, la recherche de chapitres et les transitions guidées avec boutons.
