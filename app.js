@@ -3,7 +3,7 @@
    ================================================================ */
 const App = (() => {
   "use strict";
-  const APP_VERSION = '1.1.1';
+  const APP_VERSION = '1.1.2';
   const REVIEW_MODE = new URLSearchParams(location.search).get('review') === '1';
 
   // ── Storage keys ──

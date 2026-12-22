@@ -30,27 +30,27 @@ Le contrôle vérifie la structure et les identifiants des questions, les liens 
 
 ## Workflow de revue et publication
 
-`main` est la version publiée sur GitHub Pages. Le candidat actuel est conservé sur `review/codex-749` ; chaque agent travaille dans un worktree et une branche `agent/<outil>/<tâche>`, puis ouvre une pull request vers cette branche de revue. Les contrôles automatisés sont définis dans `.github/workflows/validate.yml`. Aucune modification n’est publiée sans approbation explicite.
+`main` est la version publiée sur GitHub Pages. La PR #3 a été fusionnée ; `review/codex-749` est une branche historique, pas une base de développement. Chaque agent travaille dans un worktree séparé créé depuis le dernier `origin/main`, sur une branche `agent/<outil>/<tâche>`. Les pull requests prêtes pour revue ciblent `main`. Aucune modification n’est fusionnée ni publiée sans approbation explicite.
 
-Pour comparer le candidat à la version publiée sans toucher aux données de production, créez une fois le worktree baseline depuis la racine du dépôt avec le SHA publié indiqué dans `PROJECT_STATUS.md` :
+Pour comparer un candidat à la version publiée sans toucher aux données de production, créez une fois le worktree baseline depuis la racine du dépôt avec le SHA publié indiqué dans `PROJECT_STATUS.md` :
 
 ```powershell
 git worktree add --detach ..\baseline-preview <SHA-publié>
 ```
 
-Dans le worktree baseline uniquement, videz `endpoint`, `projectId`, `databaseId` et `tableId` dans `appwrite-config.js`, puis désactivez localement le bouton et le gestionnaire d’importation de sauvegarde. Ces protections empêchent tout accès Appwrite ou import accidentel de données de production ; ne validez pas ces modifications locales.
+Utilisez `?review=1` pour les deux aperçus. Ce mode désactive la connexion Appwrite, la synchronisation et l’import de sauvegarde ; il n’est pas nécessaire de modifier `appwrite-config.js` ni le code du worktree baseline.
 
 Dans deux fenêtres de terminal distinctes, démarrez un serveur depuis chaque dossier :
 
 ```powershell
-# Depuis la racine du candidat (branche review/codex-749)
+# Depuis la racine du candidat
 python -m http.server 8766 --bind 127.0.0.1
 
 # Depuis le worktree baseline, détaché sur le commit publié indiqué dans PROJECT_STATUS.md
 python -m http.server 8767 --bind 127.0.0.1
 ```
 
-Ouvrez `http://127.0.0.1:8766/?review=1` pour le candidat et `http://127.0.0.1:8767/` pour le baseline. Les ports différents isolent leur stockage navigateur. Les deux aperçus locaux bloquent l’accès Appwrite et l’importation de sauvegardes ; utilisez uniquement des données fictives. Le candidat porte le libellé `v1.1.0`, tandis que la version publiée actuelle est `v1.0`. Consultez `PROJECT_STATUS.md` pour les révisions, limites connues et validations restantes.
+Ouvrez `http://127.0.0.1:8766/?review=1` pour le candidat et `http://127.0.0.1:8767/?review=1` pour la référence. Les ports différents isolent leur stockage navigateur. Utilisez uniquement des données fictives. Consultez `PROJECT_STATUS.md` pour les révisions, limites connues et validations restantes.
 
 ---
 
