@@ -4,11 +4,9 @@ on:
   pull_request:
     branches:
       - main
-      - review/codex-749
   push:
     branches:
       - main
-      - review/codex-749
       - "agent/**"
 
 permissions:

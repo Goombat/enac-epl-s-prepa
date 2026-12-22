@@ -2,18 +2,17 @@
 
 This repository is the canonical source for ENAC EPL/S Prépa. GitHub Pages serves `main`; the live site must not change until the user explicitly approves publication.
 
-## Branches and reviews
+## Source and branches
 
-- The current unpublished integration branch is `review/codex-749`, based on live `main`.
-- For work that builds on this candidate, create a separate branch from `review/codex-749`: `agent/<agent>/<short-task>`. Use a separate worktree for every agent.
-- Open a pull request targeting `review/codex-749`. Do not merge it yourself.
-- Only the coordinator integrates reviewed pull requests. Never merge to `main`, push to the Pages source, or deploy unless the user explicitly says to publish.
-- If the user approves `main`, the coordinator updates this instruction and the status file before the next task.
+- `main` is the published source; `PROJECT_STATUS.md` records the release and exact baseline revision.
+- PR #3 has been merged. `review/codex-749` is historical and must not be used as a new work base.
+- Start new work from the latest `origin/main`, in a separate worktree on `agent/<agent>/<short-task>`.
+- When a change is ready for formal review, target its pull request at `main`. A pull request is not publication: never merge to `main`, push to the Pages source, or deploy unless the user explicitly approves.
 
 ## Local preview and data safety
 
-- Create the baseline worktree from the published SHA in `PROJECT_STATUS.md` with `git worktree add --detach ..\baseline-preview <published-sha>`. In that worktree only, blank all four values in `appwrite-config.js` and disable backup import in the local copy; do not commit these preview changes. Run the candidate on `127.0.0.1:8766` with `?review=1` and the baseline on `127.0.0.1:8767`, using separate terminals.
-- The candidate's `review=1` mode disables Appwrite login, synchronization, and backup import. Preview progress is synthetic and stored only in local browser storage.
+- Create an immutable baseline worktree from the published SHA in `PROJECT_STATUS.md` with `git worktree add --detach ..\baseline-preview <published-sha>`.
+- Run both the baseline and candidate locally with `?review=1`, on separate ports. This mode disables Appwrite login, synchronization, and backup import; preview progress is synthetic and stored only in local browser storage. Do not edit the baseline's app or Appwrite configuration to make a preview safe.
 - Never sign into a real account in a preview, copy a production backup into it, or use production user data as demo data.
 - The production site and localhost have separate browser storage. Keep demo data fictional and reproducible.
 
@@ -22,7 +21,7 @@ This repository is the canonical source for ENAC EPL/S Prépa. GitHub Pages serv
 - Read `README.md` and `PROJECT_STATUS.md` before editing.
 - Preserve the script load order in `index.html`; data files must load before `app.js`.
 - When app assets change, update `sw.js`'s `APP_FILES` and increment `CACHE_NAME`.
-- Keep `PROJECT_STATUS.md` current, including the live revision, candidate app revision, pending work, and limitations.
+- Keep `PROJECT_STATUS.md` current, including the live revision, candidate revision, pending work, and limitations.
 - Do not claim scientific validation or cross-device sync validation unless those checks were actually performed.
 
 ## Required checks
