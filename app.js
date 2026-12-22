@@ -796,10 +796,17 @@ const App = (() => {
   function setActiveNav(page, subject, chapter) {
     $$('.nav-item').forEach(n => n.classList.remove('active'));
     $$('.sub-nav-item').forEach(n => n.classList.remove('active'));
-    $$('.mobile-bottom-nav button[data-mobile-nav]').forEach(n => n.classList.remove('active'));
-    const mobilePage = page === 'chapter' ? 'program' : ['plan','flashcards','exam','general-reviews'].includes(page) ? 'training' : ['tree','stats'].includes(page) ? 'follow' : page;
+    $$('.mobile-bottom-nav button[data-mobile-nav]').forEach(n => {
+      n.classList.remove('active');
+      n.removeAttribute('aria-current');
+    });
+    const mobilePage = page === 'chapter' ? (state.guidedSession ? 'plan' : 'program') : page;
     const mobileNav = $(`.mobile-bottom-nav button[data-mobile-nav="${mobilePage}"]`);
-    if (mobileNav) mobileNav.classList.add('active');
+    if (mobileNav) {
+      mobileNav.classList.add('active');
+      mobileNav.setAttribute('aria-current', 'page');
+    }
+    $('.mobile-bottom-nav .menu-button')?.classList.toggle('active', !mobileNav);
     if (page === 'chapter' && subject && chapter) {
       const subBtn = $(`.nav-item[data-subject="${subject}"]`);
       if (subBtn && !subBtn.classList.contains('expanded')) toggleSubject(subject);
@@ -1206,6 +1213,7 @@ const App = (() => {
     state.guidedSession = true;
     state.sessionFinished = false;
     state.plannedChapter = { subject: focus.subject, id: focus.id, index };
+    setActiveNav('chapter', focus.subject, focus.id);
     renderChapterView();
   }
 

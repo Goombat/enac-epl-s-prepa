@@ -626,11 +626,13 @@ body.review-mode .review-mode-note{display:block}
   .mobile-bottom-nav button{
     min-width:0;min-height:54px;padding:5px 2px;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    background:none;color:var(--text-muted);font-size:10px;font-weight:600;
+    background:none;color:var(--text-muted);font-size:11px;font-weight:600;
+    touch-action:manipulation;border-radius:10px;
   }
   .mobile-bottom-nav button i{font-size:17px}
-  .mobile-bottom-nav button.active{color:var(--accent)}
-  .mobile-bottom-nav button.menu-button{color:var(--text)}
+  .mobile-bottom-nav button.active{color:var(--accent);background:rgba(0,180,216,.12)}
+  .mobile-bottom-nav button.menu-button{color:var(--text-muted)}
+  .mobile-bottom-nav button.menu-button.active{color:var(--accent)}
   body:has(.exam-timer-bar[style*="display: flex"]) .mobile-bottom-nav{display:none}
   body:has(.sidebar.open) .mobile-bottom-nav{display:none}
   .exam-timer-bar{left:0}
@@ -866,7 +868,6 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
   .subject-mastery{padding:15px;gap:7px}
   .ux-section h2,.session-hero h2{font-size:19px}
   .priority-row{align-items:flex-start;flex-wrap:wrap}
-  .mobile-bottom-nav button{font-size:9px}
   .nav-group>summary{min-height:44px}
   .program-filters .qcm-filter-btn{min-height:44px}
 }
