@@ -517,7 +517,7 @@
     },
     {
       "id": "math_prob_17",
-      "question": "Soit \\(X\\sim\\mathcal{B}(n,p)\\) et \\(q=1-p\\). Que vaut \\(E\\left(\\frac{1}{X+1}\\right)\\) ?",
+      "question": "Pour n ≥ 1 et 0 < p < 1 avec p ≠ 1/2, soit \\(X\\sim\\mathcal{B}(n,p)\\) et \\(q=1-p\\). Que vaut \\(E\\left(\\frac{1}{X+1}\\right)\\) ?",
       "options": [
         "A) \\(\\frac{1-q^{n+1}}{(n+1)\\,p}\\)",
         "B) \\(\\frac{1}{np+1}\\)",
@@ -910,7 +910,7 @@
         0,
         2
       ],
-      "explanation": "Soit \\(x\\) la distance objet–lentille : \\(\\frac1{D-x}+\\frac1x=\\frac1{f'}\\), soit \\(x^2-Dx+Df'=0\\). Ici \\(x^2-90x+1800=0\\), \\(\\Delta=900\\), \\(x=30\\) ou \\(60\\) cm (méthode de Bessel). Le discriminant \\(D^2-4Df'\\) est positif si et seulement si \\(D\\ge4f'\\). Les grandissements valent \\(-2\\) et \\(-\\frac12\\) : différents.",
+      "explanation": "Soit \\(x\\) la distance objet–lentille : \\(\\frac1{D-x}+\\frac1x=\\frac1{f'}\\), soit \\(x^2-Dx+Df'=0\\). Ici \\(x^2-90x+1800=0\\), \\(\\Delta=900\\), \\(x=30\\) ou \\(60\\) cm (méthode de Bessel). Le discriminant \\(D^2-4Df'\\) est positif ou nul si et seulement si \\(D\\ge4f'\\). Les grandissements valent \\(-2\\) et \\(-\\frac12\\) : différents.",
       "difficulty": 3,
       "tags": [
         "méthode de Bessel",
@@ -983,7 +983,7 @@
         0,
         1
       ],
-      "explanation": "L'équation \\(\\ddot u+\\frac{\\omega_0}{Q}\\dot u+\\omega_0^2u=0\\) donne \\(u\\propto e^{-\\omega_0t/(2Q)}\\cos(\\Omega t)\\) avec \\(\\Omega=\\omega_0\\sqrt{1-\\frac1{4Q^2}}\\approx\\omega_0\\) : pseudo-période voisine de \\(T_0\\). L'énergie, proportionnelle à \\(u^2\\), décroît en \\(e^{-\\omega_0t/Q}\\) (constante de temps \\(\\frac Q{\\omega_0}\\), donc C est fausse). Sur une période \\(T_0=\\frac{2\\pi}{\\omega_0}\\), la fraction perdue est \\(1-e^{-2\\pi/Q}\\approx\\frac{2\\pi}{Q}\\).",
+      "explanation": "L’amplitude décroît comme exp(−ω₀t/(2Q)), avec Ω=ω₀√(1−1/(4Q²)). L’énergie totale vaut Cu_C²/2+Li²/2. Entre deux instants séparés d’une pseudo-période T, elle est multipliée par exp(−ω₀T/Q). Pour Q≫1, T≈2π/ω₀ et la fraction perdue vaut environ 2π/Q. C confond la décroissance de l’amplitude et celle de l’énergie.",
       "difficulty": 3,
       "tags": [
         "facteur de qualité",
@@ -1114,27 +1114,27 @@
   ],
   "fluides": [
     {
-      "id": "phys_fl_16",
-      "question": "Un glaçon flotte à la surface de l'eau liquide contenue dans un verre. Il fond complètement (pas d'échange de matière avec l'extérieur). Que devient le niveau de l'eau dans le verre ?",
-      "options": [
-        "A) Il monte.",
-        "B) Il descend.",
-        "C) Il monte puis redescend.",
-        "D) Il dépend de la forme du glaçon.",
-        "E) Aucune de ces réponses"
-      ],
-      "correct": [
-        4
-      ],
-      "explanation": "À l'équilibre, la poussée d'Archimède compense le poids : le volume d'eau déplacé a la masse \\(m\\) du glaçon, soit le volume \\(\\frac m{\\rho_{\\text{eau}}}\\). L'eau de fonte, de masse \\(m\\), occupe exactement ce volume. Le niveau reste donc inchangé, réponse qui ne figure pas parmi les propositions A à D.",
-      "difficulty": 3,
-      "tags": [
-        "Archimède",
-        "flottaison",
-        "conservation de la masse"
-      ],
-      "formula": true
-    },
+  "id": "phys_fl_16",
+  "question": "Un glaçon flotte à la surface de l'eau liquide contenue dans un verre. Il fond complètement (pas d'échange de matière avec l'extérieur). Que devient le niveau de l'eau dans le verre ?",
+  "options": [
+    "A) Il monte.",
+    "B) Il descend.",
+    "C) Il reste identique dans le modèle idéal, à masse volumique de l’eau liquide constante.",
+    "D) Il dépend uniquement de la forme du glaçon.",
+    "E) Aucune de ces réponses"
+  ],
+  "correct": [
+    2
+  ],
+  "explanation": "Le volume d’eau déplacé par le glaçon flottant vaut m/ρ. Après fusion, le volume d’eau obtenu vaut aussi m/ρ.",
+  "difficulty": 3,
+  "tags": [
+    "Archimède",
+    "flottaison",
+    "conservation de la masse"
+  ],
+  "formula": true
+},
     {
       "id": "phys_fl_17",
       "question": "Une paroi verticale rectangulaire de largeur \\(L\\) retient une hauteur \\(H\\) d'eau (masse volumique \\(\\rho\\)). L'air est à la pression atmosphérique des deux côtés. Quelles propositions sont exactes ?",
@@ -1162,24 +1162,21 @@
   "quantite_mouvement": [
     {
       "id": "phys_qm_16",
-      "question": "Une balle de masse \\(m\\) et de vitesse \\(v\\) se plante dans un bloc de masse \\(M\\) suspendu à un fil (choc mou très bref), puis l'ensemble s'élève d'une hauteur maximale \\(h\\). Quelles propositions sont exactes ?",
+      "question": "Un chariot de 0,10 kg arrive à 4,0 m/s et se fixe à un chariot de 0,90 kg initialement au repos, suspendu à un fil vertical. Le choc est bref. Après le choc, les deux chariots montent ensemble sans pertes. Avec g=9,81 m/s², quelle hauteur maximale atteignent-ils ?",
       "options": [
-        "A) Juste après le choc, la vitesse vaut \\(V=\\frac{mv}{m+M}\\).",
-        "B) \\(h=\\left(\\frac{m}{m+M}\\right)^2\\frac{v^2}{2g}\\)",
-        "C) La fraction d'énergie cinétique perdue lors du choc vaut \\(\\frac{m}{m+M}\\).",
-        "D) L'énergie mécanique se conserve pendant le choc.",
+        "A) Environ 8,2 mm",
+        "B) Environ 82 mm",
+        "C) Environ 0,82 mm",
+        "D) Environ 0,82 m",
         "E) Aucune de ces réponses"
       ],
       "correct": [
-        0,
-        1
+        0
       ],
-      "explanation": "Pendant le choc bref, la quantité de mouvement horizontale se conserve : \\(mv=(m+M)V\\). Ensuite l'énergie mécanique se conserve : \\(\\frac12(m+M)V^2=(m+M)gh\\), d'où \\(h=\\frac{V^2}{2g}\\). La fraction d'énergie cinétique perdue au choc vaut \\(1-\\frac{m}{m+M}=\\frac{M}{m+M}\\) (C est fausse), l'énergie mécanique n'étant pas conservée pendant le choc mou (D est fausse).",
+      "explanation": "La vitesse juste après le choc vaut 0,40 m/s par conservation de la quantité de mouvement horizontale. Ensuite, h=v²/(2g), soit environ 8,2 mm.",
       "difficulty": 3,
       "tags": [
-        "choc mou",
-        "conservation de la quantité de mouvement",
-        "pendule balistique"
+        "choc et énergie"
       ],
       "formula": true
     },

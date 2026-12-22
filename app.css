@@ -92,6 +92,7 @@ input,select,textarea{font-family:inherit;outline:none}
   padding:16px 20px;border-top:1px solid var(--border);flex-shrink:0;
   font-size:12px;color:var(--text-dim);text-align:center;
 }
+
 .app-version{display:block;margin-top:8px;color:var(--text-muted);font-weight:600}
 body.review-mode #setupCloudPrompt,
 body.review-mode #setupCloudActions,

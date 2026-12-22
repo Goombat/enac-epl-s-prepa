@@ -5,8 +5,8 @@ window.ENAC_SYLLABUS = {
   sources: [
     {label:'Calendrier officiel ENAC EPL/S 2027', url:'https://concours.enac.fr/calendrier/concours/13648'},
     {label:'Notice officielle ENAC EPL/S 2026', url:'https://concours.enac.fr/concours/c13608/N_fr_NOTICE_EPLS_2026.pdf'},
-    {label:'Programme officiel de mathématiques PCSI', url:'https://www.education.gouv.fr/sites/default/files/imported_files/document/programme-PCSI_252454.pdf'},
-    {label:'Programme officiel de physique-chimie MPSI', url:'https://www.education.gouv.fr/sites/default/files/document/BOSPE1_MESRI_1378831.pdf-293100.pdf'}
+    {label:'Programme officiel de mathématiques PCSI (2021)', url:'https://cache.media.education.gouv.fr/file/SPE1-MEN-MESRI-4-2-2021/65/0/spe780_annexe_1373650.pdf'},
+    {label:'Programme officiel de physique-chimie MPSI', url:'https://www.education.gouv.fr/bo/21/Special1/ESRS2035779A.htm'}
   ],
   subjects: [
     {key:'mathematiques', label:'Mathématiques', source:1, sections:[
@@ -18,7 +18,7 @@ window.ENAC_SYLLABUS = {
       {id:'math-limits', title:'Limites, continuité et dérivabilité', chapters:['fonctions'], items:['Limites, continuité, théorèmes de comparaison et valeurs intermédiaires','Dérivées, accroissements finis, variations et extremums']},
       {id:'math-asymptotic', title:'Analyse asymptotique', chapters:['dl'], items:['Équivalents, négligeabilité et développements limités','Calculs de limites et comportements asymptotiques']},
       {id:'math-linear-systems', title:'Systèmes linéaires et calcul matriciel', chapters:['matrices','algebre_lineaire'], items:['Résolution et structure des systèmes linéaires','Opérations matricielles, inverse et puissances']},
-      {id:'math-counting', title:'Entiers naturels et dénombrement', chapters:['probabilites'], items:['Rudiments d’arithmétique dans les entiers naturels','Dénombrement, arrangements, combinaisons et coefficients binomiaux']},
+      {id:'math-counting', title:'Entiers et dénombrement', chapters:['probabilites','logique_ensembles'], items:['Divisibilité dans Z, PGCD, PPCM et algorithme d’Euclide','Dénombrement, arrangements, combinaisons et coefficients binomiaux']},
       {id:'math-polynomials', title:'Polynômes', chapters:['polynomes'], items:['Degré, divisibilité, racines et factorisation des polynômes']},
       {id:'math-vector-spaces', title:'Espaces vectoriels et applications linéaires', chapters:['algebre_lineaire'], items:['Sous-espaces, familles, bases et dimension','Applications linéaires, noyau, image, rang et représentation']},
       {id:'math-matrices-determinants', title:'Matrices et déterminants', chapters:['matrices'], items:['Matrices, rang, inversibilité et changement de base','Déterminants et propriétés']},
@@ -54,7 +54,7 @@ window.ENAC_SYLLABUS = {
         {id:'magnetic-work',front:'Un champ magnétique uniforme réalise-t-il un travail sur une particule chargée ?',back:'Non : la force magnétique q(v × B) est perpendiculaire à la vitesse. Elle dévie la trajectoire sans changer la valeur de la vitesse ni l’énergie cinétique.'}
       ]},
       {id:'phys-angular', title:'Moment cinétique et force centrale', chapters:['forces_centrales'], items:['Moment cinétique et conservation','Mouvements dans un champ central conservatif et gravitation']},
-      {id:'phys-solid', title:'Mouvement d’un solide', chapters:['solides'], items:['Cinématique et dynamique du solide, moments et roulement']},
+      {id:'phys-solid', title:'Mouvement d’un solide', chapters:['solides'], items:['Translation et rotation autour d’un axe fixe, moments et énergie cinétique']},
       {id:'phys-equilibrium', title:'Système à l’équilibre : descriptions micro et macroscopique', chapters:['thermodynamique'], items:['Équation d’état, pression, température et modèle du gaz parfait']},
       {id:'phys-energy', title:'Énergie échangée et premier principe', chapters:['thermo_bilans','thermodynamique'], items:['Travail, transferts thermiques, énergie interne et premier principe']},
       {id:'phys-entropy', title:'Second principe et machines thermiques', chapters:['thermo_bilans'], items:['Entropie, irréversibilité et bilans','Machines thermiques et rendements'], gap:true, reviewCards:[

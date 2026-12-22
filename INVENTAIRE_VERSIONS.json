@@ -1,0 +1,635 @@
+{
+  "baseline": "",
+  "versions": [
+    {
+      "name": ".",
+      "revision": "travail local",
+      "questions": 878,
+      "cards": 263,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": []
+    },
+    {
+      "name": ".push-staging",
+      "revision": "0779ad0",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "baseline-current",
+      "revision": "b87839b",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "baseline-preview",
+      "revision": "580264f",
+      "questions": 709,
+      "cards": 237,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "guided-review-tour",
+      "revision": "0779ad0",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "local-orchestrator",
+      "revision": "4401964",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "mobile-chemistry-nav",
+      "revision": "6bcc112",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "published-v112-status",
+      "revision": "5139cbb",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "Copie de travail enregistrée 1",
+      "revision": "501015b",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "Copie de travail enregistrée 2",
+      "revision": "501015b",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "Copie de travail enregistrée 3",
+      "revision": "501015b",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "Copie de travail enregistrée 4",
+      "revision": "4401964",
+      "questions": 878,
+      "cards": 263,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": []
+    },
+    {
+      "name": "Copie de travail enregistrée 5",
+      "revision": "b87839b",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "Copie de travail enregistrée 6",
+      "revision": "95d696d",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "Copie de travail enregistrée 7",
+      "revision": "580264f",
+      "questions": 709,
+      "cards": 237,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "Copie de travail enregistrée 8",
+      "revision": "501015b",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "Copie de travail enregistrée 9",
+      "revision": "580264f",
+      "questions": 709,
+      "cards": 237,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/agent/codex/auth-sync",
+      "revision": "b87839b",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/agent/codex/image-zoom",
+      "revision": "95d696d",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/agent/codex/local-orchestrator",
+      "revision": "4401964",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/agent/copilot/guided-review-tour",
+      "revision": "0779ad0",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/agent/copilot/mobile-chemistry-nav",
+      "revision": "6bcc112",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/agent/copilot/published-v112-status",
+      "revision": "5139cbb",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/agent/local/1ac2ed2b-c9c8-434e-88bf-ff25e1f2a7bf",
+      "revision": "501015b",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/agent/local/43497c84-4bc1-4ffc-8373-2e38b4f08bac",
+      "revision": "501015b",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/agent/local/779c6ab4-5d68-4c5c-8de4-2f6abadb6b4c",
+      "revision": "501015b",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/agent/local/merged-epls",
+      "revision": "4401964",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/enac-progress-improvements",
+      "revision": "da9664c",
+      "questions": 709,
+      "cards": 89,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": []
+    },
+    {
+      "name": "refs/heads/expand-spaced-repetition-cards",
+      "revision": "58a0bb7",
+      "questions": 709,
+      "cards": 237,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/feat/adaptive-epls-programme",
+      "revision": "da9664c",
+      "questions": 709,
+      "cards": 89,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": []
+    },
+    {
+      "name": "refs/heads/main",
+      "revision": "86057fa",
+      "questions": 709,
+      "cards": 89,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": []
+    },
+    {
+      "name": "refs/heads/merge-pr-2",
+      "revision": "580264f",
+      "questions": 709,
+      "cards": 237,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/review/codex-749",
+      "revision": "0779ad0",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/heads/sync-fix-current",
+      "revision": "c627c9c",
+      "questions": 709,
+      "cards": 89,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": []
+    },
+    {
+      "name": "refs/remotes/origin/HEAD",
+      "revision": "501015b",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/remotes/origin/agent/codex/image-zoom",
+      "revision": "95d696d",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/remotes/origin/agent/copilot/mobile-chemistry-nav",
+      "revision": "6bcc112",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/remotes/origin/agent/copilot/published-v112-status",
+      "revision": "5139cbb",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/remotes/origin/expand-spaced-repetition-cards",
+      "revision": "58a0bb7",
+      "questions": 709,
+      "cards": 237,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/remotes/origin/main",
+      "revision": "501015b",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/remotes/origin/pr/2",
+      "revision": "58a0bb7",
+      "questions": 709,
+      "cards": 237,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    },
+    {
+      "name": "refs/remotes/origin/review/codex-749",
+      "revision": "0779ad0",
+      "questions": 749,
+      "cards": 253,
+      "missingQuestions": [],
+      "missingCards": [],
+      "changedCards": [
+        "mathematiques/complexes/polar",
+        "mathematiques/fonctions/rolle-mvt",
+        "mathematiques/fonctions/inverse-derivative",
+        "physique/thermodynamique/calorimetry",
+        "physique/ondes/phase-path",
+        "physique/induction/self-inductance"
+      ]
+    }
+  ]
+}

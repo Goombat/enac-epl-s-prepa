@@ -1,20 +1,17 @@
 # ENAC EPL/S — Prépa Concours
 
-## Développement local
-
-Le tableau des tâches et la revue automatique se lancent avec `node .github/orchestrator/server.mjs`.
-Consulter [le guide de l’orchestrateur](.github/orchestrator/README.md) pour configurer les agents et la publication.
-
 Application web locale de révision pour le concours **ENAC EPL/S** (*Élève Pilote de Ligne — Voie Scientifique*).
+
+La [fusion locale](FUSION_LOCALE.md) décrit les versions réunies et les choix de conservation. L’[inventaire détaillé](INVENTAIRE_VERSIONS.json) répertorie les copies et branches locales. L’orchestrateur de développement est disponible dans `.github/orchestrator` depuis une copie Git du projet.
 
 ## Contenu pédagogique
 
-- **Mathématiques (Programme PCSI)** : 15 chapitres, 257 QCM corrigés (0–2 bonnes réponses, sans calculatrice), dont 30 questions de niveau 3.
-- **Physique (Programme MPSI)** : 13 chapitres, 223 QCM corrigés (0–2 bonnes réponses, sans calculatrice), dont 26 questions de niveau 3.
-- **Anglais (Général & Aéronautique)** : 14 chapitres, 229 QCM corrigés (1 bonne réponse parmi 5).
-- **Total** : 749 QCM après ajout des compléments, des exercices de synthèse et de deux questions de compréhension anglaise fondées sur une publication ESA de septembre 2026. Le nombre peut être contrôlé avec `node check-content.js`.
+- **Mathématiques (Programme PCSI)** : 16 chapitres, 315 QCM.
+- **Physique-chimie (Programme MPSI)** : 21 chapitres, 332 QCM.
+- **Anglais (Général & Aéronautique)** : 14 chapitres, 231 QCM (1 bonne réponse parmi 5).
+- **Total** : 878 QCM. Les QCM scientifiques suivent le format A à D avec E pour aucune proposition juste. La comparaison scientifique et ses limites figurent dans [AUDIT_SCIENTIFIQUE.md](AUDIT_SCIENTIFIQUE.md). Les contrôles ciblés de calcul se lancent avec `node check-science.js`.
 - **Référentiel officiel** : cartographie de 38 domaines (PCSI maths, MPSI physique-chimie et anglais ENAC), avec correspondances aux chapitres existants et lacunes signalées. Ces rapprochements par chapitre ne certifient pas la couverture capacité par capacité.
-- **Fonctionnalités** : tableau de bord centré sur le programme officiel, planning adaptatif avec priorité ENAC et révisions générales, suivi des lacunes, arbre de progression, fiches de cours (KaTeX), 293 cartes de rappel à répétition espacée, examens blancs chronométrés (2h), statistiques, export/import JSON, sauvegarde locale et **synchronisation Appwrite Cloud avec connexion GitHub ou Google**. L’application est installable et utilisable hors ligne après son premier chargement.
+- **Fonctionnalités** : tableau de bord centré sur le programme officiel, planning adaptatif avec priorité ENAC et révisions générales, suivi des lacunes, arbre de progression, fiches de cours (KaTeX), cartes de rappel à répétition espacée, examens blancs chronométrés (2h), statistiques, export/import JSON, sauvegarde locale et **synchronisation Appwrite Cloud avec connexion GitHub ou Google**. L’application est installable et utilisable hors ligne après son premier chargement.
 
 Le tableau « Programme officiel » distingue la présence de cours et de QCM, les lacunes identifiées et les questions attribuées au domaine. La validation indicative demande cinq questions distinctes, 80 % de réussite et deux jours de travail. Les domaines encore partiels ne sont pas validés. Les quatre thèmes MPSI, dont la chimie, sont au programme pour tous. Les capacités expérimentales exigent une pratique réelle.
 
@@ -26,36 +23,13 @@ La page `index.html` charge les styles dans `app.css` et les interactions dans `
 
 ```powershell
 node check-content.js
+node check-science.js
 node check-logic.js
 node --check app.js
 node --check sw.js
 ```
 
 Le contrôle vérifie la structure et les identifiants des questions, les liens au programme et la syntaxe du script. Il ne valide pas les solutions scientifiques. Avant publication, augmenter la version du cache dans `sw.js` si les ressources changent. La synchronisation lit et fusionne une sauvegarde distante modifiée avant l’envoi. Deux écritures strictement simultanées restent susceptibles de se chevaucher en l’absence de verrou côté serveur. Un essai réel avec deux appareils reste à effectuer.
-
-## Workflow de revue et publication
-
-`main` est la version publiée sur GitHub Pages. La PR #3 a été fusionnée ; `review/codex-749` est une branche historique, pas une base de développement. Chaque agent travaille dans un worktree séparé créé depuis le dernier `origin/main`, sur une branche `agent/<outil>/<tâche>`. Les pull requests prêtes pour revue ciblent `main`. Aucune modification n’est fusionnée ni publiée sans approbation explicite.
-
-Pour comparer un candidat à la version publiée sans toucher aux données de production, créez une fois le worktree baseline depuis la racine du dépôt avec le SHA publié indiqué dans `PROJECT_STATUS.md` :
-
-```powershell
-git worktree add --detach ..\baseline-preview <SHA-publié>
-```
-
-Utilisez `?review=1` pour les deux aperçus. Ce mode désactive la connexion Appwrite, la synchronisation et l’import de sauvegarde ; il n’est pas nécessaire de modifier `appwrite-config.js` ni le code du worktree baseline.
-
-Dans deux fenêtres de terminal distinctes, démarrez un serveur depuis chaque dossier :
-
-```powershell
-# Depuis la racine du candidat
-python -m http.server 8766 --bind 127.0.0.1
-
-# Depuis le worktree baseline, détaché sur le commit publié indiqué dans PROJECT_STATUS.md
-python -m http.server 8767 --bind 127.0.0.1
-```
-
-Ouvrez `http://127.0.0.1:8766/?review=1` pour le candidat et `http://127.0.0.1:8767/?review=1` pour la référence. Les ports différents isolent leur stockage navigateur. Utilisez uniquement des données fictives. Consultez `PROJECT_STATUS.md` pour les révisions, limites connues et validations restantes.
 
 ---
 

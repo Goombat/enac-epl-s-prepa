@@ -4,6 +4,7 @@
   "agents": {},
   "checks": [
     ["node", "check-content.js"],
+    ["node", "check-science.js"],
     ["node", "check-logic.js"],
     ["node", "--check", "app.js"],
     ["node", "--check", "sw.js"]

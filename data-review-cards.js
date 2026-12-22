@@ -4,7 +4,7 @@ window.ENAC_EXTRA_REVIEW_CARDS = {
   mathematiques: {
     complexes: [
       {id:'conjugate',front:'Comment le conjugué agit-il sur une somme et un produit ?',back:'conj(z+w)=conj(z)+conj(w) et conj(zw)=conj(z)conj(w). Si z≠0, 1/z=conj(z)/|z|².'},
-      {id:'polar',front:'Comment lire le module et l’argument d’un complexe sous forme exponentielle ?',back:'Si z = re^(iθ), alors |z|=r et arg(z)=θ modulo 2π.'},
+      {id:'polar',front:'Comment lire le module et l’argument d’un complexe sous forme exponentielle ?',back:'Si z = re^(iθ) avec r>0, alors |z|=r et arg(z)=θ modulo 2π.'},
       {id:'demoivre',front:'Que donne la formule de Moivre ?',back:'Pour tout entier n : (cos θ+i sin θ)^n = cos(nθ)+i sin(nθ).'},
       {id:'roots-unity',front:'Quelles sont les racines n-ièmes de l’unité ?',back:'ω_k=e^(2ikπ/n), k=0,…,n−1. Leur somme vaut 0 si n≥2.'}
     ],
@@ -16,8 +16,8 @@ window.ENAC_EXTRA_REVIEW_CARDS = {
     ],
     fonctions: [
       {id:'chain-rule',front:'Quelle est la dérivée d’une composée f∘g ?',back:'(f∘g)′(x)=f′(g(x))g′(x), lorsque les fonctions sont dérivables et la composée définie.'},
-      {id:'rolle-mvt',front:'Que garantissent les théorèmes de Rolle et des accroissements finis ?',back:'Rolle : si f(a)=f(b), il existe c∈]a,b[ tel que f′(c)=0. Accroissements finis : f(b)−f(a)=f′(c)(b−a) pour un c∈]a,b[.'},
-      {id:'inverse-derivative',front:'Quelle est la dérivée de la fonction réciproque ?',back:'Si f est bijective et f′(x₀)≠0, alors (f⁻¹)′(f(x₀))=1/f′(x₀).'},
+      {id:'rolle-mvt',front:'Que garantissent les théorèmes de Rolle et des accroissements finis ?',back:'Pour f réelle continue sur [a,b] et dérivable sur ]a,b[, il existe c∈]a,b[ tel que f(b)−f(a)=f′(c)(b−a). Si f(a)=f(b), on obtient f′(c)=0.'},
+      {id:'inverse-derivative',front:'Quelle est la dérivée de la fonction réciproque ?',back:'Si f est continue et strictement monotone sur un intervalle, dérivable en x₀ intérieur avec f′(x₀)≠0, alors (f⁻¹)′(f(x₀))=1/f′(x₀).'},
       {id:'convexity',front:'Comment le signe de f″ caractérise-t-il la convexité ?',back:'Sur un intervalle, f″≥0 implique que f est convexe ; f″≤0 implique que f est concave.'}
     ],
     dl: [
@@ -121,7 +121,7 @@ window.ENAC_EXTRA_REVIEW_CARDS = {
     thermodynamique: [
       {id:'ideal-gas',front:'Quelle est l’équation d’état d’un gaz parfait ?',back:'PV=nRT, avec T en kelvins.'},
       {id:'first-principle',front:'Quelle écriture du premier principe est utilisée pour un système fermé ?',back:'ΔU=W+Q si W et Q désignent les transferts reçus par le système.'},
-      {id:'calorimetry',front:'Comment relier variation de température et chaleur reçue à capacité thermique constante ?',back:'Q=CΔT ; pour une masse m de capacité thermique massique c, C=mc.'},
+      {id:'calorimetry',front:'Comment relier variation de température et chaleur reçue à capacité thermique constante ?',back:'Pour un système sans changement d’état, à capacité thermique pertinente constante et sans autre transfert énergétique, Q=CΔT. Pour un gaz, préciser le chemin, par exemple C=Cp à pression constante avec seul travail de pression.'},
       {id:'ideal-gas-capacities',front:'Quelle relation relie les capacités thermiques molaires d’un gaz parfait ?',back:'C_p−C_v=R (relation de Mayer). Pour un gaz parfait, U et H ne dépendent que de la température.'}
     ],
     electrocinetique: [
@@ -139,7 +139,7 @@ window.ENAC_EXTRA_REVIEW_CARDS = {
     ondes: [
       {id:'traveling-wave',front:'Quelle forme décrit une onde progressive se propageant vers +x à la célérité c ?',back:'Une grandeur s’écrit f(x−ct) ; elle se propage sans déformation dans le modèle idéal.'},
       {id:'frequency-wavelength',front:'Quelle relation lie célérité, fréquence et longueur d’onde ?',back:'c=λf.'},
-      {id:'phase-path',front:'Quelle différence de marche rend deux ondes cohérentes constructives ?',back:'δ=kλ, avec k entier. Les interférences sont destructives pour δ=(k+1/2)λ.'},
+      {id:'phase-path',front:'Quelle différence de marche rend deux ondes cohérentes constructives ?',back:'Pour des sources en phase, δ=kλ avec k entier. Les interférences sont destructives pour δ=(k+1/2)λ.'},
       {id:'phase-difference',front:'Quelle relation lie différence de phase et différence de marche ?',back:'Δφ=2πδ/λ modulo 2π.'}
     ],
     fluides: [
@@ -163,7 +163,7 @@ window.ENAC_EXTRA_REVIEW_CARDS = {
     induction: [
       {id:'faraday',front:'Quelle est la loi de Faraday pour la force électromotrice induite ?',back:'e=−dΦ/dt, où Φ est le flux magnétique traversant le circuit.'},
       {id:'lenz',front:'Que traduit le signe moins de la loi de Faraday ?',back:'La loi de Lenz : le courant induit s’oppose, par ses effets, à la variation du flux qui lui a donné naissance.'},
-      {id:'self-inductance',front:'Comment relier flux propre et courant pour une bobine linéaire ?',back:'Φ=L i, où L est l’inductance.'},
+      {id:'self-inductance',front:'Comment relier flux propre et courant pour une bobine linéaire ?',back:'Le flux total lié aux spires vaut Φ=L i, où L est l’inductance.'},
       {id:'induced-current',front:'Dans quel sens apparaît le courant induit ?',back:'Dans le sens qui crée un champ s’opposant à la variation du flux magnétique à travers le circuit.'}
     ],
     thermo_bilans: [
@@ -260,6 +260,39 @@ window.ENAC_EXTRA_REVIEW_CARDS = {
     ]
   }
 };
+
+// Rappels associés aux compléments scientifiques.
+(function () {
+  const cards = window.ENAC_EXTRA_REVIEW_CARDS;
+  const add = (subject, chapter, rows) => {
+    const list = cards[subject][chapter] || (cards[subject][chapter] = []);
+    rows.forEach(([id, front, back]) => list.push({id:'review_' + id, front, back}));
+  };
+  add('mathematiques', 'logique_ensembles', [
+    ['euclide','Comment calculer un PGCD par divisions successives ?','Remplacer (a,b) par (b,r), où a=bq+r et 0≤r<b. Le dernier reste non nul est le PGCD.'],
+    ['bezout','Comment décrire les solutions de ax+by=c quand a et b sont premiers entre eux ?','Si (x₀,y₀) est une solution, les solutions sont (x₀+bk,y₀−ak), k entier. L’existence équivaut à pgcd(a,b) divisant c dans le cas général.']
+  ]);
+  add('mathematiques', 'integration', [
+    ['endpoint','Comment étudier ∫₀¹ xⁿf(x) dx pour n grand si f est régulière ?','Le poids xⁿ se concentre près de 1. Pour f continue, n∫₀¹ xⁿf(x)dx → f(1). Une borne uniforme et la continuité près de 1 permettent de le justifier.']
+  ]);
+  add('mathematiques', 'matrices', [
+    ['compatibilite','Que faire si une matrice carrée dépend d’un paramètre et que son déterminant s’annule ?','Examiner le rang de A et celui de (A|b). Le système est compatible si les rangs sont égaux. Le nombre de paramètres libres vaut n−rang(A).']
+  ]);
+  add('physique', 'optique', [
+    ['fibre','Quelle condition fixe le cône d’acceptance d’une fibre à saut d’indice ?','Pour les rayons méridiens, n₀ sin θmax=√(n₁²−n₂²) si cette racine est ≤n₀. Le cœur doit avoir un indice supérieur à celui de la gaine.']
+  ]);
+  add('physique', 'chimie_transformations', [
+    ['arrhenius','Comment déduire une énergie d’activation de deux constantes cinétiques ?','Pour k=A exp(−Eₐ/RT) avec A constant, Eₐ=R ln(k₂/k₁)/(1/T₁−1/T₂). Utiliser les kelvins.'],
+    ['gazeux','Comment exprimer le quotient réactionnel d’un mélange de gaz parfaits ?','Chaque activité vaut pᵢ/p°. Pour A+B⇌C, Q=a(C)/(a(A)a(B)). À température fixée, comparer Q à K donne le sens favorisé.']
+  ]);
+  add('physique', 'circuits_avances', [
+    ['spectre','Comment prévoir la sortie d’un filtre linéaire en régime établi ?','Décomposer l’entrée en sinusoïdes. Multiplier chaque amplitude par |H(jω)| et ajouter arg H(jω) à sa phase, puis sommer.'],
+    ['rlcq','Comment exprimer le courant efficace d’un RLC série sous une tension efficace U ?','I=U/√[R²+(Lω−1/(Cω))²]. Il est maximal à ω₀=1/√(LC), pour U fixé et R>0.']
+  ]);
+  add('physique', 'thermodynamique', [
+    ['vitesseqm','Quelle vitesse quadratique moyenne pour un gaz parfait de masse molaire M ?','v_rms=√(3RT/M), avec M en kg·mol⁻¹ et T en kelvins.']
+  ]);
+})();
 
 window.ENAC_EXTRA_GAP_CARDS = {
   'phys-measures': [

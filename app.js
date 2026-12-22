@@ -3,7 +3,7 @@
    ================================================================ */
 const App = (() => {
   "use strict";
-  const APP_VERSION = '1.1.2';
+  const APP_VERSION = '1.2.0';
   const REVIEW_MODE = new URLSearchParams(location.search).get('review') === '1';
 
   // ── Storage keys ──
@@ -1361,7 +1361,8 @@ const App = (() => {
           <div class="question-difficulty">${stars}</div>
         </div>
         ${q.passage ? `<div class="passage-box"><strong>Texte de référence</strong>${escapeHTML(q.passage)}${q.source && /^https:\/\//.test(q.source) ? `<p><a href="${escapeHTML(q.source)}" target="_blank" rel="noopener noreferrer">Source ↗</a></p>` : ''}</div>` : ''}
-        <div class="question-text">${q.question || q.text || ''}</div>
+          ${q.enrichment ? '<p class="text-muted">Approfondissement hors du socle officiel ciblé</p>' : ''}
+          <div class="question-text">${q.question || q.text || ''}</div>
         ${q.synthesis ? '<p style="color:var(--accent);font-size:13px">Exercice de synthèse · correction après validation</p>' : ''}
         ${optionsHTML}
         ${!answered ? `<button class="validate-btn" id="validateBtn" onclick="App.validateAnswer()" disabled>Valider</button>` : ''}
@@ -1389,6 +1390,21 @@ const App = (() => {
   // Track selections in non-exam QCM
   let selectedOptions = new Set();
 
+  function scienceSelection(current, idx, options) {
+    const selected = new Set(current);
+    if (selected.has(idx)) selected.delete(idx);
+    else {
+      const none = (options || []).findIndex(opt =>
+        String(opt).trim().replace(/^[A-E][)] */, '').replace(/[.!]$/, '').toLowerCase() === 'aucune de ces réponses');
+      if (idx === none) { selected.clear(); selected.add(idx); }
+      else {
+        if (none >= 0) selected.delete(none);
+        if (selected.size < 2) selected.add(idx);
+      }
+    }
+    return [...selected];
+  }
+
   function selectOption(el, idx) {
     const eng = isEnglish(state.currentSubject);
     if (eng) {
@@ -1399,17 +1415,16 @@ const App = (() => {
       const radio = el.querySelector('input[type="radio"]');
       if (radio) radio.checked = true;
     } else {
-      if (selectedOptions.has(idx)) {
-        selectedOptions.delete(idx);
-        el.classList.remove('selected');
-        const cb = el.querySelector('input[type="checkbox"]');
-        if (cb) cb.checked = false;
-      } else {
-        selectedOptions.add(idx);
-        el.classList.add('selected');
-        const cb = el.querySelector('input[type="checkbox"]');
-        if (cb) cb.checked = true;
-      }
+      const q = getFilteredQuestions()[state.currentQuestionIdx];
+      const updated = scienceSelection(selectedOptions, idx, q?.options || q?.answers);
+      selectedOptions.clear();
+      updated.forEach(i => selectedOptions.add(i));
+      $$('.answer-option').forEach((option, i) => {
+        const checked = selectedOptions.has(i);
+        option.classList.toggle('selected', checked);
+        const input = option.querySelector('input[type="checkbox"]');
+        if (input) input.checked = checked;
+      });
     }
     const btn = $('#validateBtn');
     if (btn) btn.disabled = selectedOptions.size === 0;
@@ -1553,7 +1568,7 @@ const App = (() => {
     page.innerHTML = `
       <div class="exam-setup">
         <h1><i class="fas fa-clipboard-list"></i> Examen blanc</h1>
-        <p>Entraînez-vous dans les conditions réelles du concours</p>
+        <p>Entraînement chronométré EPL/S. En sciences, les questions liées et difficiles sont privilégiées.</p>
 
         <div class="exam-subject-cards">
           <div class="glass-card exam-subject-card" onclick="App.selectExamSubject('mathematiques', this)">
@@ -1608,7 +1623,9 @@ const App = (() => {
 
     const eng = isEnglish(state.examSubject);
     const totalNeeded = eng ? 80 : 36;
-    state.examQuestions = allQs.slice(0, Math.min(totalNeeded, allQs.length));
+    state.examQuestions = !eng && typeof window.buildScientificExam === 'function'
+      ? window.buildScientificExam(allQs, totalNeeded, Math.random, state.examSubject)
+      : allQs.slice(0, Math.min(totalNeeded, allQs.length));
     state.examAnswers = {};
     state.examSelectedQs = new Set();
     state.examCurrentIdx = 0;
@@ -1764,11 +1781,7 @@ const App = (() => {
       }
       let current = state.examAnswers[qIdx];
       if (!Array.isArray(current)) current = [];
-      if (current.includes(optIdx)) {
-        current = current.filter(i => i !== optIdx);
-      } else {
-        current.push(optIdx);
-      }
+      current = scienceSelection(current, optIdx, state.examQuestions[qIdx]?.options);
       state.examAnswers[qIdx] = current.length ? current : undefined;
       if (state.examAnswers[qIdx] === undefined) delete state.examAnswers[qIdx];
     }
@@ -1825,8 +1838,10 @@ const App = (() => {
     });
 
     const neededToAnswer = eng ? totalQs : Math.min(24, totalQs);
-    // The displayed exam rules award +1 for a correct answer and -0.5 for a wrong one.
-    const rawPoints = correctCount - incorrectCount * 0.5;
+    // Les sujets scientifiques 2023 et 2024 indiquent une absence de pénalité.
+    // Le barème anglais reste celui de l’entraînement existant.
+    const wrongPenalty = eng ? 0.5 : 0;
+    const rawPoints = correctCount - incorrectCount * wrongPenalty;
     const score = neededToAnswer > 0 ? Math.round(Math.max(0, rawPoints / neededToAnswer * 20) * 10) / 10 : 0;
 
     // Save exam
@@ -1868,7 +1883,7 @@ const App = (() => {
         </div>
         <div class="glass-card no-hover" style="padding:24px;text-align:left;margin-top:24px">
           <div class="exam-detail-row"><span>Questions correctes</span><strong>${correctCount}/${neededToAnswer}</strong></div>
-          <div class="exam-detail-row"><span>Réponses incorrectes (−0,5 pt)</span><strong>${incorrectCount}</strong></div>
+          <div class="exam-detail-row"><span>Réponses incorrectes ${eng ? '(−0,5 pt)' : '(sans pénalité)'}</span><strong>${incorrectCount}</strong></div>
           <div class="exam-detail-row"><span>Questions répondues</span><strong>${totalGraded}/${neededToAnswer}</strong></div>
           <div class="exam-detail-row"><span>Taux de réussite</span><strong>${neededToAnswer?Math.round((correctCount/neededToAnswer)*100):0}%</strong></div>
           <div class="exam-detail-row"><span>Temps utilisé</span><strong>${formatTimeUsed(7200 - state.examTimeLeft)}</strong></div>
@@ -2427,7 +2442,7 @@ const App = (() => {
               <input type="file" id="progressImportFile" accept=".json,application/json" onchange="App.importProgress(this)" hidden>
             </div>
           </div>
-          <p class="review-mode-note" role="note">Aperçu local : utilisez uniquement des données de démonstration. L’importation de sauvegardes est désactivée pour protéger vos données de production.</p>
+          <p class="review-mode-note" role="note">Aperçu local avec données de démonstration.</p>
           <p class="data-status" id="dataStatus" role="status" aria-live="polite"></p>
           <div class="setting-row">
             <div class="setting-label">Réinitialiser la progression<span>Effacer toutes les réponses et les scores</span></div>
@@ -3348,6 +3363,8 @@ const App = (() => {
   // ── Init ──
   function init() {
     document.body.classList.toggle('review-mode', REVIEW_MODE);
+    const appVersion = $('#appVersion');
+    if (appVersion) appVersion.textContent = REVIEW_MODE ? 'Aperçu local · ' + APP_VERSION : 'Version ' + APP_VERSION;
     // Record persisted data before rendering can generate a fresh daily plan.
     initialCloudHasLocalData = SYNCED_KEYS.some(key => localStorage.getItem(key) !== null);
     initialCloudSyncPending = true;
@@ -3355,8 +3372,6 @@ const App = (() => {
     // Apply theme
     const settings = getSettings();
     document.documentElement.setAttribute('data-theme', settings.theme || 'dark');
-    const appVersion = $('#appVersion');
-    if (appVersion) appVersion.textContent = REVIEW_MODE ? `Aperçu local · v${APP_VERSION}` : `Version v${APP_VERSION}`;
 
     // Track session start
     if (!ls.get(SK.session)) ls.set(SK.session, Date.now());

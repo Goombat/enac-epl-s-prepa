@@ -1,5 +1,13 @@
 # Audit pédagogique des cours
 
+La comparaison scientifique avec les programmes de 2021 et des annales EPL/S figure dans [AUDIT_SCIENTIFIQUE.md](AUDIT_SCIENTIFIQUE.md). Les chiffres et références historiques ci-dessous précèdent cette revue.
+
+## Compléments de cours
+
+Les 50 chapitres affichent désormais une capacité observable, un résultat ou une règle et une application guidée. Des résultats supplémentaires précisent notamment les hypothèses du théorème des accroissements finis, de la comparaison des séries et de la formule de Bayes. Le lien du programme officiel MPSI a été corrigé.
+
+Le contrôle automatique vérifie la présence des compléments et la structure des 749 QCM. Il ne valide pas chaque solution ni la maîtrise pratique des capacités expérimentales. Les domaines partiels restent signalés dans le programme.
+
 ## Mise à jour locale du 21 décembre 2026
 
 Des compléments introductifs de physique-chimie, cinq exercices de synthèse et deux questions de compréhension anglaise portent la banque à 749 QCM. Les domaines marqués partiels restent signalés comme tels. Les liens de certaines questions anciennes sont établis au niveau du domaine et demandent une validation pédagogique individuelle. Le contrôle automatique porte sur la structure des données, avec une vérification du programme et de la syntaxe. La relecture scientifique exhaustive et la confrontation aux annales restent à terminer.

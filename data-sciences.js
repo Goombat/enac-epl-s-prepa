@@ -187,7 +187,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "math_complexes_15",
-            question: "Soit \\(f(z) = \\frac{z-1}{z+1}\\) pour \\(z \\neq -1\\). Si \\(z' = e^{i\\pi/3}z\\) est l'image de \\(z\\) par une rotation de centre O, l'angle vaut :",
+            question: "La rotation de centre O envoie z sur z′=e^(iπ/3)z. Quel est son angle modulo 2π ?",
             options: ["A) \\(\\pi/6\\)", "B) \\(\\pi/3\\)", "C) \\(2\\pi/3\\)", "D) \\(\\pi/2\\)", "E) Aucune de ces réponses"],
             correct: [1],
             explanation: "La multiplication par \\(e^{i\\theta}\\) correspond géométriquement à une rotation de centre O et d'angle \\(\\theta\\), ici \\(\\pi/3\\).",
@@ -239,9 +239,9 @@ window.SCIENCE_DATA = {
           {
             id: "math_suites_2",
             question: "Soit \\(u_0 = 1\\) et \\(u_{n+1} = 2u_n + 3\\). Que vaut \\(u_n\\) ?",
-            options: ["A) \\(4\\cdot 2^n - 3\\)", "B) \\(2^n + 3\\)", "C) \\(4\\cdot 2^n + 3\\)", "D) \\(2^{n+2} - 3\\)", "E) Aucune de ces réponses"],
-            correct: [0, 3],
-            explanation: "Point fixe : \\(\\ell = 2\\ell + 3 \\implies \\ell = -3\\). On pose \\(v_n = u_n + 3\\), suite géométrique de raison 2 et de premier terme \\(v_0 = 4\\). Donc \\(v_n = 4\\cdot 2^n = 2^{n+2}\\), d'où \\(u_n = 4\\cdot 2^n - 3 = 2^{n+2} - 3\\).",
+            options: ["A) 4·2ⁿ−3","B) 2ⁿ+3","C) 4·2ⁿ+3","D) 2ⁿ⁺²+3","E) Aucune de ces réponses"],
+            correct: [0],
+            explanation: "Le point fixe vaut −3. La suite vₙ=uₙ+3 est géométrique de raison 2 et v₀=4. Ainsi uₙ=4·2ⁿ−3.",
             difficulty: 1,
             tags: ["arithmético-géométrique"],
             formula: true
@@ -299,9 +299,9 @@ window.SCIENCE_DATA = {
           {
             id: "math_suites_8",
             question: "Si \\((u_{2n})\\) et \\((u_{2n+1})\\) convergent respectivement vers \\(1\\) et \\(-1\\), alors :",
-            options: ["A) \\((u_n)\\) converge vers 0", "B) \\((u_n)\\) est bornée", "C) \\((u_n)\\) diverge", "D) \\((u_n)\\) a exactement deux valeurs d'adhérence", "E) Aucune de ces réponses"],
+            options: ["A) (uₙ) converge vers 0","B) (uₙ) est bornée","C) (uₙ) diverge","D) (uₙ) a au moins trois valeurs d’adhérence","E) Aucune de ces réponses"],
             correct: [1, 2],
-            explanation: "\\((u_n)\\) possède deux sous-suites convergeant vers des limites distinctes, donc elle diverge (C). Comme ses deux sous-suites paires et impaires sont convergentes donc bornées, \\((u_n)\\) est bornée (B). Attention, on ne peut pas exclure a priori d'autres valeurs d'adhérence sans précision, mais en fait les valeurs d'adhérence d'une suite sont l'union de celles de \\(u_{2n}\\) et \\(u_{2n+1}\\), donc ici il y en a bien exactement deux (1 et -1) ! En toute rigueur D est aussi vraie, mais B et C sont indiscutables.",
+            explanation: "Les sous-suites paires et impaires sont bornées et ont des limites distinctes. La suite est donc bornée et divergente. Toute sous-suite convergente a pour limite 1 ou −1.",
             difficulty: 2,
             tags: ["suites extraites"],
             formula: false
@@ -348,7 +348,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "math_suites_13",
-            question: "Soient \\(u_n = \\sum_{k=0}^n \\frac{1}{k!}\\) et \\(v_n = u_n + \\frac{1}{n\\cdot n!}\\). Ces deux suites sont :",
+            question: "Pour n ≥ 1, soient \\(u_n = \\sum_{k=0}^n \\frac{1}{k!}\\) et \\(v_n = u_n + \\frac{1}{n\\cdot n!}\\). Ces deux suites sont :",
             options: ["A) Divergentes", "B) Adjacentes", "C) Géométriques", "D) Convergentes vers \\(e\\)", "E) Aucune de ces réponses"],
             correct: [1, 3],
             explanation: "\\((u_n)\\) est strictement croissante. \\(v_{n+1}-v_n = \\frac{1}{(n+1)!} + \\frac{1}{(n+1)(n+1)!} - \\frac{1}{n\\cdot n!} = -\\frac{1}{n(n+1)(n+1)!} < 0\\), donc \\((v_n)\\) est décroissante. Enfin \\(v_n - u_n \\to 0\\). Elles sont donc adjacentes et convergent vers \\(e\\).",
@@ -395,8 +395,8 @@ window.SCIENCE_DATA = {
 <ul>
   <li><strong>Dérivée de la réciproque :</strong> \\((f^{-1})'(y) = \\frac{1}{f'(f^{-1}(y))}\\) si \\(f'(f^{-1}(y)) \\neq 0\\).</li>
   <li><strong>Théorème de Rolle :</strong> Si \\(f\\) est continue sur \\([a,b]\\), dérivable sur \\(]a,b[\\) et \\(f(a)=f(b)\\), alors \\(\\exists c \\in ]a,b[, f'(c)=0\\).</li>
-  <li><strong>Égalité des Accroissements Finis (EAF) :</strong> \\(\\exists c \\in ]a,b[, f(b)-f(a) = f'(c)(b-a)\\).</li>
-  <li><strong>Inégalité des Accroissements Finis (IAF) :</strong> Si \\(|f'| \\le M\\) sur \\(I\\), alors \\(|f(b)-f(a)| \\le M|b-a|\\).</li>
+  <li><strong>Égalité des Accroissements Finis (EAF) :</strong> Pour une fonction réelle continue sur [a,b] et dérivable sur ]a,b[, \\(\\exists c \\in ]a,b[, f(b)-f(a) = f'(c)(b-a)\\).</li>
+  <li><strong>Inégalité des Accroissements Finis (IAF) :</strong> Pour une fonction réelle continue sur [a,b] et dérivable sur ]a,b[, Si \\(|f'| \\le M\\) sur \\(I\\), alors \\(|f(b)-f(a)| \\le M|b-a|\\).</li>
 </ul>
 <h3>3. Fonctions usuelles</h3>
 <div class="formula-box">
@@ -480,10 +480,10 @@ window.SCIENCE_DATA = {
           },
           {
             id: "math_fonctions_8",
-            question: "En utilisant l'IAF sur \\(f(x) = \\sin x\\), laquelle de ces inégalités est vraie pour tout \\(x \\in \\mathbb{R}\\) ?",
-            options: ["A) \\(|\\sin x| \\le |x|\\)", "B) \\(|\\sin x| \\ge |x|\\)", "C) \\(\\sin x \\le x\\) pour \\(x \\ge 0\\)", "D) \\(|\\sin x - \\sin y| \\le 2|x-y|\\)", "E) Aucune de ces réponses"],
-            correct: [0, 2],
-            explanation: "\\(|\\sin'(t)| = |\\cos t| \\le 1\\), donc par l'IAF entre \\(0\\) et \\(x\\), \\(|\\sin x| \\le |x|\\). Pour \\(x \\ge 0\\), \\(\\sin x \\le x\\).",
+            question: "En utilisant l’inégalité des accroissements finis pour sin, quelles inégalités sont vraies ?",
+            options: ["A) |sin x| ≤ |x| pour tout réel x","B) |sin x| ≥ |x| pour tout réel x","C) sin x ≤ x pour x ≥ 0","D) |sin x−sin y| ≤ |x−y|/2 pour tous x,y","E) Aucune de ces réponses"],
+            correct: [0,2],
+            explanation: "Comme |cos x|≤1, |sin x−sin y|≤|x−y|. Prendre y=0 donne A et C. D échoue près de 0 avec y=0.",
             difficulty: 1,
             tags: ["IAF"],
             formula: true
@@ -583,7 +583,7 @@ window.SCIENCE_DATA = {
 </ul>
 <h3>3. Opérations et applications</h3>
 <ul>
-  <li><strong>Somme, produit, composition :</strong> On tronque toujours au plus petit ordre demandé. Pour la composition \\(f(u(x))\\), il faut \\(u(0) = 0\\).</li>
+  <li><strong>Somme, produit, composition :</strong> Pour obtenir l’ordre demandé, conserver assez de termes avant de simplifier, surtout en cas de compensation. Pour utiliser un développement de la fonction extérieure en 0 dans la composition \\(f(u(x))\\), il faut \\(u(0) = 0\\).</li>
   <li><strong>Intégration :</strong> On peut intégrer terme à terme un DL (en ajoutant \\(f(0)\\)), ce qui augmente l'ordre de 1.</li>
   <li><strong>Tangente et position locale :</strong> Si \\(f(x) = a_0 + a_1 x + a_p x^p + o(x^p)\\) avec \\(a_p \\neq 0, p \\ge 2\\), la tangente en 0 est \\(y = a_0 + a_1 x\\) et le signe de \\(a_p x^p\\) donne la position de la courbe par rapport à la tangente (point d'inflexion si \\(p\\) impair).</li>
 </ul>`,
@@ -687,7 +687,7 @@ window.SCIENCE_DATA = {
             question: "En \\(x=0\\), la courbe de \\(f(x) = 1 + 2x - 3x^3 + o(x^3)\\) :",
             options: ["A) Admet la tangente \\(y = 1 + 2x\\)", "B) Traverse sa tangente en 0", "C) Est toujours au-dessus de sa tangente", "D) Admet une tangente horizontale", "E) Aucune de ces réponses"],
             correct: [0, 1],
-            explanation: "Le \\(DL_1(0)\\) donne la tangente \\(y = 1 + 2x\\). Le terme suivant est \\(-3x^3\\), de degré impair (3), donc il change de signe en 0 : la courbe traverse sa tangente (point d'inflexion).",
+            explanation: "Le développement à l’ordre 1 donne la tangente y=1+2x. La différence avec cette droite est −3x³+o(x³), positive à gauche et négative à droite de 0. La courbe traverse sa tangente.",
             difficulty: 2,
             tags: ["tangente"],
             formula: true
@@ -1125,7 +1125,7 @@ window.SCIENCE_DATA = {
 <ul>
   <li><strong>Comparaison :</strong> Si \\(0 \\le u_n \\le v_n\\), \\(\\sum v_n\\) CV \\(\\implies \\sum u_n\\) CV.</li>
   <li><strong>Équivalents :</strong> Si \\(u_n \\sim v_n\\) (de signe constant), \\(\\sum u_n\\) et \\(\\sum v_n\\) ont même nature.</li>
-  <li><strong>Règle de d'Alembert :</strong> Si \\(\\frac{u_{n+1}}{u_n} \\to \\ell\\) : si \\(\\ell < 1\\) ça converge ; si \\(\\ell > 1\\) ça diverge.</li>
+  <li><strong>Règle de d'Alembert :</strong> Pour des termes strictement positifs à partir d’un rang, si \\(\\frac{u_{n+1}}{u_n} \\to \\ell\\) : si \\(\\ell < 1\\) ça converge ; si \\(\\ell > 1\\) ça diverge.</li>
 </ul>
 <h3>4. Convergence absolue et séries alternées</h3>
 <ul>
@@ -1252,7 +1252,7 @@ window.SCIENCE_DATA = {
             question: "Si \\(\\sum u_n\\) converge absolument, alors :",
             options: ["A) \\(\\sum u_n^2\\) converge", "B) \\(\\sum u_n\\) converge", "C) \\(\\sum \\sqrt{|u_n|}\\) converge", "D) \\(u_n \\to 1\\)", "E) Aucune de ces réponses"],
             correct: [0, 1],
-            explanation: "La convergence absolue implique la convergence (B). De plus \\(u_n \\to 0\\), donc à partir d'un certain rang \\(|u_n| \\le 1\\), et \\(u_n^2 \\le |u_n|\\), donc \\(\\sum u_n^2\\) converge aussi (A).",
+            explanation: "La convergence absolue implique la convergence. De plus |uₙ|→0, donc |uₙ|²≤|uₙ| à partir d’un certain rang. Ainsi Σuₙ² converge absolument.",
             difficulty: 2,
             tags: ["convergence absolue"],
             formula: true
@@ -1392,7 +1392,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "math_al_7",
-            question: "Soit \\(D : P \\mapsto P'\\) l'endomorphisme de dérivation sur \\(\\mathbb{R}_n[X]\\). Que vaut \\(\\text{rg}(D)\\) ?",
+            question: "Pour n≥2, soit D : P ↦ P′ sur Rₙ[X]. Que vaut rg(D) ?",
             options: ["A) \\(n+1\\)", "B) \\(n\\)", "C) \\(n-1\\)", "D) \\(1\\)", "E) Aucune de ces réponses"],
             correct: [1],
             explanation: "\\(\\ker D = \\mathbb{R}_0[X]\\) (polynômes constants), de dimension 1. Par le théorème du rang, \\(\\text{rg}(D) = (n+1) - 1 = n\\).",
@@ -1412,7 +1412,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "math_al_9",
-            question: "Quelle est la dimension de l'espace des matrices symétriques réelles d'ordre \\(n\\), \\(\\mathcal{S}_n(\\mathbb{R})\\) ?",
+            question: "Pour n≥4, quelle est la dimension de l’espace des matrices symétriques réelles d’ordre n ?",
             options: ["A) \\(n^2\\)", "B) \\(\\frac{n(n+1)}{2}\\)", "C) \\(\\frac{n(n-1)}{2}\\)", "D) \\(2n\\)", "E) Aucune de ces réponses"],
             correct: [1],
             explanation: "Une matrice symétrique est entièrement déterminée par sa diagonale (\\(n\\) coefficients) et son triangle supérieur strict (\\(\\frac{n(n-1)}{2}\\) coefficients), soit \\(n + \\frac{n(n-1)}{2} = \\frac{n(n+1)}{2}\\).",
@@ -1603,7 +1603,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "math_mat_8",
-            question: "Pour quelle valeur de \\(m\\) le système \\(\\begin{cases} x + my = 1 \\\\ mx + y = 1 \\end{cases}\\) n'est-il PAS de Cramer ?",
+            question: "Pour quelles valeurs de m le système x+my=1, mx+y=1 n’est-il pas de Cramer ?",
             options: ["A) \\(m = 0\\)", "B) \\(m = 1\\)", "C) \\(m = -1\\)", "D) \\(m = 2\\)", "E) Aucune de ces réponses"],
             correct: [1, 2],
             explanation: "Le déterminant du système est \\(1 - m^2\\), qui s'annule pour \\(m = 1\\) et \\(m = -1\\).",
@@ -1633,7 +1633,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "math_mat_11",
-            question: "Soit \\(A\\) une matrice de rang 1. Que vaut \\(A^2\\) ?",
+            question: "Soit \\(A\\) une matrice carrée de rang 1. Que vaut \\(A^2\\) ?",
             options: ["A) \\(\\text{Tr}(A) \\cdot A\\)", "B) \\(0\\)", "C) \\(A\\)", "D) \\(\\det(A) \\cdot I\\)", "E) Aucune de ces réponses"],
             correct: [0],
             explanation: "Toute matrice de rang 1 s'écrit \\(A = U V^T\\) (produit colonne × ligne). Alors \\(A^2 = U(V^T U)V^T = \\text{Tr}(A) \\cdot A\\).",
@@ -1763,7 +1763,7 @@ window.SCIENCE_DATA = {
           {
             id: "math_red_6",
             question: "Quelles sont les valeurs propres possibles d'un projecteur \\(p\\) ?",
-            options: ["A) 0 et 1 uniquement", "B) 1 et -1", "C) 0 uniquement", "D) N'importe quel réel", "E) Aucune de ces réponses"],
+            options: ["A) Appartiennent à {0,1}","B) 1 et −1","C) 0 uniquement","D) N’importe quel réel","E) Aucune de ces réponses"],
             correct: [0],
             explanation: "\\(p^2 - p = 0\\), donc le polynôme \\(X(X-1)\\) annule \\(p\\). Les valeurs propres sont racines de ce polynôme, donc dans \\(\\{0, 1\\}\\).",
             difficulty: 1,
@@ -1793,9 +1793,9 @@ window.SCIENCE_DATA = {
           {
             id: "math_red_9",
             question: "Soit \\(A\\) une matrice \\(3\\times 3\\) dont les valeurs propres sont \\(1, 2, 3\\). Alors \\(A\\) est :",
-            options: ["A) Diagonalisable", "B) Inversible", "C) De trace 6", "D) Symétrique", "E) Aucune de ces réponses"],
+            options: ["A) Diagonalisable","B) Inversible","C) De trace 5","D) Symétrique","E) Aucune de ces réponses"],
             correct: [0, 1],
-            explanation: "\\(A\\) a 3 valeurs propres distinctes en dimension 3, donc elle est diagonalisable. Aucune n'est nulle donc elle est inversible (et sa trace vaut 6, donc A, B, C sont vraies).",
+            explanation: "Les trois valeurs propres sont distinctes et non nulles. La matrice est diagonalisable et inversible. Sa trace vaut 1+2+3=6. Elle n’est pas nécessairement symétrique.",
             difficulty: 1,
             tags: ["diagonalisation"],
             formula: true
@@ -2156,9 +2156,9 @@ window.SCIENCE_DATA = {
           {
             id: "math_log_8",
             question: "L'application \\(f : \\mathbb{R} \\to ]0, +\\infty[\\) définie par \\(f(x) = e^x\\) est :",
-            options: ["A) Injective", "B) Surjective", "C) Bijective", "D) Non injective", "E) Aucune de ces réponses"],
+            options: ["A) Injective", "B) Surjective", "C) Non surjective", "D) Non injective", "E) Aucune de ces réponses"],
             correct: [0, 1],
-            explanation: "L'exponentielle est strictement croissante (injective) et prend toutes les valeurs de \\(]0, +\\infty[\\) (surjective) : elle est bijective (A, B et C sont vraies ; au format 2 réponses max, A et B sont exactes).",
+            explanation: "L'exponentielle est strictement croissante, donc injective, et son image est \\(]0,+\\infty[\\), donc elle est surjective sur cet ensemble. Elle est ainsi bijective.",
             difficulty: 1,
             tags: ["bijection"],
             formula: true
@@ -2299,7 +2299,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "math_calc_4",
-            question: "Pour \\(a, b > 0\\) quelconques, quelle inégalité est TOUJOURS vraie ?",
+            question: "Pour a,b>0 quelconques, quelles inégalités sont toujours vraies ?",
             options: ["A) \\(\\frac{a}{b} + \\frac{b}{a} \\ge 2\\)", "B) \\(\\frac{a+b}{2} \\ge \\sqrt{ab}\\)", "C) \\(a^2 + b^2 \\le 2ab\\)", "D) \\(\\sqrt{a+b} \\ge \\sqrt{a} + \\sqrt{b}\\)", "E) Aucune de ces réponses"],
             correct: [0, 1],
             explanation: "A découle de \\((a-b)^2 \\ge 0 \\iff a^2+b^2 \\ge 2ab\\) divisé par \\(ab > 0\\). B est l'inégalité arithmético-géométrique.",
@@ -2582,7 +2582,7 @@ window.SCIENCE_DATA = {
           {
             id: "math_poly_14",
             question: "Soit \\(P\\) un polynôme réel tel que \\(P(X+1) = P(X)\\) pour tout \\(X\\). Alors :",
-            options: ["A) \\(P\\) est de degré 1", "B) \\(P\\) est constant", "C) \\(P\\) est pair", "D) \\(P(0)=0\\)", "E) Aucune de ces réponses"],
+            options: ["A) P est de degré 1","B) P est constant","C) P est impair","D) P(0)=0","E) Aucune de ces réponses"],
             correct: [1],
             explanation: "Le polynôme \\(Q(X) = P(X) - P(0)\\) s'annule en tous les entiers \\(0, 1, 2, \\dots\\) : il a une infinité de racines, donc \\(Q = 0\\) et \\(P\\) est constant.",
             difficulty: 2,
@@ -2591,7 +2591,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "math_poly_15",
-            question: "Quelle est la dérivée \\(n\\)-ième d'un polynôme de degré \\(n\\) unitaire ?",
+            question: "Pour n ≥ 3, quelle est la dérivée n-ième d’un polynôme de degré n unitaire ?",
             options: ["A) 0", "B) \\(n\\)", "C) \\(n!\\)", "D) \\(1\\)", "E) Aucune de ces réponses"],
             correct: [2],
             explanation: "En dérivant \\(X^n\\) \\(n\\) fois de suite, on obtient \\(n(n-1)\\cdots 1 = n!\\) (les termes de degré \\(<n\\) s'annulent).",
@@ -2753,9 +2753,9 @@ window.SCIENCE_DATA = {
           {
             id: "math_geo_13",
             question: "Pour un projecteur orthogonal \\(p\\) sur \\(F\\), quelles propriétés sont vraies pour tout \\(x\\) ?",
-            options: ["A) \\(\\|p(x)\\| \\le \\|x\\|\\)", "B) \\(x - p(x) \\in F^\\perp\\)", "C) \\(p^2 = p\\)", "D) \\(\\|p(x)\\| \\ge \\|x\\|\\)", "E) Aucune de ces réponses"],
+            options: ["A) ‖p(x)‖ ≤ ‖x‖","B) x−p(x) ∈ F⊥","C) p² = id","D) ‖p(x)‖ ≥ ‖x‖","E) Aucune de ces réponses"],
             correct: [0, 1],
-            explanation: "\\(x = p(x) + (x - p(x))\\) avec \\(p(x) \\perp (x - p(x))\\), donc \\(\\|x\\|^2 = \\|p(x)\\|^2 + \\|x - p(x)\\|^2 \\ge \\|p(x)\\|^2\\) (et \\(p^2=p\\) aussi vrai).",
+            explanation: "La décomposition orthogonale donne ||x||²=||p(x)||²+||x−p(x)||². Le projecteur vérifie p²=p, et p²=id seulement si p=id.",
             difficulty: 2,
             tags: ["projecteur orthogonal"],
             formula: true
@@ -2911,7 +2911,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "phys_cin_10",
-            question: "Un projectile est lancé dans le vide avec une vitesse \\(v_0\\) faisant un angle \\(\\alpha\\) avec l'horizontale. Quelle est sa portée horizontale maximale (en fonction de \\(v_0\\) et \\(g\\)) ?",
+            question: "Un projectile est lancé dans le vide avec une vitesse v₀ faisant un angle libre α avec l’horizontale. Il retombe à son altitude de départ. Quelle est sa portée horizontale maximale pour g constant ?",
             options: ["A) \\(\\frac{v_0^2}{g}\\)", "B) \\(\\frac{v_0^2}{2g}\\)", "C) \\(\\frac{2v_0^2}{g}\\)", "D) \\(\\frac{v_0}{g}\\)", "E) Aucune de ces réponses"],
             correct: [0],
             explanation: "La portée vaut \\(X = \\frac{v_0^2 \\sin(2\\alpha)}{g}\\). Elle est maximale pour \\(\\sin(2\\alpha) = 1\\) (soit \\(\\alpha = 45^\\circ\\)) et vaut \\(\\frac{v_0^2}{g}\\).",
@@ -2998,7 +2998,7 @@ window.SCIENCE_DATA = {
 </ul>
 <h3>4. Oscillateur harmonique</h3>
 <p>Autour d'un équilibre stable, une force de rappel linéaire \\(F=-kx\\) conduit à \\(m\\ddot{x}+kx=0\\). Le mouvement est sinusoïdal, de pulsation propre \\(\\omega_0=\\sqrt{k/m}\\) et de période \\(T_0=2\\pi\\sqrt{m/k}\\).</p>
-<div class="formula-box">\\(x(t)=A\\cos(\\omega_0 t+\\varphi)\\) &nbsp; · &nbsp; \\(E_m=\\frac12m\\dot{x}^{,2}+\\frac12kx^2=\\text{cste}\\)</div>
+<div class="formula-box">\\(x(t)=A\\cos(\\omega_0 t+\\varphi)\\) &nbsp; · &nbsp; \\(E_m=\\frac12m\\dot{x}^{2}+\\frac12kx^2=\\text{cste}\\)</div>
 <p>Avec un frottement visqueux \\(F_f=-h\\dot{x}\\), l'amplitude décroît : l'amortissement peut être faible, critique ou fort.</p>`,
         courseQuestions: [
           { id: "card_1", front: "Que dit la deuxième loi de Newton à masse constante ?", back: "Dans un référentiel galiléen, ΣF=ma." },
@@ -3230,7 +3230,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "phys_fc_5",
-            question: "Pour qu'une trajectoire dans un champ newtonien attractif soit une hyperbole, son énergie mécanique doit être :",
+            question: "Dans un champ newtonien attractif, pour une trajectoire non radiale, l’orbite est hyperbolique si son énergie mécanique (potentiel nul à l’infini) est :",
             options: ["A) \\(E_m < 0\\)", "B) \\(E_m = 0\\)", "C) \\(E_m > 0\\)", "D) \\(E_m = -\\infty\\)", "E) Aucune de ces réponses"],
             correct: [2],
             explanation: "\\(E_m < 0\\) : ellipse (état lié) ; \\(E_m = 0\\) : parabole ; \\(E_m > 0\\) : hyperbole (état de diffusion).",
@@ -3280,7 +3280,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "phys_fc_10",
-            question: "Si un satellite subit un léger freinage atmosphérique en haute altitude, son rayon orbital diminue et sa vitesse :",
+            question: "Un satellite en orbite quasi circulaire subit un léger freinage atmosphérique. Après une évolution lente vers une orbite quasi circulaire plus basse, sa vitesse :",
             options: ["A) Diminue", "B) Augmente", "C) Reste constante", "D) S'annule", "E) Aucune de ces réponses"],
             correct: [1],
             explanation: "C'est le paradoxe du satellite : \\(v = \\sqrt{GM/r}\\), donc si \\(r\\) diminue (l'énergie mécanique diminue en devenant plus négative), l'énergie cinétique \\(E_c = -E_m\\) et la vitesse augmentent !",
@@ -3300,7 +3300,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "phys_fc_12",
-            question: "Dans l'expérience de Rutherford (interaction coulombienne répulsive), la force centrale est en \\(+K/r^2\\). La trajectoire est toujours :",
+            question: "Dans une diffusion coulombienne répulsive de Rutherford, pour un paramètre d’impact non nul et une énergie positive, la trajectoire est :",
             options: ["A) Une ellipse", "B) Une parabole", "C) Une hyperbole", "D) Un cercle", "E) Aucune de ces réponses"],
             correct: [2],
             explanation: "Pour une force répulsive, \\(E_p(r) = +K/r > 0\\), donc \\(E_m = E_c + E_p > 0\\) toujours : la trajectoire est nécessairement une hyperbole.",
@@ -3609,7 +3609,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "phys_thermo_6",
-            question: "Dans une transformation isobare (pression constante), le transfert thermique \\(Q\\) reçu par le système est égal à :",
+            question: "Dans une transformation isobare d’un système fermé, avec le seul travail des forces de pression et une pression extérieure égale à la pression du système, le transfert thermique Q reçu est égal à :",
             options: ["A) \\(\\Delta U\\)", "B) \\(\\Delta H\\)", "C) \\(W\\)", "D) \\(T\\Delta S\\)", "E) Aucune de ces réponses"],
             correct: [1],
             explanation: "À pression constante (sans autre travail que celui des forces de pression), \\(Q_P = \\Delta H\\).",
@@ -3649,10 +3649,10 @@ window.SCIENCE_DATA = {
           },
           {
             id: "phys_thermo_10",
-            question: "La vaporisation d'un corps pur à pression constante :",
-            options: ["A) Est endothermique (\\(\\Delta H > 0\\))", "B) Se fait à température constante", "C) Augmente l'entropie", "D) Diminue le volume", "E) Aucune de ces réponses"],
+            question: "Lors de la vaporisation à l’équilibre d’un corps pur à pression constante, quelles propositions sont exactes ?",
+            options: ["A) Est endothermique (ΔH>0)","B) Se fait à température constante à l’équilibre","C) Diminue l’entropie","D) Diminue le volume","E) Aucune de ces réponses"],
             correct: [0, 1],
-            explanation: "Le passage liquide \\(\\to\\) vapeur d'un corps pur à \\(P\\) fixée est isotherme (à \\(T_{\\text{éb}}(P)\\)) et endothermique (\\(\\Delta_{\\text{vap}}H > 0\\), et \\(\\Delta S > 0\\)).",
+            explanation: "La chaleur latente de vaporisation est positive. À pression fixée, la température de coexistence reste constante et l’entropie augmente.",
             difficulty: 1,
             tags: ["changement d'état"],
             formula: false
@@ -3680,7 +3680,7 @@ window.SCIENCE_DATA = {
           {
             id: "phys_thermo_13",
             question: "Dans un diagramme de Clapeyron \\((P, V)\\), l'aire d'un cycle parcouru dans le sens horaire représente :",
-            options: ["A) Un travail reçu positif (\\(W > 0\\))", "B) Un travail fourni positif (\\(W < 0\\), cycle moteur)", "C) La variation d'énergie interne", "D) L'entropie créée", "E) Aucune de ces réponses"],
+            options: ["A) Un travail reçu positif (W>0)","B) Un travail reçu négatif, donc un travail fourni par le système","C) La variation d’énergie interne","D) L’entropie créée","E) Aucune de ces réponses"],
             correct: [1],
             explanation: "\\(W = -\\oint P\\,dV\\). Dans le sens horaire, \\(\\oint P\\,dV > 0\\), donc \\(W < 0\\) : le cycle est moteur.",
             difficulty: 2,
@@ -3699,10 +3699,10 @@ window.SCIENCE_DATA = {
           },
           {
             id: "phys_thermo_15",
-            question: "Le point critique d'un corps pur correspond à la limite au-delà de laquelle :",
-            options: ["A) Le solide fond", "B) On ne distingue plus le liquide du gaz (fluide supercritique)", "C) Les trois phases coexistent", "D) L'entropie s'annule", "E) Aucune de ces réponses"],
+            question: "Au point critique d’un corps pur, que devient la distinction entre les phases liquide et vapeur ?",
+            options: ["A) Le solide fond", "B) Les phases liquide et vapeur deviennent indiscernables", "C) Les trois phases coexistent", "D) L'entropie s'annule", "E) Aucune de ces réponses"],
             correct: [1],
-            explanation: "Au-delà du point critique (\\(T > T_c\\) ou \\(P > P_c\\)), il n'y a plus de transition liquide-vapeur : le fluide est supercritique.",
+            explanation: "Le point critique termine la courbe de coexistence liquide-vapeur. Au-delà, pour T>Tc et P>Pc, on parle de fluide supercritique.",
             difficulty: 1,
             tags: ["corps pur"],
             formula: false
@@ -4053,7 +4053,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "phys_em_14",
-            question: "Pour qu'un filtre de Wien (champs \\(\\vec{E}\\) et \\(\\vec{B}\\) croisés orthogonaux) laisse passer une particule chargée en ligne droite, sa vitesse doit valoir :",
+            question: "Dans un filtre de Wien, E et B sont uniformes, perpendiculaires et une particule chargée entre avec une vitesse perpendiculaire à B, dans le sens permettant de compenser la force électrique. Quelle valeur de v annule la force totale ?",
             options: ["A) \\(v = E \\cdot B\\)", "B) \\(v = E / B\\)", "C) \\(v = B / E\\)", "D) \\(v = \\sqrt{E/B}\\)", "E) Aucune de ces réponses"],
             correct: [1],
             explanation: "La force de Lorentz s'annule si \\(qE = qvB \\implies v = \\frac{E}{B}\\).",
@@ -4142,8 +4142,8 @@ window.SCIENCE_DATA = {
           },
           {
             id: "phys_ondes_3",
-            question: "Les interférences de deux ondes cohérentes sont constructives lorsque la différence de marche \\(\\delta\\) vaut (avec \\(k \\in \\mathbb{Z}\\)) :",
-            options: ["A) \\(k\\lambda\\)", "B) \\((k + 1/2)\\lambda\\)", "C) \\(k\\lambda/2\\)", "D) \\(2k\\lambda\\)", "E) Aucune de ces réponses"],
+            question: "Deux sources cohérentes émettent en phase. Pour k entier, quelle différence de marche δ donne une interférence constructive ?",
+            options: ["A) kλ","B) (k+1/2)λ","C) (k+1/4)λ","D) (k+3/4)λ","E) Aucune de ces réponses"],
             correct: [0],
             explanation: "Interférence constructive \\(\\iff \\Delta\\varphi = 2k\\pi \\iff \\delta = k\\lambda\\).",
             difficulty: 1,
@@ -4352,7 +4352,7 @@ window.SCIENCE_DATA = {
           },
           {
             id: "phys_fl_6",
-            question: "Dans un modèle d'écoulement incompressible, parfait et stationnaire autour d'un profil, si la vitesse locale est plus grande sur l'extrados que sur l'intrados à même altitude, Bernoulli prédit :",
+            question: "Dans un écoulement incompressible, parfait et stationnaire autour d'un profil, les lignes de courant considérées ont la même constante de Bernoulli. À altitude égale, si la vitesse est plus grande sur l'extrados que sur l'intrados, Bernoulli prédit :",
             options: ["A) Une pression statique plus faible sur l'extrados", "B) Une pression statique plus forte sur l'extrados", "C) Des pressions statiques égales", "D) Une pression dynamique nulle sur l'extrados", "E) Aucune de ces réponses"],
             correct: [0],
             explanation: "À altitude égale, Bernoulli donne P + ½ρv² = constante : si la vitesse locale est plus grande sur l'extrados dans les hypothèses indiquées, la pression statique y est plus faible. Cette relation ne détermine pas pourquoi le champ de vitesse prend cette forme ; Bernoulli seul ne constitue donc pas une explication complète de la portance.",
@@ -4511,14 +4511,24 @@ window.SCIENCE_DATA = {
             formula: true
           },
           {
-            id: "phys_qm_4",
-            question: "Un canon de masse \\(M = 1000\\,\\text{kg}\\) initialement immobile tire horizontalement un obus de masse \\(m = 10\\,\\text{kg}\\) à \\(v = 500\\,\\text{m/s}\\). Quelle est la vitesse de recul \\(V\\) du canon ?",
-            options: ["A) \\(5\\,\\text{m/s}\\)", "B) \\(0.5\\,\\text{m/s}\\)", "C) \\(50\\,\\text{m/s}\\)", "D) \\(10\\,\\text{m/s}\\)", "E) Aucune de ces réponses"],
-            correct: [0],
-            explanation: "Quantité de mouvement initiale nulle : \\(MV = mv \\implies V = \\frac{10 \\times 500}{1000} = 5\\,\\text{m/s}\\).",
-            difficulty: 1,
-            tags: ["recul"],
-            formula: true
+            "id": "phys_qm_4",
+            "question": "Deux chariots de masses 12 kg et 2 kg sont initialement au repos sur une piste horizontale sans frottement. Après leur séparation, le chariot de 2 kg se déplace à +6 m/s dans le référentiel de la piste. Quelle est la vitesse du chariot de 12 kg ?",
+            "options": [
+              "A) −1 m/s",
+              "B) +1 m/s",
+              "C) −6 m/s",
+              "D) +6 m/s",
+              "E) Aucune de ces réponses"
+            ],
+            "correct": [
+              0
+            ],
+            "explanation": "La quantité de mouvement horizontale se conserve. 12V+2×6=0, donc V=−1 m/s.",
+            "difficulty": 1,
+            "tags": [
+              "quantité de mouvement"
+            ],
+            "formula": true
           },
           {
             id: "phys_qm_5",
@@ -4765,10 +4775,10 @@ window.SCIENCE_DATA = {
           },
           {
             id: "phys_sol_11",
-            question: "Un solide est en équilibre mécanique si et seulement si :",
+            question: "Quelles conditions doivent être réunies pour qu’un solide initialement au repos soit en équilibre mécanique dans un référentiel galiléen ?",
             options: ["A) La somme des forces extérieures est nulle", "B) La somme des moments des forces extérieures en un point est nulle", "C) L'énergie cinétique est constante et non nulle", "D) La résultante des forces est égale au poids", "E) Aucune de ces réponses"],
             correct: [0, 1],
-            explanation: "Les deux conditions nécessaires et suffisantes d'équilibre d'un solide indéformable sont la nullité de la résultante des forces extérieures ET la nullité du moment résultant.",
+            explanation: "La résultante des forces extérieures et leur moment résultant doivent être nuls simultanément.",
             difficulty: 1,
             tags: ["équilibre"],
             formula: false
@@ -4859,7 +4869,7 @@ window.SCIENCE_DATA = {
             question: "La loi de Lenz stipule que le sens du courant induit est tel qu'il :",
             options: ["A) Amplifie la variation de flux", "B) S'oppose à la cause qui lui donne naissance", "C) Est toujours dans le sens trigonométrique", "D) Annule immédiatement la résistance du circuit", "E) Aucune de ces réponses"],
             correct: [1],
-            explanation: "La loi de Lenz traduit la modération : les effets du courant induit (champ propre ou force de Laplace) s'opposent à la variation de flux ou au mouvement qui l'a créé.",
+            explanation: "La loi de Lenz traduit l’opposition à la variation de flux : les effets du courant induit (champ propre ou force de Laplace) s'opposent à la variation de flux ou au mouvement qui l'a créé.",
             difficulty: 1,
             tags: ["lenz"],
             formula: false
@@ -5136,10 +5146,10 @@ window.SCIENCE_DATA = {
           },
           {
             id: "phys_tb_12",
-            question: "Dans un diagramme \\((T, S)\\), une transformation adiabatique réversible est représentée par un segment :",
+            question: "Dans un diagramme où S est en abscisse et T en ordonnée, une transformation adiabatique réversible est représentée par une courbe :",
             options: ["A) Horizontal", "B) Vertical", "C) Oblique de pente positive", "D) Circulaire", "E) Aucune de ces réponses"],
             correct: [1],
-            explanation: "Adiabatique réversible \\(\\iff\\) isentropique (\\(S = \\text{cste}\\)), soit une droite verticale dans le diagramme entropique \\((T, S)\\).",
+            explanation: "Une transformation adiabatique réversible conserve l’entropie S. La courbe est donc verticale dans le diagramme indiqué.",
             difficulty: 1,
             tags: ["diagramme TS"],
             formula: false
