@@ -1,3 +1,4 @@
+import { linkedCodexMessages } from "./conversations.mjs";
 import { route, codexModels, codexInvocation, codexResult } from "./routing.mjs";
 import { inspectProviders, providerConfig } from "./providers.mjs";
 import { createServer } from "node:http";
@@ -257,6 +258,12 @@ const server = createServer(async (req, res) => {
       return reply(res, 403, { error: "Origine refusée." });
     }
     const url = new URL(req.url, origin);
+    const conversation = url.pathname.match(/^\/api\/conversation\/([a-f0-9-]+)$/);
+    if (req.method === "GET" && conversation) {
+      const task = state.tasks.find(t => t.id === conversation[1]);
+      if (!task) return reply(res, 404, {error:"Tâche absente."});
+      return reply(res, 200, await linkedCodexMessages(task));
+    }
     if (req.method === "GET" && url.pathname === "/api/agents") return reply(res, 200, await inspectProviders(config.agents || {}));
     if (req.method === "GET" && url.pathname === "/api/session") return reply(res, 200, { token, tasks: state.tasks, events: state.events, agents: Object.keys(config.agents || {}) });
     if (req.method === "GET" && ["/", "/ui.js", "/ui.css"].includes(url.pathname)) {

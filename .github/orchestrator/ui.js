@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-let session, selected, reportIndex = 0, conversationTask;
+let session, selected, reportIndex = 0, conversationTask, linkedMessages = [];
 const labels = { queued:"À faire", preparing:"Préparation", running:"En cours", checking:"Contrôles",
   manual:"Handoff manuel", review:"À vérifier", correction:"À corriger", blocked:"Bloquée", publishing:"Publication", done:"Terminée" };
 function element(tag, text) { const el = document.createElement(tag); el.textContent = text; return el; }
@@ -19,7 +19,7 @@ async function refresh() {
   $("agents").replaceChildren(new Option("Automatique (recommandé)", "auto"), new Option("Manuel", "manual"), ...(session.agents || []).map(a => new Option(a,a)));
   if ([...$("agents").options].some(o => o.value === currentAgent)) $("agents").value = currentAgent;
   else if (session.agents?.length) $("agents").value = session.agents[0];
-  if (conversationTask) renderConversation();
+  if (conversationTask) { renderConversation(); void refreshLinkedMessages(); }
   const signature = JSON.stringify(session.tasks);
   if (signature === previous) return;
   previous = signature;
@@ -143,7 +143,7 @@ $("providerPanel").addEventListener("toggle", () => {
 });
 
 function openConversation(id) {
-  conversationTask = id;
+  conversationTask = id; linkedMessages = []; void refreshLinkedMessages();
   $("conversation").hidden = false;
   renderConversation();
   $("conversation").scrollIntoView({behavior:"smooth"});
@@ -155,7 +155,7 @@ function renderConversation() {
   $("conversationInfo").textContent = [labels[task.status], task.agent, task.model || "modèle par défaut",
     task.conversationId ? "Session " + task.conversationId : ""].filter(Boolean).join(" · ");
   const list = $("conversationMessages");
-  const messages = task.messages?.length ? task.messages : [
+  const messages = linkedMessages.length ? [{role:"Toi",text:task.description}, ...linkedMessages, ...(task.messages || []).filter(m => m.role === "Retour")] : task.messages?.length ? task.messages : [
     {role:"Toi",text:task.description}, ...(task.summary ? [{role:task.agent,text:task.summary}] : [])
   ];
   const signature = JSON.stringify(messages);
@@ -169,3 +169,17 @@ function renderConversation() {
   }));
 }
 $("closeConversation").onclick = () => { conversationTask = null; $("conversation").hidden = true; };
+
+async function refreshLinkedMessages() {
+  const id = conversationTask;
+  const task = session?.tasks.find(t => t.id === id);
+  if (!task?.conversationId || task.agent !== "Codex") return;
+  try {
+    const response = await fetch("/api/conversation/" + id);
+    if (!response.ok) return;
+    const messages = await response.json();
+    if (conversationTask !== id) return;
+    linkedMessages = messages;
+    renderConversation();
+  } catch { /* La vue locale reste disponible */ }
+}
