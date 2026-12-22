@@ -3,8 +3,9 @@
 ## Publication
 
 - Site GitHub Pages https://goombat.github.io/enac-epl-s-prepa/
-- Dernière révision publiée avant cette mise à jour `501015b49173513a385a697d81191c2bb938a0ca`, version 1.1.2.
-- Version proposée 1.2.0, issue de la fusion locale des contenus scientifiques et des fonctionnalités de navigation et de revue.
+- Version 1.3.0, issue de la révision `dd4da4aa26acc0ec53bd056b0335ec6c361aa66c` (1.2.0).
+- Cette révision apporte l’accueil centré sur la séance et la maîtrise, la navigation regroupée, la recherche de chapitres et les transitions guidées avec boutons.
+- Les flash cards restent séparées des cours. La bibliothèque de fiches de synthèse reste à créer.
 
 ## Contenu
 
@@ -13,6 +14,10 @@
 - Navigation mobile, zoom des illustrations et outils de revue locale.
 
 ## Vérifications
+
+- Accueil et navigation vérifiés dans Chrome en aperçu local à 1440 et 390 pixels. Parcours du plan, du programme, des cours, des QCM et recherche de chapitres testés.
+- Progression vide et domaine validé sur trois jours vérifiés avec des données fictives. Contrôles de contenu, de logique et de syntaxe exécutés.
+- Parcours guidé des flash cards aux QCM et boutons de transition vérifiés à 1440 et 390 pixels.
 
 Les contrôles de contenu, de calcul ciblé, de logique et de syntaxe ont été exécutés localement. Les 15 tests des outils de revue ont réussi. L’accès aux fiches et au chapitre de chimie a été vérifié sur un affichage mobile. La difficulté réelle en situation de concours et la synchronisation sur deux appareils restent à mesurer.
 

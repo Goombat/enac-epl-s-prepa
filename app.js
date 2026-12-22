@@ -3,7 +3,7 @@
    ================================================================ */
 const App = (() => {
   "use strict";
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.3.0';
   const REVIEW_MODE = new URLSearchParams(location.search).get('review') === '1';
 
   // ── Storage keys ──
@@ -72,6 +72,9 @@ const App = (() => {
   // ── State ──
   let state = {
     currentPage: 'dashboard',
+    programSubject: 'all',
+    programGapsOnly: false,
+    programUnmasteredOnly: false,
     currentSubject: null,
     currentChapter: null,
     currentQuestionIdx: 0,
@@ -95,6 +98,9 @@ const App = (() => {
     flashcardMode: 'all',
     flashcardDueLimit: 0,
     plannedChapter: null,
+    guidedSession: false,
+    sessionFinished: false,
+    plannedCardsComplete: false,
     questionTiming: null,
     storageWarning: null,
     restoringCloud: false,
@@ -121,7 +127,7 @@ const App = (() => {
     const subjects = [];
     if (window.SCIENCE_DATA) {
       if (SCIENCE_DATA.mathematiques) subjects.push({ key:'mathematiques', label:'Mathématiques', icon:'fa-square-root-variable', color:'blue', data: SCIENCE_DATA.mathematiques });
-      if (SCIENCE_DATA.physique) subjects.push({ key:'physique', label:'Physique', icon:'fa-bolt', color:'orange', data: SCIENCE_DATA.physique });
+      if (SCIENCE_DATA.physique) subjects.push({ key:'physique', label:'Physique-chimie', icon:'fa-bolt', color:'orange', data: SCIENCE_DATA.physique });
     }
     if (window.ENGLISH_DATA) {
       subjects.push({ key:'anglais', label:'Anglais', icon:'fa-language', color:'red', data: ENGLISH_DATA });
@@ -455,12 +461,26 @@ const App = (() => {
     </section>`;
   }
 
+  function openProgram(subject = 'all', gapsOnly = false, unmasteredOnly = false) {
+    if (state.examActive) {
+      confirmLeaveExam(() => openProgram(subject, gapsOnly, unmasteredOnly));
+      return;
+    }
+    navigateTo('program');
+    if (state.currentPage !== 'program') return;
+    state.programSubject = subject;
+    state.programGapsOnly = gapsOnly;
+    state.programUnmasteredOnly = unmasteredOnly;
+    renderProgram();
+  }
+
   function renderProgram() {
     const page = $('#page-program');
     const summary = getProgramSummary();
     const sources = window.ENAC_SYLLABUS?.sources || [];
     const sourceLinks = sources.map(source => `<a href="${escapeHTML(source.url)}" target="_blank" rel="noopener">${escapeHTML(source.label)} ↗</a>`).join(' · ');
-    const subjectSections = (window.ENAC_SYLLABUS?.subjects || []).map(subject => {
+    const subjects = window.ENAC_SYLLABUS?.subjects || [];
+    const subjectSections = subjects.filter(subject => state.programSubject === 'all' || subject.key === state.programSubject).map(subject => {
       const items = summary.items.filter(item => item.subject === subject.key);
       const covered = items.filter(item => item.courseCovered).length;
       const practiced = items.filter(item => item.qcmCovered).length;
@@ -470,7 +490,7 @@ const App = (() => {
           <h2 style="font-size:19px">${escapeHTML(subject.label)}</h2>
           <span style="color:var(--text-muted);font-size:13px">Cours correspondant ${covered}/${items.length} · QCM ${practiced}/${items.length} · maîtrise validée ${mastered}/${items.length}</span>
         </div>
-        ${items.map(item => {
+        ${items.filter(item => (!state.programGapsOnly || !item.courseCovered || item.gap) && (!state.programUnmasteredOnly || !item.mastered)).map(item => {
           const status = item.gap ? ['Couverture partielle · lacune identifiée','var(--error)'] : item.mastered ? ['Maîtrise validée','var(--success)'] : item.qcmCovered && item.attempted ? [`En entraînement · ${item.accuracy}% de réussite`,'var(--warning)'] : item.qcmCovered ? ['À travailler','var(--text-muted)'] : item.courseCovered ? ['Cours repéré · QCM manquants','var(--warning)'] : ['Lacune de contenu','var(--error)'];
           const actions = item.chapters.map(ch => `<button class="qcm-filter-btn" onclick="App.openChapter('${subject.key}','${ch.id}')">Ouvrir ${escapeHTML(ch.name || ch.title || ch.id)}</button>`).join(' ');
           return `<article style="padding:14px 0;border-top:1px solid var(--border-light)">
@@ -479,7 +499,7 @@ const App = (() => {
             <p style="font-size:12px;color:var(--text-dim);margin-bottom:9px">${item.questionCount} QCM dans les chapitres rapprochés · ${item.skillEvidence.count} questions attribuées à ce domaine et tentées · ${item.skillEvidence.days} jour(s) de travail. Validation à partir de 5 questions distinctes, 80 % de réussite et 2 jours.</p>
             ${actions || '<span style="color:var(--error);font-size:13px">Aucun cours ou QCM relié dans l’application. Lacune à combler ; la source officielle est indiquée ci-dessous.</span>'}
           </article>`;
-        }).join('')}
+        }).join('') || '<p class="search-empty">Aucun domaine ne correspond à ce filtre.</p>'}
       </section>`;
     }).join('');
     page.innerHTML = `<div class="dashboard-header"><h1><i class="fas fa-list-check" style="color:var(--accent)"></i> Programme EPL/S</h1><p>Le périmètre officiel sert de référence. Une notion parcourue ou une bonne réponse isolée ne vaut pas maîtrise.</p></div>
@@ -489,6 +509,12 @@ const App = (() => {
         <div class="glass-card stat-card"><div class="stat-icon green"><i class="fas fa-award"></i></div><div class="stat-info"><h3>${summary.masteryPct}%</h3><p>Maîtrise validée</p></div></div>
       </div>
       <div class="glass-card no-hover" style="padding:18px;margin-bottom:18px"><strong>Références officielles</strong><p style="margin-top:8px;line-height:1.9">${sourceLinks}</p><p style="font-size:12px;color:var(--text-dim);margin-top:8px">La notice ENAC définit le niveau des écrits. Les regroupements et liens vers les cours/QCM sont une cartographie de travail par chapitre : la maîtrise affichée reste indicative tant que les questions ne sont pas reliées une à une aux capacités officielles. Les compétences expérimentales exigent une pratique qui ne peut être validée par des QCM papier.</p></div>
+      <div class="program-filters" aria-label="Filtres du programme">
+        <button class="qcm-filter-btn ${state.programSubject === 'all' && !state.programGapsOnly && !state.programUnmasteredOnly ? 'active' : ''}" onclick="App.openProgram()">Tout le programme</button>
+        ${subjects.map(sub => `<button class="qcm-filter-btn ${state.programSubject === sub.key && !state.programGapsOnly && !state.programUnmasteredOnly ? 'active' : ''}" onclick="App.openProgram('${sub.key}')">${escapeHTML(sub.label)}</button>`).join('')}
+        <button class="qcm-filter-btn ${state.programGapsOnly ? 'active' : ''}" onclick="App.openProgram('all',true)">Lacunes de contenu</button>
+        <button class="qcm-filter-btn ${state.programUnmasteredOnly ? 'active' : ''}" onclick="App.openProgram('all',false,true)">À consolider</button>
+      </div>
       ${subjectSections}`;
   }
 
@@ -523,7 +549,7 @@ const App = (() => {
         const accuracy = stats.answered ? stats.correct / stats.answered : 0;
         const reasons = [];
         if (recurrentErrors) reasons.push(`${recurrentErrors} erreur(s) récurrente(s)`);
-        if (chapterDueCount) reasons.push(`${chapterDueCount} fiche(s) due(s)`);
+        if (chapterDueCount) reasons.push(`${chapterDueCount} flash card(s) à revoir`);
         if (examGraded && examWeakness > .2) reasons.push(`Examen blanc : ${Math.round(100 * examCorrect / examGraded)} % de réussite`);
         if (!stats.answered) reasons.push('notion encore peu explorée');
         else if (accuracy < .8) reasons.push(`réussite actuelle de ${stats.pct}%`);
@@ -655,65 +681,58 @@ const App = (() => {
   // ── Sidebar ──
   function buildSidebar() {
     const nav = $('#sidebarNav');
+    const openGroups = new Set([...nav.querySelectorAll('.nav-group[open]')].map(group => group.dataset.navGroup));
+    const openSubjects = new Set([...nav.querySelectorAll('.nav-item.expanded')].map(button => button.dataset.subject));
+    const search = $('#chapterSearch')?.value || '';
     const subjects = getAllSubjects();
-    const iconMap = { mathematiques:'📐', physique:'⚡', anglais:'🇬🇧' };
-
-    let html = `
-      <div class="nav-section">
-        <button class="nav-item active" data-page="dashboard" onclick="App.navigateTo('dashboard')">
-          <i class="fas fa-home"></i> Tableau de bord
-        </button>
-        <button class="nav-item" data-page="tree" onclick="App.navigateTo('tree')">
-          <i class="fas fa-sitemap"></i> Arbre de progression
-        </button>
-        <button class="nav-item" data-page="plan" onclick="App.navigateTo('plan')">
-          <i class="fas fa-calendar-check"></i> Plan du jour
-        </button>
-        <button class="nav-item" data-page="general-reviews" onclick="App.navigateTo('general-reviews')">
-          <i class="fas fa-book-open"></i> Révision générale
-        </button>
-        <button class="nav-item" data-page="program" onclick="App.navigateTo('program')">
-          <i class="fas fa-list-check"></i> Programme officiel
-        </button>
-      </div>`;
-
-    subjects.forEach(sub => {
-      const chapters = getChapters(sub.key);
-      html += `<div class="nav-section">
-        <button class="nav-item" data-subject="${sub.key}" onclick="App.toggleSubject('${sub.key}')">
-          <span>${iconMap[sub.key]||'📚'}</span> ${sub.label}
-          <i class="fas fa-chevron-right chevron"></i>
-        </button>
-        <div class="sub-nav" id="subnav-${sub.key}">`;
-      chapters.forEach(ch => {
+    const links = (page, icon, label) => `<button class="nav-item" data-page="${page}" onclick="App.navigateTo('${page}')"><i class="fas ${icon}" aria-hidden="true"></i> ${label}</button>`;
+    const group = (key, title, body) => `<details class="nav-group" data-nav-group="${key}"><summary>${title}</summary><div class="nav-section">${body}</div></details>`;
+    const chapterLists = subjects.map(sub => `<div class="nav-subject">
+      <button class="nav-item" data-subject="${sub.key}" aria-expanded="false" onclick="App.toggleSubject('${sub.key}')"><i class="fas ${sub.icon}" aria-hidden="true"></i> ${escapeHTML(sub.label)} <i class="fas fa-chevron-right chevron" aria-hidden="true"></i></button>
+      <div class="sub-nav" id="subnav-${sub.key}">${getChapters(sub.key).map(ch => {
         const st = getChapterStats(sub.key, ch.id);
-        const cls = st.answered === 0 ? '' : st.pct >= 70 ? 'done' : 'started';
-        html += `<button class="sub-nav-item" data-chapter="${ch.id}" data-subject="${sub.key}"
-          onclick="App.openChapter('${sub.key}','${ch.id}')">
-          <span class="ch-progress ${cls}"></span>${ch.title || ch.name || ch.id}
-        </button>`;
-      });
-      html += `</div></div>`;
-    });
-
-    html += `
-      <div class="nav-section" style="margin-top:8px">
-        <button class="nav-item" data-page="stats" onclick="App.navigateTo('stats')">
-          <i class="fas fa-chart-bar"></i> Statistiques
-        </button>
-        <button class="nav-item" data-page="exam" onclick="App.navigateTo('exam')">
-          <i class="fas fa-clipboard-list"></i> Examens blancs
-        </button>
-        <button class="nav-item" data-page="flashcards" onclick="App.navigateTo('flashcards')">
-          <i class="fas fa-book-open"></i> Fiches de révision
-        </button>
-        <button class="nav-item" data-page="settings" onclick="App.navigateTo('settings')">
-          <i class="fas fa-cog"></i> Paramètres
-        </button>
-      </div>`;
-
-    nav.innerHTML = html;
+        const cls = st.mastered ? 'done' : st.answered ? 'started' : '';
+        return `<button class="sub-nav-item" data-chapter="${ch.id}" data-subject="${sub.key}" onclick="App.openChapter('${sub.key}','${ch.id}')"><span class="ch-progress ${cls}"></span>${escapeHTML(ch.title || ch.name || ch.id)}</button>`;
+      }).join('')}</div></div>`).join('');
+    nav.innerHTML = `
+      <div class="nav-section">${links('dashboard', 'fa-house', 'Accueil')}</div>
+      ${group('training', 'Entraînement', links('plan', 'fa-calendar-check', 'Plan du jour') + links('flashcards', 'fa-layer-group', 'Flash cards') + links('exam', 'fa-clipboard-list', 'Examens blancs') + links('general-reviews', 'fa-book-open', 'Révision générale'))}
+      ${group('program', 'Programme', links('program', 'fa-list-check', 'Programme officiel') + `<div class="chapter-search"><label for="chapterSearch">Rechercher un chapitre</label><input id="chapterSearch" type="search" placeholder="Nom du chapitre…" oninput="App.filterChapters(this.value)" autocomplete="off"><div id="chapterSearchResults" aria-live="polite"></div></div>` + chapterLists)}
+      ${group('follow', 'Suivi', links('tree', 'fa-sitemap', 'Arbre de progression') + links('stats', 'fa-chart-bar', 'Statistiques'))}
+      <div class="nav-section">${links('settings', 'fa-cog', 'Paramètres')}</div>`;
+    nav.querySelectorAll('.nav-group').forEach(group => { group.open = openGroups.has(group.dataset.navGroup); });
+    openSubjects.forEach(key => toggleSubject(key));
+    if (search && $('#chapterSearch')) {
+      $('#chapterSearch').value = search;
+      filterChapters(search);
+    }
+    setActiveNav(state.currentPage, state.currentSubject, state.currentChapter);
   }
+
+  function filterChapters(value) {
+    const results = $('#chapterSearchResults');
+    if (!results) return;
+    const normalize = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const query = normalize(value).trim();
+    if (!query) { results.innerHTML = ''; return; }
+    const matches = getAllSubjects().flatMap(sub => getChapters(sub.key)
+      .filter(ch => normalize(sub.label + ' ' + (ch.title || ch.name || ch.id)).includes(query))
+      .map(ch => ({sub, ch})));
+    results.innerHTML = matches.length ? matches.map(({sub, ch}) => `<button class="search-result" onclick="App.openChapter('${sub.key}','${ch.id}')">${escapeHTML(ch.title || ch.name || ch.id)} <small>${escapeHTML(sub.label)}</small></button>`).join('') : '<p class="search-empty">Aucun chapitre trouvé.</p>';
+  }
+
+  function openNavGroup(key) {
+    const group = $(`.nav-group[data-nav-group="${key}"]`);
+    if (!group) return;
+    group.open = true;
+    if (window.innerWidth <= 768) {
+      $('#sidebar').classList.add('open');
+      $('#sidebarOverlay').classList.add('show');
+    }
+    group.querySelector('summary').focus();
+    group.scrollIntoView({block:'nearest'});
+  }
+
 
   function toggleSubject(key) {
     const btn = $(`[data-subject="${key}"]`);
@@ -721,22 +740,29 @@ const App = (() => {
     if (!btn || !sub) return;
     btn.classList.toggle('expanded');
     sub.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(sub.classList.contains('open')));
   }
 
   function setActiveNav(page, subject, chapter) {
     $$('.nav-item').forEach(n => n.classList.remove('active'));
     $$('.sub-nav-item').forEach(n => n.classList.remove('active'));
     $$('.mobile-bottom-nav button[data-mobile-nav]').forEach(n => n.classList.remove('active'));
-    const mobileNav = $(`.mobile-bottom-nav button[data-mobile-nav="${page}"]`);
+    const mobilePage = page === 'chapter' ? 'program' : ['plan','flashcards','exam','general-reviews'].includes(page) ? 'training' : ['tree','stats'].includes(page) ? 'follow' : page;
+    const mobileNav = $(`.mobile-bottom-nav button[data-mobile-nav="${mobilePage}"]`);
     if (mobileNav) mobileNav.classList.add('active');
     if (page === 'chapter' && subject && chapter) {
       const subBtn = $(`.nav-item[data-subject="${subject}"]`);
       if (subBtn && !subBtn.classList.contains('expanded')) toggleSubject(subject);
       const chBtn = $(`.sub-nav-item[data-chapter="${chapter}"][data-subject="${subject}"]`);
       if (chBtn) chBtn.classList.add('active');
+      if (subBtn) subBtn.closest('details').open = true;
     } else {
       const navBtn = $(`.nav-item[data-page="${page}"]`);
-      if (navBtn) navBtn.classList.add('active');
+      if (navBtn) {
+        navBtn.classList.add('active');
+        const group = navBtn.closest('details');
+        if (group) group.open = true;
+      }
     }
   }
 
@@ -768,6 +794,9 @@ const App = (() => {
       confirmLeaveExam(() => navigateTo(page));
       return;
     }
+    state.guidedSession = false;
+    state.sessionFinished = false;
+    state.plannedCardsComplete = false;
     state.questionTiming = null;
     $$('.page').forEach(p => p.classList.remove('active'));
     const el = $(`#page-${page}`);
@@ -779,7 +808,12 @@ const App = (() => {
     else if (page === 'tree') renderTree();
     else if (page === 'plan') renderStudyPlan();
     else if (page === 'general-reviews') renderGeneralReviews();
-    else if (page === 'program') renderProgram();
+    else if (page === 'program') {
+      state.programSubject = 'all';
+      state.programGapsOnly = false;
+      state.programUnmasteredOnly = false;
+      renderProgram();
+    }
     else if (page === 'stats') renderStats();
     else if (page === 'exam') renderExamSetup();
     else if (page === 'flashcards') renderFlashcards();
@@ -798,6 +832,8 @@ const App = (() => {
       confirmLeaveExam(() => openChapter(subject, chapterId));
       return;
     }
+    state.guidedSession = false;
+    state.sessionFinished = false;
     state.currentSubject = subject;
     state.questionTiming = null;
     state.currentChapter = chapterId;
@@ -823,176 +859,94 @@ const App = (() => {
   // ── Dashboard ──
   function renderDashboard() {
     const settings = getSettings();
+    const plan = getDailyPlan();
+    const program = getProgramSummary();
+    const forecast = getProgressForecast(settings.examDate);
     const overall = getOverallStats();
-    const currentStreak = Math.max(0, Number(getStreak()?.count) || 0);
     const subjects = getAllSubjects();
-    const quote = QUOTES[Math.floor(Math.random()*QUOTES.length)];
-    const dailyPlan = getDailyPlan();
-    const goalForecast = getProgressForecast(settings.examDate);
-
-    // Countdown
-    let countdownHTML = '';
-    if (settings.examDate) {
-      const diff = daysUntil(settings.examDate);
-      countdownHTML = `<div class="glass-card countdown-card">
-        <div class="countdown-days">${diff}</div>
-        <div class="countdown-label">jours avant le concours</div>
-      </div>`;
-    }
-
-    // Per-subject stats
-    const subjectStats = subjects.map(s => ({ ...s, stats: getSubjectStats(s.key) }));
-    const colorMap = { mathematiques:'math', physique:'phys', anglais:'eng' };
-
-    // Weak chapters
-    const weakChapters = [];
-    subjects.forEach(sub => {
-      getChapters(sub.key).forEach(ch => {
-        const st = getChapterStats(sub.key, ch.id);
-        if (!st.mastered && (st.coveragePct < 80 || st.accuracyPct < 80)) {
-          weakChapters.push({ subject: sub.key, subjectLabel: sub.label, chId: ch.id, title: ch.title || ch.name, pct: st.pct, answered: st.answered, coveragePct: st.coveragePct, accuracyPct: st.accuracyPct });
-        }
-      });
+    // Prefer the existing daily-plan priorities, then demonstrated errors and unvalidated domains.
+    const rank = item => {
+      const focusIndex = plan.focuses.findIndex(f => f.subject === item.subject && item.chapters.some(ch => ch.id === f.id));
+      return [focusIndex < 0 ? 99 : focusIndex, item.skillEvidence.count ? 0 : 1,
+        item.skillEvidence.count ? item.skillEvidence.correct / item.skillEvidence.count : 1,
+        item.gap || !item.courseCovered ? 1 : 0];
+    };
+    const priorities = program.items.filter(item => !item.mastered).sort((a,b) => {
+      const x = rank(a), y = rank(b);
+      for (let i=0; i<x.length; i++) if (x[i] !== y[i]) return x[i]-y[i];
+      return a.title.localeCompare(b.title, 'fr');
     });
-    weakChapters.sort((a,b) => a.pct - b.pct);
-
-    // Activity
-    const activity = getActivity().slice(0, 8);
-
-    // Ring circumference
-    const r = 60, c = 2 * Math.PI * r;
-    const offset = c - (overall.masteryPct / 100) * c;
-
-    const missingData = [];
-    if (!window.SCIENCE_DATA) missingData.push('Sciences (data-sciences.js)');
-    if (!window.ENGLISH_DATA) missingData.push('Anglais (data-english.js)');
-    const alertMessages = [];
-    if (missingData.length) {
-      alertMessages.push(`Données non chargées : ${missingData.join(', ')}. Vérifiez que les fichiers JS sont présents dans le même dossier.`);
-    }
-    if (state.storageWarning) {
-      alertMessages.push(state.storageWarning);
-    }
-    const alertsHTML = alertMessages.map(msg => `<div class="alert-banner" role="alert"><i class="fas fa-triangle-exclamation"></i><span>${escapeHTML(msg)}</span></div>`).join('');
-
+    const priorityReason = item => {
+      if (item.gap || !item.courseCovered) return 'Contenu du programme à compléter';
+      const e = item.skillEvidence;
+      if (!e.count) return 'Aucune réponse attribuée à ce domaine';
+      if (e.correct / e.count < .8) return `Réussite à consolider · ${e.correct}/${e.count}`;
+      return `Validation à compléter · ${e.count} question(s), ${e.days} jour(s)`;
+    };
+    const priorityAction = item => {
+      const chapter = item.chapters.find(ch => (ch.questions || []).some(q => q.skills?.includes(item.id))) || item.chapters[0];
+      if (item.gap || !item.courseCovered || !chapter) return `<button class="ux-secondary" onclick="App.openProgram('${item.subject}',true)">Voir le programme</button>`;
+      return `<button class="ux-secondary" onclick="App.openChapter('${item.subject}','${chapter.id}')">Réviser</button>`;
+    };
+    const subjectCards = subjects.map(sub => {
+      const items = program.items.filter(item => item.subject === sub.key);
+      const mastered = items.filter(item => item.mastered).length;
+      const percent = items.length ? Math.round(mastered / items.length * 100) : 0;
+      const next = priorities.find(item => item.subject === sub.key);
+      return `<button class="subject-mastery glass-card" onclick="App.openProgram('${sub.key}')">
+        <span class="subject-mastery-title"><i class="fas ${sub.icon}" aria-hidden="true"></i> ${escapeHTML(sub.label)} <i class="fas fa-chevron-right subject-arrow" aria-hidden="true"></i></span>
+        <span class="subject-mastery-count"><strong>${mastered}/${items.length}</strong> domaines validés</span>
+        <span class="mastery-track" role="progressbar" aria-label="Maîtrise en ${escapeHTML(sub.label)}" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><span style="width:${percent}%"></span></span>
+        <span class="subject-next">${next ? `À consolider · ${escapeHTML(next.title)}` : 'Tous les domaines validés'}</span>
+      </button>`;
+    }).join('');
+    const dateLabel = forecast.daysLeft === null ? 'Date à définir' : forecast.deadlineToday ? 'Aujourd’hui' : forecast.daysLeft === 0 ? 'Date passée' : `${forecast.daysLeft} jours restants`;
+    const pace = forecast.requiredPace === null ? '—' : `${forecast.requiredPace} nouvelles questions/jour`;
+    const trend = ['on-track','off-track'].includes(forecast.status)
+      ? `${forecast.pace.toFixed(1)} / jour observées · ${forecast.status === 'on-track' ? 'rythme suffisant pour parcourir les QCM' : 'rythme à augmenter'}`
+      : forecast.status === 'complete' ? 'Banque parcourue'
+      : forecast.status === 'no-date' ? 'Ajoute une date pour comparer ton rythme à l’échéance'
+      : forecast.status === 'deadline' ? 'Date cible atteinte'
+      : forecast.status === 'empty' ? 'Aucun QCM associé au programme'
+      : 'Historique insuffisant pour une tendance';
     const page = $('#page-dashboard');
     page.innerHTML = `
-      ${alertsHTML}
-      <div class="dashboard-header">
-        <h1>Bonjour, ${escapeHTML(settings.name)} 👋</h1>
-        <p>Prêt pour votre session de révision ?</p>
-      </div>
-
-      <div class="glass-card today-plan-preview no-hover" style="padding:22px;margin-bottom:24px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
-          <div>
-            <h3 style="font-size:17px;margin-bottom:4px"><i class="fas fa-calendar-check" style="color:var(--accent)"></i> Votre plan du jour</h3>
-            <p style="color:var(--text-muted);font-size:13px">${dailyPlan.dailyMinutes} min · ${dailyPlan.reviewQueue.length} fiches à réviser · ${dailyPlan.focus ? escapeHTML(dailyPlan.focus.title) : 'Aucun chapitre à travailler'}</p>
-          </div>
-          <button class="quick-btn math-btn" onclick="App.navigateTo('plan')">Voir ma séance <i class="fas fa-arrow-right"></i></button>
-        </div>
-      </div>
-
-      <div class="dashboard-grid dashboard-stats">
-        <div class="glass-card stat-card">
-          <div class="stat-icon blue"><i class="fas fa-question-circle"></i></div>
-          <div class="stat-info"><h3>${overall.coveragePct}%</h3><p>Couverture de la banque · ${overall.answered}/${overall.total}</p></div>
-        </div>
-        <div class="glass-card stat-card">
-          <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
-          <div class="stat-info"><h3>${overall.answered ? `${overall.accuracyPct}%` : '—'}</h3><p>Réussite des réponses · ${overall.correct}/${overall.answered}</p></div>
-        </div>
-        <div class="glass-card stat-card">
-          <div class="stat-icon orange"><i class="fas fa-graduation-cap"></i></div>
-          <div class="stat-info"><h3>${overall.masteredChapters}/${overall.totalChapters}</h3><p>Chapitres maîtrisés</p></div>
-        </div>
-        <div class="glass-card stat-card">
-          <div class="stat-icon red"><i class="fas fa-graduation-cap"></i></div>
-          <div class="stat-info"><h3>${getExams().length}</h3><p>Examens blancs passés</p></div>
-        </div>
-      </div>
-
-      <div class="dashboard-grid">${renderGoalForecast(goalForecast)}</div>
-      ${(() => { const p = getProgramSummary(); const gaps = p.items.filter(item => !item.courseCovered || item.gap).length; return `<div class="glass-card no-hover" style="padding:20px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap"><div><h3 style="font-size:17px;margin-bottom:5px"><i class="fas fa-list-check" style="color:var(--accent)"></i> Maîtrise du programme officiel</h3><p style="color:var(--text-muted);font-size:13px">Cours ${p.coveragePct}% · QCM ${p.practicePct}% · maîtrise validée ${p.masteryPct}% · ${gaps} lacune(s) ou couverture partielle(s)</p></div><button class="quick-btn math-btn" onclick="App.navigateTo('program')">Voir les lacunes</button></div>`; })()}
-
-      <div class="dashboard-grid">
-        <div class="glass-card progress-ring-container no-hover">
-          <h3 style="font-size:16px;font-weight:700;margin-bottom:16px">Chapitres maîtrisés</h3>
-          <div class="progress-ring">
-            <svg width="140" height="140">
-              <circle class="bg" cx="70" cy="70" r="${r}"></circle>
-              <circle class="fg" cx="70" cy="70" r="${r}"
-                stroke-dasharray="${c}" stroke-dashoffset="${offset}"></circle>
-            </svg>
-            <div class="pct">${overall.masteryPct}%</div>
-          </div>
-          <div style="font-size:13px;color:var(--text-muted)">${overall.masteredChapters}/${overall.totalChapters} chapitres validés</div>
-        </div>
-
-        <div class="glass-card subject-progress no-hover">
-          <h3 style="font-size:16px;font-weight:700;margin-bottom:20px">Par matière</h3>
-          ${subjectStats.map(s => `
-            <div class="subject-bar">
-              <div class="subject-bar-header">
-                <span>${s.label}</span>
-                <span>Couverture ${s.stats.coveragePct}% · Réussite ${s.stats.answered ? `${s.stats.accuracyPct}%` : '—'} · Chapitres ${s.stats.masteredChapters}/${s.stats.totalChapters}</span>
-              </div>
-              <div class="subject-bar-track">
-                <div class="subject-bar-fill ${colorMap[s.key]||'blue'}" style="width:${s.stats.coveragePct}%"></div>
-              </div>
-            </div>`).join('')}
-        </div>
-
-        ${countdownHTML}
-
-        <div class="glass-card streak-card no-hover">
-          <div class="streak-fire">🔥</div>
-          <div class="streak-count">${currentStreak}</div>
-          <div class="streak-label">jours de suite</div>
-        </div>
-      </div>
-
-      <h3 style="font-size:18px;font-weight:700;margin:28px 0 16px">Quiz rapide</h3>
-      <div class="quick-actions">
-        ${subjects.map(s => `
-          <button class="quick-btn ${colorMap[s.key]||'math'}-btn" onclick="App.startQuickQuiz('${s.key}')">
-            <i class="fas ${s.icon}"></i> ${s.label}
-          </button>`).join('')}
-      </div>
-
-      <div class="dashboard-grid">
-        ${weakChapters.length ? `
-        <div class="glass-card weak-areas no-hover">
-          <h3><i class="fas fa-bullseye" style="color:var(--warning)"></i> Priorités de révision</h3>
-          ${weakChapters.slice(0,5).map(w => `
-            <div class="weak-item">
-              <span>${w.subjectLabel} – ${w.title}</span>
-              <span class="weak-score">Parcours ${w.coveragePct}% · Réussite ${w.answered ? `${w.accuracyPct}%` : 'à mesurer'}</span>
-              <button onclick="App.openChapter('${w.subject}','${w.chId}')">Réviser</button>
-            </div>`).join('')}
-        </div>` : ''}
-
-        <div class="glass-card activity-list no-hover">
-          <h3>Activité récente</h3>
-          ${activity.length ? activity.map(a => {
-            const cls = a.type === 'exam' ? 'exam' : a.correct ? 'correct' : 'incorrect';
-            const ago = timeAgo(a.time);
-            return `<div class="activity-item">
-              <span class="activity-dot ${cls}"></span>
-              <span>${escapeHTML(a.text)}</span>
-              <span class="activity-time">${ago}</span>
-            </div>`;
-          }).join('') : '<div style="font-size:13px;color:var(--text-muted);padding:8px 0">Aucune activité pour le moment.</div>'}
-        </div>
-
-        <div class="glass-card quote-card no-hover">
-          <div class="quote-text">${quote.text}</div>
-          <span class="quote-author">— ${quote.author}</span>
-        </div>
-      </div>
-    `;
+      ${!window.SCIENCE_DATA || !window.ENGLISH_DATA ? '<div class="alert-banner" role="alert">Une partie des données pédagogiques est indisponible.</div>' : ''}
+      ${state.storageWarning ? `<div class="alert-banner" role="alert">${escapeHTML(state.storageWarning)}</div>` : ''}
+      <div class="dashboard-header ux-header"><h1>Bonjour, ${escapeHTML(settings.name)} 👋</h1><p>Votre préparation au concours EPL/S</p></div>
+      <section class="session-hero glass-card no-hover">
+        <div><p class="ux-eyebrow"><i class="fas fa-calendar-check" aria-hidden="true"></i> Séance du jour</p>
+        <h2>${plan.focus ? escapeHTML(plan.focus.title) : 'Votre séance de révision'}</h2>
+        <p class="session-meta">${plan.dailyMinutes} min · ${plan.reviewQueue.length} flash card(s) à réviser${plan.focus ? ` · ${escapeHTML(plan.focus.subjectLabel)}` : ''}</p>
+        ${plan.focus ? `<p class="session-reason">Pourquoi ce chapitre ? ${escapeHTML(plan.focus.reason)}</p>` : ''}</div>
+        <button class="ux-primary" onclick="App.startDailySession()">Commencer ma séance <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+      </section>
+      <section class="ux-section"><div class="ux-section-heading"><div><h2>Progression vers le concours</h2><p>Domaines du programme officiel validés</p></div>
+      <button class="ux-secondary" onclick="App.openProgram()">Voir le programme</button></div>
+      <div class="mastery-grid">${subjectCards}</div></section>
+      <section class="ux-section deadline-panel glass-card no-hover">
+        <div class="ux-section-heading"><div><h2>Échéance du concours</h2><p>${dateLabel}</p></div>
+        ${forecast.daysLeft === null ? '<button class="ux-secondary" onclick="App.navigateTo(\'settings\')">Ajouter une date</button>' : ''}</div>
+        <p><strong>${pace}</strong> <span class="ux-muted">pour parcourir les QCM liés au programme</span></p>
+        <p class="ux-muted">${trend}</p>
+        <details class="ux-details"><summary>Comprendre la projection</summary>${renderGoalForecast(forecast)}</details>
+      </section>
+      <section class="ux-section"><div class="ux-section-heading"><div><h2>Priorités à consolider</h2><p>Domaines encore à valider</p></div>
+        <button class="ux-secondary" onclick="App.openProgram('all',false,true)">Toutes les priorités</button></div>
+        ${priorities.length ? `<div class="priority-list">${priorities.slice(0,3).map(item => `<article class="priority-row glass-card no-hover"><div><span class="ux-muted">${escapeHTML(item.subjectLabel)}</span><h3>${escapeHTML(item.title)}</h3><p class="ux-muted">${escapeHTML(priorityReason(item))}</p></div>${priorityAction(item)}</article>`).join('')}</div>` : '<p class="ux-muted">Tous les domaines sont validés.</p>'}
+      </section>
+      <details class="ux-details dashboard-more"><summary>Autres indicateurs et outils</summary>
+        <p class="ux-muted">QCM parcourus · ${overall.answered}/${overall.total} · Réussite · ${overall.answered ? overall.accuracyPct+'%' : 'à mesurer'} · Examens blancs · ${getExams().length}</p>
+        <p class="ux-muted">Série actuelle · ${Math.max(0, Number(getStreak()?.count) || 0)} jour(s)</p>
+        <h3>Activité récente</h3>
+        ${getActivity().slice(0,8).map(a => `<p class="ux-muted">${escapeHTML(a.text)} · ${timeAgo(a.time)}</p>`).join('') || '<p class="ux-muted">Aucune activité pour le moment.</p>'}
+        <div class="quick-actions">${subjects.map(sub => `<button class="ux-secondary" onclick="App.startQuickQuiz('${sub.key}')">Quiz rapide · ${escapeHTML(sub.label)}</button>`).join('')}</div>
+        <button class="ux-secondary" onclick="App.navigateTo('stats')">Voir les statistiques</button>
+        <button class="ux-secondary" onclick="App.navigateTo('tree')">Arbre de progression</button>
+      </details>`;
     renderMath(page);
   }
+
 
   function getGeneralPlan(minutes, enacMinutes) {
     const today = localDateKey();
@@ -1094,6 +1048,7 @@ const App = (() => {
         <h1><i class="fas fa-calendar-check" style="color:var(--accent)"></i> Plan du jour</h1>
         <p>${dateLabel} · ${deadline}</p>
       </div>
+      ${state.sessionFinished ? '<div class="session-next" role="status"><strong>Étapes ENAC prévues terminées.</strong><p>Tu peux consulter les autres révisions ci-dessous ou revenir à l’accueil.</p><button class="ux-secondary" onclick="App.navigateTo(\'dashboard\')">Retour à l’accueil</button></div>' : ''}
       <div class="glass-card no-hover" style="padding:22px;margin-bottom:22px">
         <label for="dailyMinutes" style="font-weight:600">Temps disponible aujourd’hui</label>
         <div style="display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap">
@@ -1104,9 +1059,9 @@ const App = (() => {
       </div>
       <div class="study-plan-list">
         <section class="glass-card no-hover" style="padding:24px">
-          <div class="question-header"><h2 style="font-size:18px">1. Rappeler avant d’oublier</h2><span class="question-number">${reviewsDone}/${(plan.reviewIds||[]).length} fiches faites</span></div>
-          <p style="color:var(--text-muted);margin-bottom:16px">${plan.reviewQueue.length ? `${plan.reviewQueue.length} fiches prévues, dues ou nouvelles dans vos chapitres du jour.` : 'Aucune fiche prévue en attente.'}</p>
-          <button class="quick-btn math-btn" onclick="App.startPlannedReviews()" ${plan.reviewQueue.length?'':'disabled'}>${plan.reviewQueue.length ? 'Commencer les fiches' : 'Révisions terminées'} <i class="fas fa-arrow-right"></i></button>
+          <div class="question-header"><h2 style="font-size:18px">1. Rappeler avant d’oublier</h2><span class="question-number">${reviewsDone}/${(plan.reviewIds||[]).length} flash cards terminées</span></div>
+          <p style="color:var(--text-muted);margin-bottom:16px">${plan.reviewQueue.length ? `${plan.reviewQueue.length} flash cards prévues, à revoir ou nouvelles dans vos chapitres du jour.` : 'Aucune flash card en attente.'}</p>
+          <button class="quick-btn math-btn" onclick="App.startPlannedReviews()" ${plan.reviewQueue.length?'':'disabled'}>${plan.reviewQueue.length ? 'Commencer les flash cards' : 'Révisions terminées'} <i class="fas fa-arrow-right"></i></button>
         </section>
         <section class="glass-card no-hover" style="padding:24px">
           <div class="question-header"><h2 style="font-size:18px">2. Apprendre et s’entraîner</h2><span class="question-number">${hasFocus ? `${plan.focuses.length} chapitre${plan.focuses.length>1?'s':''}` : 'Aucun chapitre'}</span></div>
@@ -1120,7 +1075,7 @@ const App = (() => {
           <button class="quick-btn phys-btn" style="margin-top:8px" onclick="App.navigateTo('general-reviews')">Gérer les chapitres hors ENAC <i class="fas fa-arrow-right"></i></button>
         </section>
       </div>
-      <p style="margin-top:18px;color:var(--text-dim);font-size:12px">Le temps ENAC est estimé à 1 min par fiche, 12 min de reprise de cours et 3 min par question. Le reste est attribué aux chapitres généraux échus. Une séance ENAC manquée ne crée pas de tâche de rattrapage : le plan du lendemain est recalculé à partir de la progression. Les fiches ENAC reviennent selon vos réponses.</p>
+      <p style="margin-top:18px;color:var(--text-dim);font-size:12px">Le temps ENAC est estimé à 1 min par flash card, 12 min de reprise de cours et 3 min par question. Le reste est attribué aux chapitres généraux échus. Une séance ENAC manquée ne crée pas de tâche de rattrapage : le plan du lendemain est recalculé à partir de la progression. Les flash cards ENAC reviennent selon vos réponses.</p>
     `;
   }
 
@@ -1136,30 +1091,64 @@ const App = (() => {
 
   function startPlannedReviews() {
     const plan = getDailyPlan();
-    if (!plan.reviewQueue.length) return;
+    if (!plan.reviewQueue.length) { continueDailySession(); return; }
     state.flashcardMode = 'due';
     state.flashcardSubject = 'all';
     state.flashcardIdx = 0;
     state.flashcardFlipped = false;
     state.flashcardOrder = plan.reviewQueue.map(card => card.id);
     navigateTo('flashcards');
+    state.guidedSession = true;
+  }
+
+  function startDailySession() {
+    const plan = getDailyPlan();
+    if (plan.reviewQueue.length) startPlannedReviews();
+    else continueDailySession();
+  }
+
+  function continueDailySession(afterIndex = -1) {
+    const plan = getDailyPlan();
+    const index = plan.focuses.findIndex((focus, i) => i > afterIndex && focus.done < focus.target);
+    if (index >= 0) { startPlanChapter(index); return; }
+    navigateTo('plan');
+    state.sessionFinished = true;
+    renderStudyPlan();
+  }
+
+  function startPlanQuestions() {
+    const questions = getQuestions(state.currentSubject, state.currentChapter);
+    const progress = getProgress();
+    const unanswered = questions.findIndex(q => !progress[`${state.currentSubject}_${state.currentChapter}_${q.id}`]?.answered);
+    state.questionFilter = 'all';
+    state.difficultyFilter = 'all';
+    state.currentQuestionIdx = Math.max(0, unanswered);
+    switchTab('qcm');
+    $('#chapterContent')?.scrollIntoView({block:'start', behavior:'smooth'});
+  }
+
+  function nextPlannedQuestion() {
+    const questions = getQuestions(state.currentSubject, state.currentChapter);
+    const progress = getProgress();
+    const key = q => `${state.currentSubject}_${state.currentChapter}_${q.id}`;
+    let index = questions.findIndex(q => !progress[key(q)]?.answered);
+    if (index < 0) index = questions.findIndex(q => progress[key(q)]?.answered && !progress[key(q)].correct && q.id !== questions[state.currentQuestionIdx]?.id);
+    if (index < 0) index = (state.currentQuestionIdx + 1) % Math.max(1, questions.length);
+    state.currentQuestionIdx = index;
+    selectedOptions.clear();
+    renderQCM();
+    $('#chapterContent')?.scrollIntoView({block:'start', behavior:'smooth'});
   }
 
   function startPlanChapter(index = 0) {
     const plan = getDailyPlan();
     const focus = plan.focuses[index];
     if (!focus) return;
-    const questions = getQuestions(focus.subject, focus.id);
-    const progress = getProgress();
-    const unanswered = questions.some(q => !progress[`${focus.subject}_${focus.id}_${q.id}`]?.answered);
-    const incorrect = questions.some(q => {
-      const item = progress[`${focus.subject}_${focus.id}_${q.id}`];
-      return item?.answered && !item.correct;
-    });
-    const filter = unanswered ? 'unanswered' : incorrect ? 'incorrect' : 'all';
     openChapter(focus.subject, focus.id);
-    state.plannedChapter = { subject: focus.subject, id: focus.id };
-    state.questionFilter = filter;
+    state.guidedSession = true;
+    state.sessionFinished = false;
+    state.plannedChapter = { subject: focus.subject, id: focus.id, index };
+    renderChapterView();
   }
 
   function timeAgo(iso) {
@@ -1196,7 +1185,7 @@ const App = (() => {
       <div class="chapter-header">
         <div class="breadcrumb">
           <span onclick="App.navigateTo('dashboard')">Accueil</span> /
-          <span onclick="App.toggleSubject('${state.currentSubject}')">${sub.label}</span> /
+          <button class="breadcrumb-link" onclick="App.openProgram('${state.currentSubject}')">${escapeHTML(sub.label)}</button> /
           <span>${title}</span>
         </div>
         <h1><i class="fas ${sub.icon}"></i> ${title}</h1>
@@ -1232,14 +1221,17 @@ const App = (() => {
         ? { title: 'La démarche de résolution', intro: 'Une propriété s’applique seulement si ses hypothèses sont vérifiées.', steps: [['Identifier', 'ce que l’énoncé donne et demande'], ['Choisir', 'la définition ou le théorème adapté'], ['Conclure', 'en vérifiant domaine et cohérence']], icon: 'fa-route' }
         : { title: 'La démarche de résolution', intro: 'Le schéma du système et le choix du modèle précèdent le calcul.', steps: [['Modéliser', 'système, repère et grandeurs utiles'], ['Appliquer', 'la loi avec ses hypothèses'], ['Vérifier', 'signe, unité et ordre de grandeur']], icon: 'fa-compass-drafting' };
     const scope = isEnglish
-      ? 'Ces fiches couvrent des points de grammaire, de vocabulaire et de compréhension. Elles constituent une sélection de révision, pas un inventaire complet de tous les sujets possibles.'
-      : `Ces fiches sont une sélection de révision du programme ${isMath ? 'PCSI' : 'MPSI'} indiqué par l’ENAC. Consulte Programme officiel pour distinguer les chapitres couverts des lacunes ; certains chapitres ne font pas partie du parcours obligatoire.`;
-    const guideHtml = `<section class="study-guide" aria-label="Méthode de travail">
-      <div class="study-guide-head"><span class="study-guide-icon"><i class="fas ${guide.icon}" aria-hidden="true"></i></span><div><h2>${guide.title}</h2><p>${guide.intro}</p></div></div>
+      ? 'Ces cours couvrent des points de grammaire, de vocabulaire et de compréhension. Elles constituent une sélection de révision, pas un inventaire complet de tous les sujets possibles.'
+      : `Ces cours sont une sélection de révision du programme ${isMath ? 'PCSI' : 'MPSI'} indiqué par l’ENAC. Consulte Programme officiel pour distinguer les chapitres couverts des lacunes ; certains chapitres ne font pas partie du parcours obligatoire.`;
+    const guideHtml = `<details class="study-guide compact-guide">
+      <summary><i class="fas ${guide.icon}" aria-hidden="true"></i> ${guide.title}</summary>
+      <p>${guide.intro}</p>
       <div class="study-flow">${guide.steps.map(([label, text]) => `<div class="study-step"><strong>${label}</strong><span>${text}</span></div>`).join('')}</div>
-    </section>
-    <p class="study-scope"><i class="fas fa-circle-info" aria-hidden="true"></i><span>${scope}</span></p>`;
-    content.innerHTML = `${guideHtml}<div class="glass-card theory-content no-hover">${theory || '<p style="color:var(--text-muted)">Aucun cours disponible pour ce chapitre.</p>'}</div>`;
+    </details>
+    <details class="study-scope compact-scope"><summary>À propos de ce cours</summary><p>${scope}</p></details>`;
+    const next = state.guidedSession && state.plannedChapter
+      ? `<div class="session-next"><strong>Étape suivante · Entraînement</strong><p>Vérifie les notions du cours avec les QCM prévus.</p><button class="ux-primary" onclick="App.startPlanQuestions()">Passer aux QCM <i class="fas fa-arrow-right" aria-hidden="true"></i></button></div>` : '';
+    content.innerHTML = `${guideHtml}<div class="glass-card theory-content no-hover">${theory || '<p style="color:var(--text-muted)">Aucun cours disponible pour ce chapitre.</p>'}</div>${next}`;
     renderMath(content);
   }
 
@@ -1339,6 +1331,12 @@ const App = (() => {
         <button class="qcm-filter-btn" style="margin-top:12px" onclick="App.retryQuestion()"><i class="fas fa-rotate-right"></i> Refaire cette question</button>
       </div>`;
     }
+    const followingFocus = isPlanChapter ? dailyPlan.focuses.find((focus, i) => i > state.plannedChapter.index && focus.done < focus.target) : null;
+    const sessionNext = state.guidedSession && isPlanChapter && answered && planFocus
+      ? `<div class="session-next" role="status"><strong>${planFocus.done >= planFocus.target ? 'Objectif de ce chapitre atteint' : 'Poursuivre la séance'}</strong>
+        <p>${planFocus.done}/${planFocus.target} questions prévues traitées.</p>
+        ${planFocus.done >= planFocus.target ? `<p>Étape suivante · ${followingFocus ? escapeHTML(followingFocus.subjectLabel + ' · ' + followingFocus.title) : 'Bilan de séance'}</p>` : ''}
+        <button class="ux-primary" onclick="${planFocus.done >= planFocus.target ? `App.continueDailySession(${state.plannedChapter.index})` : 'App.nextPlannedQuestion()'}">${planFocus.done >= planFocus.target ? 'Passer à la suite' : 'Question suivante'} <i class="fas fa-arrow-right" aria-hidden="true"></i></button></div>` : '';
 
     content.innerHTML = `
       ${planNotice}
@@ -1358,7 +1356,7 @@ const App = (() => {
       <div class="glass-card question-card no-hover">
         <div class="question-header">
           <span class="question-number">Question ${state.currentQuestionIdx+1}/${questions.length}</span>
-          <div class="question-difficulty">${stars}</div>
+          <div class="question-difficulty" aria-label="Difficulté ${diff} sur 3"><span aria-hidden="true">${stars}</span> <span class="difficulty-label">${['','Facile','Moyen','Difficile'][diff] || 'Moyen'}</span></div>
         </div>
         ${q.passage ? `<div class="passage-box"><strong>Texte de référence</strong>${escapeHTML(q.passage)}${q.source && /^https:\/\//.test(q.source) ? `<p><a href="${escapeHTML(q.source)}" target="_blank" rel="noopener noreferrer">Source ↗</a></p>` : ''}</div>` : ''}
           ${q.enrichment ? '<p class="text-muted">Approfondissement hors du socle officiel ciblé</p>' : ''}
@@ -1367,6 +1365,7 @@ const App = (() => {
         ${optionsHTML}
         ${!answered ? `<button class="validate-btn" id="validateBtn" onclick="App.validateAnswer()" disabled>Valider</button>` : ''}
         ${explanationHTML}
+        ${sessionNext}
       </div>
 
       <div class="question-nav">
@@ -1723,7 +1722,7 @@ const App = (() => {
         ${selectBtnHTML}
         <div class="question-header">
           <span class="question-number">Question ${state.examCurrentIdx+1}/${totalQs}</span>
-          <div class="question-difficulty">${stars}</div>
+          <div class="question-difficulty" aria-label="Difficulté ${diff} sur 3"><span aria-hidden="true">${stars}</span> <span class="difficulty-label">${['','Facile','Moyen','Difficile'][diff] || 'Moyen'}</span></div>
         </div>
         ${q.passage ? `<div class="passage-box"><strong>Texte de référence</strong>${escapeHTML(q.passage)}${q.source && /^https:\/\//.test(q.source) ? `<p><a href="${escapeHTML(q.source)}" target="_blank" rel="noopener noreferrer">Source ↗</a></p>` : ''}</div>` : ''}
         <div class="question-text">${q.question || q.text || ''}</div>
@@ -2207,6 +2206,17 @@ const App = (() => {
 
   function renderFlashcards() {
     const page = $('#page-flashcards');
+    if (state.guidedSession && state.plannedCardsComplete) {
+      const next = getDailyPlan().focuses.find(focus => focus.done < focus.target);
+      page.innerHTML = `
+        <h1 class="ux-header">Flash cards</h1>
+        <section class="session-next" role="status">
+          <strong>Flash cards terminées</strong>
+          <p>${next ? `Étape suivante · Cours de ${escapeHTML(next.subjectLabel)} · ${escapeHTML(next.title)}` : 'Les étapes prévues sont terminées.'}</p>
+          <button class="ux-primary" onclick="App.continueDailySession()">${next ? 'Apprendre le cours suivant' : 'Voir le bilan de séance'} <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        </section>`;
+      return;
+    }
     const cards = getCurrentFlashcards();
     const fp = getFlashProgress();
 
@@ -2219,11 +2229,11 @@ const App = (() => {
 
     if (!cards.length) {
       page.innerHTML = `
-        <h1 style="font-size:28px;font-weight:700;margin-bottom:24px"><i class="fas fa-book-open"></i> Fiches de révision</h1>
+        <h1 style="font-size:28px;font-weight:700;margin-bottom:24px"><i class="fas fa-book-open"></i> Flash cards</h1>
         <div class="glass-card" style="padding:48px;text-align:center;color:var(--text-muted)">
           <i class="fas fa-inbox" style="font-size:48px;margin-bottom:16px;display:block"></i>
-          ${state.flashcardMode === 'due' ? 'Bravo, les fiches prévues pour aujourd’hui sont terminées.' : 'Aucune fiche de cours n’est encore renseignée. Les questions de QCM restent dans les entraînements et ne deviennent pas des fiches.'}
-          <button class="qcm-filter-btn" style="display:block;margin:18px auto 0" onclick="App.showAllFlashcards()">Voir toutes les fiches</button>
+          ${state.flashcardMode === 'due' ? 'Bravo, les flash cards prévues pour aujourd’hui sont terminées.' : 'Aucune flash card n’est encore renseignée.'}
+          <button class="qcm-filter-btn" style="display:block;margin:18px auto 0" onclick="App.showAllFlashcards()">Voir toutes les flash cards</button>
         </div>`;
       return;
     }
@@ -2235,7 +2245,7 @@ const App = (() => {
     const subjects = getAllSubjects();
 
     page.innerHTML = `
-      <h1 style="font-size:28px;font-weight:700;margin-bottom:24px"><i class="fas fa-book-open"></i> Fiches de révision</h1>
+      <h1 style="font-size:28px;font-weight:700;margin-bottom:24px"><i class="fas fa-book-open"></i> Flash cards</h1>
       <div class="flashcard-controls">
         <select class="qcm-filter" onchange="App.setFlashcardSubject(this.value)" aria-label="Filtrer par matière">
           <option value="all" ${state.flashcardSubject==='all'?'selected':''}>Toutes matières</option>
@@ -2245,12 +2255,12 @@ const App = (() => {
         <button class="qcm-filter-btn ${state.flashcardMode==='due'?'active':''}" onclick="App.showDueFlashcards()">À réviser aujourd’hui · ${dueCount}</button>
         <button class="qcm-filter-btn ${state.flashcardMode==='all'?'active':''}" onclick="App.showAllFlashcards()">Toutes · ${totalCards} <span style="color:var(--text-dim)">(${newCount} nouvelles)</span></button>
       </div>
-      <p style="font-size:13px;color:var(--text-muted);text-align:center;margin:-10px 0 18px">Les échéances suivent vos réponses : 1, 3, 7, 14, 30 puis 60 jours. Une fiche oubliée revient dès le lendemain.</p>
+      <p style="font-size:13px;color:var(--text-muted);text-align:center;margin:-10px 0 18px">Les échéances suivent vos réponses : 1, 3, 7, 14, 30 puis 60 jours. Une flash card oubliée revient dès le lendemain.</p>
       <div class="flashcard-container">
-        <div class="flashcard ${state.flashcardFlipped?'flipped':''}" onclick="App.flipFlashcard()" role="button" aria-label="Retourner la fiche" tabindex="0">
+        <div class="flashcard ${state.flashcardFlipped?'flipped':''}" onclick="App.flipFlashcard()" role="button" aria-label="Retourner la flash card" tabindex="0">
           <div class="glass-card flashcard-face flashcard-front">
             <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px">${card.subjectLabel} – ${card.chapter}</div>
-            <div style="font-size:11px;color:var(--accent);margin-bottom:10px">${!fp[card.id] ? 'Nouvelle fiche' : ((!fp[card.id].dueDate || fp[card.id].dueDate <= today) && fp[card.id].lastReviewedDate !== today ? (fp[card.id].dueDate && fp[card.id].dueDate < today ? 'En retard' : 'À réviser aujourd’hui') : (fp[card.id].learned ? 'Acquise · réactivation planifiée' : `Prochaine révision : ${escapeHTML(fp[card.id].dueDate || 'à déterminer')}`))}</div>
+            <div style="font-size:11px;color:var(--accent);margin-bottom:10px">${!fp[card.id] ? 'Nouvelle flash card' : ((!fp[card.id].dueDate || fp[card.id].dueDate <= today) && fp[card.id].lastReviewedDate !== today ? (fp[card.id].dueDate && fp[card.id].dueDate < today ? 'En retard' : 'À réviser aujourd’hui') : (fp[card.id].learned ? 'Acquise · réactivation planifiée' : `Prochaine révision : ${escapeHTML(fp[card.id].dueDate || 'à déterminer')}`))}</div>
             <p style="font-size:16px;line-height:1.7">${card.front}</p>
             <div class="flashcard-hint">Cliquez pour voir la réponse</div>
           </div>
@@ -2310,6 +2320,11 @@ const App = (() => {
     setFlashProgress(fp);
     if (state.flashcardMode === 'due') {
       state.flashcardFlipped = false;
+      if (state.guidedSession && !getCurrentFlashcards().length) {
+        state.plannedCardsComplete = true;
+        renderFlashcards();
+        return;
+      }
       renderFlashcards();
     } else {
       nextFlashcard();
@@ -3429,6 +3444,7 @@ const App = (() => {
   // Public API
   return {
     navigateTo, openChapter, toggleSubject, toggleSidebar, switchTab,
+    openProgram, filterChapters, openNavGroup,
     selectOption, validateAnswer, prevQuestion, nextQuestion,
     retryQuestion,
     setDifficultyFilter, setQuestionFilter,
@@ -3437,7 +3453,8 @@ const App = (() => {
     startQuickQuiz,
     flipFlashcard, markFlashcard, nextFlashcard, prevFlashcard,
     shuffleFlashcards, setFlashcardSubject, showAllFlashcards,
-    updateDailyMinutes, startPlannedReviews, startPlanChapter,
+    updateDailyMinutes, startPlannedReviews, startPlanChapter, startDailySession,
+    continueDailySession, startPlanQuestions, nextPlannedQuestion,
     addGeneralReview, toggleGeneralKnowledge, completeGeneralReview, deleteGeneralReview,
     updateSetting, toggleTheme, confirmReset, exportProgress, importProgress,
     loginCloud, logoutCloud, syncToCloud, syncFromCloud, toggleAutoSync, continueOffline,
