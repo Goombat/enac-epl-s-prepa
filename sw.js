@@ -1,4 +1,4 @@
-const CACHE_NAME = 'enac-epl-shell-v26';
+const CACHE_NAME = 'enac-epl-shell-v29';
 const APP_FILES = [
   './',
   './index.html',
@@ -15,6 +15,9 @@ const APP_FILES = [
   './data-approfondissement.js',
   './data-synthese.js',
   './data-format-epls.js',
+  './data-programme-maths.js',
+  './data-programme-physique.js',
+  './data-programme-anglais.js',
   './data-english.js',
   './program-epls.js',
   './data-review-cards.js',

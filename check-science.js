@@ -6,7 +6,7 @@ const context = {};
 context.window = context;
 vm.createContext(context);
 for (const file of ['data-sciences.js','data-sciences-niveau3.js','data-english.js',
-  'program-epls.js','data-physique-complements.js','data-cours-complements.js','data-audit-complements.js','data-concours.js','data-approfondissement.js','data-synthese.js','data-format-epls.js']) {
+  'program-epls.js','data-physique-complements.js','data-cours-complements.js','data-audit-complements.js','data-concours.js','data-approfondissement.js','data-synthese.js','data-format-epls.js','data-programme-maths.js','data-programme-physique.js']) {
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
 }
 const questions = [...context.SCIENCE_DATA.mathematiques.chapters, ...context.SCIENCE_DATA.physique.chapters]

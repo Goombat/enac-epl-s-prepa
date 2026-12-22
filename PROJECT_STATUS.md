@@ -2,6 +2,10 @@
 
 ## Publication
 
+- Candidat local : échelle de maîtrise et planification adaptative des fiches par répétition espacée. Publication non effectuée.
+
+- Candidat local : recherche dans les titres et le texte des cours, avec extrait des passages trouvés. Publication non effectuée.
+
 - Candidat local : présentation de l’accueil et du bouton de déconnexion simplifiée. Publication non effectuée.
 
 - Candidat 1.3.1 : simplification des encarts du programme, des cours et du tableau de bord. Publication à vérifier après déploiement.
@@ -13,8 +17,8 @@
 
 ## Contenu
 
-- 878 QCM au total, dont 118 de synthèse.
-- Compléments scientifiques PCSI/MPSI, problèmes liés et contrôles ciblés.
+- 981 QCM au total, dont 118 de synthèse, couvrant les 38 domaines du référentiel sans lacune marquée (`gap: false`).
+- Compléments complets PCSI/MPSI (cours, fiches et QCM ciblés sur chaque théorème et propriété), balisage `skills` complet, problèmes liés et contrôles ciblés.
 - Navigation mobile, zoom des illustrations et outils de revue locale.
 
 ## Vérifications
