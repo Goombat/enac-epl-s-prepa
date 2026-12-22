@@ -796,6 +796,7 @@ const App = (() => {
   function setActiveNav(page, subject, chapter) {
     $$('.nav-item').forEach(n => n.classList.remove('active'));
     $$('.sub-nav-item').forEach(n => n.classList.remove('active'));
+    $('.mobile-settings-shortcut')?.classList.toggle('active', page === 'settings');
     $$('.mobile-bottom-nav button[data-mobile-nav]').forEach(n => {
       n.classList.remove('active');
       n.removeAttribute('aria-current');
@@ -2360,16 +2361,16 @@ const App = (() => {
       </div>
       <p style="font-size:13px;color:var(--text-muted);text-align:center;margin:-10px 0 18px">Retournez la fiche, puis évaluez votre maîtrise. La prochaine révision est calculée automatiquement.</p>
       <div class="flashcard-container">
-        <div class="flashcard ${state.flashcardFlipped?'flipped':''}" onclick="App.flipFlashcard()" role="button" aria-label="Retourner la flash card" tabindex="0">
-          <div class="glass-card flashcard-face flashcard-front">
+        <div class="flashcard ${state.flashcardFlipped?'flipped':''}" onclick="App.flipFlashcard()" role="button" aria-pressed="${state.flashcardFlipped}" tabindex="0">
+          <div class="glass-card flashcard-face flashcard-front" aria-hidden="${state.flashcardFlipped}">
             <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px">${card.subjectLabel} – ${card.chapter}</div>
             <div style="font-size:11px;color:var(--accent);margin-bottom:10px">${!fp[card.id] ? 'Nouvelle flash card' : (isFlashcardDue(fp[card.id], today) ? (flashcardDueDate(fp[card.id]) && flashcardDueDate(fp[card.id]) < today ? 'En retard' : 'À réviser aujourd’hui') : `Prochaine révision : ${escapeHTML(flashcardDueDate(fp[card.id]) || 'à déterminer')}`)}</div>
-            <p style="font-size:16px;line-height:1.7">${card.front}</p>
-            <div class="flashcard-hint">Cliquez pour voir la réponse</div>
+            <div class="flashcard-content">${card.front}</div>
+            <div class="flashcard-hint">Touchez pour voir la réponse</div>
           </div>
-          <div class="flashcard-face flashcard-back">
+          <div class="flashcard-face flashcard-back" aria-hidden="${!state.flashcardFlipped}">
             <h3>Réponse</h3>
-            <p>${card.back}</p>
+            <div class="flashcard-content">${card.back}</div>
           </div>
         </div>
       </div>
@@ -2399,7 +2400,12 @@ const App = (() => {
   function flipFlashcard() {
     state.flashcardFlipped = !state.flashcardFlipped;
     const fc = document.querySelector('.flashcard');
-    if (fc) fc.classList.toggle('flipped', state.flashcardFlipped);
+    if (fc) {
+      fc.classList.toggle('flipped', state.flashcardFlipped);
+      fc.setAttribute('aria-pressed', String(state.flashcardFlipped));
+      fc.querySelector('.flashcard-front')?.setAttribute('aria-hidden', String(state.flashcardFlipped));
+      fc.querySelector('.flashcard-back')?.setAttribute('aria-hidden', String(!state.flashcardFlipped));
+    }
   }
 
   function markFlashcard(rating) {
