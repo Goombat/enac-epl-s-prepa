@@ -2,7 +2,7 @@
 
 ## Publication
 
-- Recherche dans les titres et le texte des cours, avec extrait des passages trouvés.
+- Candidat local : rendu KaTeX des notations textuelles reconnues dans les cours et les fiches. Publication non effectuée.
 
 - Candidat : échelle de maîtrise et répétition espacée automatique des fiches. Déploiement à vérifier après publication.
 

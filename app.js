@@ -692,8 +692,9 @@ const App = (() => {
       }).join('')}</div></div>`).join('');
     nav.innerHTML = `
       <div class="nav-section">${links('dashboard', 'fa-house', 'Accueil')}</div>
+      <div class="chapter-search"><label for="chapterSearch">Rechercher dans les cours</label><input id="chapterSearch" type="search" placeholder="Titre ou notion…" oninput="App.filterChapters(this.value)" autocomplete="off"><div id="chapterSearchResults" aria-live="polite"></div></div>
       ${group('training', 'Entraînement', links('plan', 'fa-calendar-check', 'Plan du jour') + links('flashcards', 'fa-layer-group', 'Flash cards') + links('exam', 'fa-clipboard-list', 'Examens blancs') + links('general-reviews', 'fa-book-open', 'Révision générale'))}
-      ${group('program', 'Programme', links('program', 'fa-list-check', 'Programme officiel') + `<div class="chapter-search"><label for="chapterSearch">Rechercher dans les cours</label><input id="chapterSearch" type="search" placeholder="Titre ou notion…" oninput="App.filterChapters(this.value)" autocomplete="off"><div id="chapterSearchResults" aria-live="polite"></div></div>` + chapterLists)}
+      ${group('program', 'Programme', links('program', 'fa-list-check', 'Programme officiel') + chapterLists)}
       ${group('follow', 'Suivi', links('tree', 'fa-sitemap', 'Arbre de progression') + links('stats', 'fa-chart-bar', 'Statistiques'))}
       <div class="nav-section">${links('settings', 'fa-cog', 'Paramètres')}</div>`;
     nav.querySelectorAll('.nav-group').forEach(group => { group.open = openGroups.has(group.dataset.navGroup); });
@@ -1247,6 +1248,7 @@ const App = (() => {
     const next = state.guidedSession && state.plannedChapter
       ? `<div class="session-next"><strong>Étape suivante · Entraînement</strong><p>Vérifie les notions du cours avec les QCM prévus.</p><button class="ux-primary" onclick="App.startPlanQuestions()">Passer aux QCM <i class="fas fa-arrow-right" aria-hidden="true"></i></button></div>` : '';
     content.innerHTML = `${guideHtml}<div class="glass-card theory-content no-hover">${theory || '<p style="color:var(--text-muted)">Aucun cours disponible pour ce chapitre.</p>'}</div>${next}`;
+    if (window.formatMathNotation) window.formatMathNotation(content.querySelector('.theory-content'));
     renderMath(content);
   }
 
@@ -2343,6 +2345,7 @@ const App = (() => {
         </button>
       </div>
     `;
+    if (window.formatMathNotation) page.querySelectorAll('.flashcard-face').forEach(window.formatMathNotation);
     renderMath(page);
   }
 
