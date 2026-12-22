@@ -14,7 +14,7 @@ export function run(command, args, cwd, options = {}) {
     child.on("error", error => { clearTimeout(timer); reject(error); });
     child.on("close", code => {
       clearTimeout(timer);
-      if (code === 0) resolve(output.trim());
+      if (code === 0) resolve((output + (options.includeStderr ? errors : "")).trim());
       else reject(new Error(`${command} (${code ?? "interrompu"}) : ${(output + errors).slice(-8000)}`));
     });
   });

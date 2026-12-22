@@ -34,3 +34,15 @@ npm.cmd --prefix .github/review test
 ```
 
 Le parcours de bout en bout utilise un dépôt Git temporaire et un substitut de GitHub CLI. Il ne valide pas les permissions du compte GitHub ni un déploiement réel.
+
+## Ajouter un agent
+
+Ouvrir « Configurer les agents » dans le tableau. « Vérifier à nouveau » teste la présence et la version des outils dans le PATH du serveur. « Activer » rend l’agent disponible pour les nouvelles tâches et les tâches manuelles. Aucun appel de génération n’est effectué pendant cette vérification.
+
+Installer et connecter au préalable le CLI du fournisseur, puis redémarrer le tableau si le PATH a changé. La présence et la version ne garantissent pas la connexion, les quotas ou les autorisations d’écriture. Codex et Claude disposent d’un contrôle de connexion lorsqu’il est disponible ; pour les autres, vérifier la connexion dans leur CLI.
+
+- [Claude Code](https://code.claude.com/docs/en/cli-reference)
+- [Antigravity CLI](https://antigravity.google/docs/cli/headless/)
+- [GitHub Copilot CLI](https://docs.github.com/en/copilot/get-started/cli-quickstart)
+
+Pour un autre outil ou une installation personnalisée, ajouter une entrée dans `agents` de `.enac-local/config.json` avec `command` et `args`, puis redémarrer. Les arguments sont transmis sans shell. Utiliser un exécutable natif ou le chemin de Node avec le script du CLI comme premier argument pour les lanceurs Windows non compatibles.

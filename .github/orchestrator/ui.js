@@ -15,7 +15,10 @@ async function post(route, data) {
 let previous;
 async function refresh() {
   session = await (await fetch("/api/session")).json();
-  for (const agent of session.agents || []) if (![...$("agents").options].some(o => o.value === agent)) $("agents").add(new Option(agent,agent));
+  const currentAgent = $("agents").value;
+  $("agents").replaceChildren(new Option("Manuel", "manual"), ...(session.agents || []).map(a => new Option(a,a)));
+  if ([...$("agents").options].some(o => o.value === currentAgent)) $("agents").value = currentAgent;
+  else if (session.agents?.length) $("agents").value = session.agents[0];
   const signature = JSON.stringify(session.tasks);
   if (signature === previous) return;
   previous = signature;
@@ -104,3 +107,33 @@ if ("Notification" in window) {
 }
 refresh().catch(showError);
 setInterval(() => refresh().catch(showError),3000);
+
+
+async function refreshProviders() {
+  const list = $("providerList"), trigger = $("refreshAgents");
+  trigger.disabled = true;
+  list.replaceChildren(element("p","Vérification en cours…"));
+  try {
+    const response = await fetch("/api/agents");
+    if (!response.ok) throw new Error("Vérification indisponible.");
+    const providers = await response.json();
+    list.replaceChildren();
+    for (const p of providers) {
+      const row = element("article", p.name);
+      row.append(element("p", !p.installed ? "Non détecté sur ce PC" : p.runnable ?
+        `Installé · ${p.version} · Connexion : ${p.auth}` : `Détecté · ${p.error || "exécution impossible"}`));
+      if (p.configured || p.runnable) {
+        row.append(button(p.configured ? "Désactiver" : "Activer", async () => {
+          await post("/api/agents",{name:p.name,enabled:!p.configured});
+          await refreshProviders();
+        }));
+      }
+      list.append(row);
+    }
+  } catch(error) { list.replaceChildren(element("p",error.message)); }
+  finally { trigger.disabled = false; }
+}
+$("refreshAgents").onclick = refreshProviders;
+$("providerPanel").addEventListener("toggle", () => {
+  if ($("providerPanel").open) refreshProviders();
+});

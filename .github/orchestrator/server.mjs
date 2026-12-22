@@ -1,3 +1,4 @@
+import { inspectProviders, providerConfig } from "./providers.mjs";
 import { createServer } from "node:http";
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile, realpath, stat } from "node:fs/promises";
@@ -195,6 +196,7 @@ const server = createServer(async (req, res) => {
       return reply(res, 403, { error: "Origine refusée." });
     }
     const url = new URL(req.url, origin);
+    if (req.method === "GET" && url.pathname === "/api/agents") return reply(res, 200, await inspectProviders(config.agents || {}));
     if (req.method === "GET" && url.pathname === "/api/session") return reply(res, 200, { token, tasks: state.tasks, events: state.events, agents: Object.keys(config.agents || {}) });
     if (req.method === "GET" && ["/", "/ui.js", "/ui.css"].includes(url.pathname)) {
       const file = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
@@ -211,6 +213,20 @@ const server = createServer(async (req, res) => {
     }
     if (req.method !== "POST" || req.headers["x-enac-token"] !== token) return reply(res, 403, { error: "Action refusée." });
     const input = await bodyOf(req);
+    if (url.pathname === "/api/agents") {
+      const name = String(input.name || "");
+      if (typeof input.enabled !== "boolean") throw new Error("État invalide.");
+      const next = { ...config, agents: { ...(config.agents || {}) } };
+      if (input.enabled) next.agents[name] = await providerConfig(name);
+      else {
+        const { providers } = await import("./providers.mjs");
+        if (!Object.hasOwn(providers, name)) throw new Error("Agent inconnu.");
+        delete next.agents[name];
+      }
+      await saveJson(path.join(local, "config.json"), next);
+      config.agents = next.agents;
+      return reply(res, 200, { ok: true });
+    }
     if (url.pathname === "/api/tasks") {
       if (typeof input.title !== "string" || !input.title.trim() || typeof input.description !== "string") throw new Error("Titre et description requis.");
       const task = { id: randomUUID(), title: input.title.trim().slice(0, 150), description: input.description.slice(0, 20000),
