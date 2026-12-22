@@ -97,6 +97,7 @@ const App = (() => {
     flashcardOrder: null,
     flashcardMode: 'all',
     flashcardDueLimit: 0,
+    flashcardDeferred: new Set(),
     plannedChapter: null,
     guidedSession: false,
     sessionFinished: false,
@@ -590,8 +591,8 @@ const App = (() => {
         ])));
       const allDueCards = cards.filter(card => {
         const item = flashProgress[card.id];
-        return item && (standaloneProgramCardIds.has(card.id) || [...mandatoryChapterKeys].some(key => card.id.startsWith(`flash_${key}_`))) && (!item.dueDate || item.dueDate <= today);
-      }).sort((a, b) => (flashProgress[a.id].dueDate || '').localeCompare(flashProgress[b.id].dueDate || ''));
+        return item && (standaloneProgramCardIds.has(card.id) || [...mandatoryChapterKeys].some(key => card.id.startsWith(`flash_${key}_`))) && isFlashcardDue(item, today);
+      }).sort((a, b) => flashcardDueDate(flashProgress[a.id]).localeCompare(flashcardDueDate(flashProgress[b.id])));
       const reviewLimit = Math.max(3, Math.floor(minutes / 3));
       const selectedReviews = allDueCards.slice(0, reviewLimit);
       const selectedDueCount = selectedReviews.length;
@@ -611,8 +612,8 @@ const App = (() => {
 
     const cardById = new Map(getAllFlashcards().map(card => [card.id, card]));
     const flashProgress = getFlashProgress();
-    const reviewedToday = card => flashProgress[card.id]?.lastReviewedDate === today;
-    const reviewQueue = (plan.reviewIds || []).map(id => cardById.get(id)).filter(card => card && !reviewedToday(card));
+    const reviewQueue = (plan.reviewIds || []).map(id => cardById.get(id))
+      .filter(card => card && (!flashProgress[card.id] || isFlashcardDue(flashProgress[card.id], today)));
     const focusCount = Math.max(1, (plan.focuses || []).length);
     const questionBudget = Math.max(focusCount, Math.floor((minutes - Math.min((plan.reviewIds || []).length, Math.floor(minutes / 3))) / 2));
     const focusTarget = Math.max(1, Math.min(5, Math.floor(questionBudget / focusCount)));
@@ -1086,6 +1087,7 @@ const App = (() => {
     const plan = getDailyPlan();
     if (!plan.reviewQueue.length) { continueDailySession(); return; }
     state.flashcardMode = 'due';
+    state.flashcardDeferred = new Set();
     state.flashcardSubject = 'all';
     state.flashcardIdx = 0;
     state.flashcardFlipped = false;
@@ -2160,12 +2162,49 @@ const App = (() => {
     return cards;
   }
 
+  function flashcardDueDate(item) {
+    if (!item) return '';
+    const minimum = item.rating === undefined && Number(item.repetitions) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(item.lastReviewedDate || '')
+      ? addDaysToDateKey(item.lastReviewedDate, 7) : '';
+    return [item.dueDate || '', minimum].sort().pop();
+  }
+
+  function isFlashcardDue(item, today) {
+    const due = flashcardDueDate(item);
+    return Boolean(item && (item.lastReviewedDate !== today || item.rating === 0) && (!due || due <= today));
+  }
+
+  function flashcardRatings() {
+    return ['À reprendre', 'Difficile', 'Hésitant', 'Bien compris', 'Maîtrisé'];
+  }
+
+  function scheduleFlashcard(previous, rating, today) {
+    const quality = [0, 2, 3, 4, 5][rating];
+    const previousEase = Math.max(1.3, Math.min(3, Number(previous.easeFactor) || 2.5));
+    const easeFactor = Math.round(Math.max(1.3, Math.min(3,
+      previousEase + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))) * 100) / 100;
+    const previousRepetitions = Math.max(0, Number(previous.repetitions) || 0);
+    const repetitions = rating >= 2 ? previousRepetitions + 1 : 0;
+    const baseDays = [0, 1, 3, 7, 14][rating];
+    const previousDays = Math.max(0, Number(previous.intervalDays) || 0);
+    const multiplier = rating === 2 ? 0.8 : rating === 4 ? 1.15 : 1;
+    const intervalDays = rating < 2 || !previousRepetitions ? baseDays
+      : Math.min(365, Math.max(baseDays, Math.round(previousDays * easeFactor * multiplier)));
+    return {
+      repetitions, intervalDays, easeFactor, rating,
+      lapses: (Number(previous.lapses) || 0) + (rating < 2 ? 1 : 0),
+      dueDate:addDaysToDateKey(today, intervalDays),
+      lastReviewedDate:today,
+      learned:rating >= 3
+    };
+  }
+
   function flashcardPriority(card, progress, today) {
     const item = progress[card.id];
     if (!item) return {rank:1, date:''}; // New cards follow due reviews.
-    if ((!item.dueDate || item.dueDate <= today) && item.lastReviewedDate !== today) return {rank:0, date:item.dueDate || ''};
-    if (item.learned) return {rank:3, date:item.dueDate || ''};
-    return {rank:2, date:item.dueDate || ''};
+    if (isFlashcardDue(item, today)) return {rank:0, date:flashcardDueDate(item)};
+    if (item.learned || Number(item.repetitions) > 0) return {rank:3, date:flashcardDueDate(item)};
+    return {rank:2, date:flashcardDueDate(item)};
   }
 
   function getCurrentFlashcards() {
@@ -2177,7 +2216,8 @@ const App = (() => {
       const fp = getFlashProgress();
       const today = localDateKey();
       const queuedIds = new Set(state.flashcardOrder || []);
-      cards = cards.filter(card => queuedIds.has(card.id) && fp[card.id]?.lastReviewedDate !== today);
+      cards = cards.filter(card => queuedIds.has(card.id) && !state.flashcardDeferred.has(card.id) &&
+        (!fp[card.id] || isFlashcardDue(fp[card.id], today)));
     }
     if (!Array.isArray(state.flashcardOrder)) {
       const progress = getFlashProgress();
@@ -2201,7 +2241,8 @@ const App = (() => {
       page.innerHTML = `
         <h1 class="ux-header">Flash cards</h1>
         <section class="session-next" role="status">
-          <strong>Flash cards terminées</strong>
+          <strong>${state.flashcardDeferred.size ? 'Séance mise en pause pour les fiches difficiles' : 'Flash cards terminées'}</strong>
+          ${state.flashcardDeferred.size ? `<p>${state.flashcardDeferred.size} fiche(s) restent à reprendre aujourd’hui. Vous pouvez les retrouver dans « À réviser ».</p>` : ''}
           <p>${next ? `Étape suivante · Cours de ${escapeHTML(next.subjectLabel)} · ${escapeHTML(next.title)}` : 'Les étapes prévues sont terminées.'}</p>
           <button class="ux-primary" onclick="App.continueDailySession()">${next ? 'Apprendre le cours suivant' : 'Voir le bilan de séance'} <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         </section>`;
@@ -2214,7 +2255,7 @@ const App = (() => {
     const totalCards = cards.length;
     const learnedCount = cards.filter(c => fp[c.id]?.learned).length;
     const today = localDateKey();
-    const dueCount = getAllFlashcards().filter(c => fp[c.id] && (!fp[c.id].dueDate || fp[c.id].dueDate <= today) && fp[c.id].lastReviewedDate !== today && (state.flashcardSubject === 'all' || c.subject === state.flashcardSubject)).length;
+    const dueCount = getAllFlashcards().filter(c => isFlashcardDue(fp[c.id], today) && (state.flashcardSubject === 'all' || c.subject === state.flashcardSubject)).length;
     const newCount = cards.filter(c => !fp[c.id]).length;
 
     if (!cards.length) {
@@ -2245,12 +2286,12 @@ const App = (() => {
         <button class="qcm-filter-btn ${state.flashcardMode==='due'?'active':''}" onclick="App.showDueFlashcards()">À réviser aujourd’hui · ${dueCount}</button>
         <button class="qcm-filter-btn ${state.flashcardMode==='all'?'active':''}" onclick="App.showAllFlashcards()">Toutes · ${totalCards} <span style="color:var(--text-dim)">(${newCount} nouvelles)</span></button>
       </div>
-      <p style="font-size:13px;color:var(--text-muted);text-align:center;margin:-10px 0 18px">Les échéances suivent vos réponses : 1, 3, 7, 14, 30 puis 60 jours. Une flash card oubliée revient dès le lendemain.</p>
+      <p style="font-size:13px;color:var(--text-muted);text-align:center;margin:-10px 0 18px">Retournez la fiche, puis évaluez votre maîtrise. La prochaine révision est calculée automatiquement.</p>
       <div class="flashcard-container">
         <div class="flashcard ${state.flashcardFlipped?'flipped':''}" onclick="App.flipFlashcard()" role="button" aria-label="Retourner la flash card" tabindex="0">
           <div class="glass-card flashcard-face flashcard-front">
             <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px">${card.subjectLabel} – ${card.chapter}</div>
-            <div style="font-size:11px;color:var(--accent);margin-bottom:10px">${!fp[card.id] ? 'Nouvelle flash card' : ((!fp[card.id].dueDate || fp[card.id].dueDate <= today) && fp[card.id].lastReviewedDate !== today ? (fp[card.id].dueDate && fp[card.id].dueDate < today ? 'En retard' : 'À réviser aujourd’hui') : (fp[card.id].learned ? 'Acquise · réactivation planifiée' : `Prochaine révision : ${escapeHTML(fp[card.id].dueDate || 'à déterminer')}`))}</div>
+            <div style="font-size:11px;color:var(--accent);margin-bottom:10px">${!fp[card.id] ? 'Nouvelle flash card' : (isFlashcardDue(fp[card.id], today) ? (flashcardDueDate(fp[card.id]) && flashcardDueDate(fp[card.id]) < today ? 'En retard' : 'À réviser aujourd’hui') : `Prochaine révision : ${escapeHTML(flashcardDueDate(fp[card.id]) || 'à déterminer')}`)}</div>
             <p style="font-size:16px;line-height:1.7">${card.front}</p>
             <div class="flashcard-hint">Cliquez pour voir la réponse</div>
           </div>
@@ -2260,14 +2301,12 @@ const App = (() => {
           </div>
         </div>
       </div>
-      <div class="flashcard-actions">
-        <button class="flashcard-btn review" onclick="App.markFlashcard(false)">
-          <i class="fas fa-redo"></i> À revoir
-        </button>
-        <button class="flashcard-btn learned" onclick="App.markFlashcard(true)">
-          <i class="fas fa-check"></i> Apprise
-        </button>
+      <div class="flashcard-rating" role="group" aria-label="Niveau de maîtrise">
+        ${flashcardRatings().map((label, index) => `<button class="flashcard-rating-btn rating-${index}" onclick="App.markFlashcard(${index})">
+          <strong>${label}</strong>
+        </button>`).join('')}
       </div>
+      ${state.flashcardMode === 'due' ? '<button class="flashcard-defer" onclick="App.deferFlashcard()">Passer pour l’instant</button>' : ''}
       <div class="flashcard-counter">${state.flashcardIdx+1} / ${cards.length}</div>
       <div class="question-nav" style="margin-top:16px">
         <button class="nav-btn" onclick="App.prevFlashcard()" ${state.flashcardIdx===0?'disabled':''}>
@@ -2290,25 +2329,25 @@ const App = (() => {
     if (fc) fc.classList.toggle('flipped', state.flashcardFlipped);
   }
 
-  function markFlashcard(learned) {
+  function markFlashcard(rating) {
+    if (!Number.isInteger(rating) || rating < 0 || rating > 4) return;
     const cards = getCurrentFlashcards();
     if (!cards.length) return;
     if (state.flashcardMode !== 'due' && !Array.isArray(state.flashcardOrder)) state.flashcardOrder = cards.map(item => item.id);
     const card = cards[state.flashcardIdx];
     const fp = getFlashProgress();
     const previous = fp[card.id] || {};
-    const intervals = [1, 3, 7, 14, 30, 60];
-    const repetitions = learned ? Math.min((Number(previous.repetitions) || 0) + 1, intervals.length) : 0;
-    const intervalDays = learned ? intervals[repetitions - 1] : 1;
-    fp[card.id] = {
-      repetitions,
-      intervalDays,
-      dueDate: addDaysToDateKey(localDateKey(), intervalDays),
-      lastReviewedDate: localDateKey(),
-      learned: learned && intervalDays >= 7
-    };
+    if (previous.lastReviewedDate === localDateKey() && previous.rating !== 0) {
+      if (state.flashcardMode !== 'due') nextFlashcard();
+      return;
+    }
+    fp[card.id] = scheduleFlashcard(previous, rating, localDateKey());
     setFlashProgress(fp);
     if (state.flashcardMode === 'due') {
+      if (rating === 0) {
+        state.flashcardOrder = (state.flashcardOrder || []).filter(id => id !== card.id).concat(card.id);
+      }
+      state.flashcardIdx = 0;
       state.flashcardFlipped = false;
       if (state.guidedSession && !getCurrentFlashcards().length) {
         state.plannedCardsComplete = true;
@@ -2319,6 +2358,16 @@ const App = (() => {
     } else {
       nextFlashcard();
     }
+  }
+
+  function deferFlashcard() {
+    const card = getCurrentFlashcards()[state.flashcardIdx];
+    if (!card || state.flashcardMode !== 'due') return;
+    state.flashcardDeferred.add(card.id);
+    state.flashcardIdx = 0;
+    state.flashcardFlipped = false;
+    if (state.guidedSession && !getCurrentFlashcards().length) state.plannedCardsComplete = true;
+    renderFlashcards();
   }
 
   function nextFlashcard() {
@@ -2367,12 +2416,13 @@ const App = (() => {
   }
 
   function showDueFlashcards() {
+    state.flashcardDeferred = new Set();
     const today = localDateKey();
     const progress = getFlashProgress();
     const cards = getAllFlashcards().filter(card =>
       (state.flashcardSubject === 'all' || card.subject === state.flashcardSubject) &&
-      progress[card.id] && (!progress[card.id].dueDate || progress[card.id].dueDate <= today) && progress[card.id].lastReviewedDate !== today
-    ).sort((a, b) => progress[a.id].dueDate.localeCompare(progress[b.id].dueDate));
+      isFlashcardDue(progress[card.id], today)
+    ).sort((a, b) => flashcardDueDate(progress[a.id]).localeCompare(flashcardDueDate(progress[b.id])));
     state.flashcardMode = 'due';
     state.flashcardOrder = cards.map(card => card.id);
     state.flashcardIdx = 0;
@@ -3442,8 +3492,8 @@ const App = (() => {
     selectExamSubject, startExam, goToExamQuestion, toggleExamQSelect,
     selectExamOption, endExam,
     startQuickQuiz,
-    flipFlashcard, markFlashcard, nextFlashcard, prevFlashcard,
-    shuffleFlashcards, setFlashcardSubject, showAllFlashcards,
+    flipFlashcard, markFlashcard, deferFlashcard, nextFlashcard, prevFlashcard,
+    shuffleFlashcards, setFlashcardSubject, showAllFlashcards, showDueFlashcards,
     updateDailyMinutes, startPlannedReviews, startPlanChapter, startDailySession,
     continueDailySession, startPlanQuestions, nextPlannedQuestion,
     addGeneralReview, toggleGeneralKnowledge, completeGeneralReview, deleteGeneralReview,

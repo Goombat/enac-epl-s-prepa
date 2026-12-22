@@ -472,6 +472,36 @@ body.review-mode .review-mode-note{display:block}
 .flashcard-btn.learned{background:var(--success);color:#fff}
 .flashcard-btn.review{background:var(--warning);color:#fff}
 .flashcard-btn:hover{transform:translateY(-2px)}
+.flashcard-rating {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+  max-width: 720px;
+  margin: 16px auto;
+}
+.flashcard-rating-btn {
+  min-height: 44px;
+  padding: 10px 8px;
+  border: 1px solid var(--border);
+  border-bottom: 3px solid var(--rating-color);
+  border-radius: var(--radius-sm);
+  background: var(--glass);
+  color: var(--text);
+}
+.flashcard-rating-btn:hover { border-color: var(--rating-color); }
+.rating-0 { --rating-color: var(--error); }
+.rating-1 { --rating-color: var(--warning); }
+.rating-2 { --rating-color: #b6a44e; }
+.rating-3 { --rating-color: var(--accent); }
+.rating-4 { --rating-color: var(--success); }
+.flashcard-defer {
+  display: block;
+  margin: 8px auto;
+  padding: 8px 12px;
+  background: transparent;
+  color: var(--text-muted);
+  text-decoration: underline;
+}
 .flashcard-counter{text-align:center;font-size:13px;color:var(--text-muted);margin-top:12px}
 
 /* ===== SETTINGS ===== */

@@ -2,6 +2,8 @@
 
 ## Publication
 
+- Candidat : échelle de maîtrise et répétition espacée automatique des fiches. Déploiement à vérifier après publication.
+
 - Candidat local : présentation de l’accueil et du bouton de déconnexion simplifiée. Publication non effectuée.
 
 - Candidat 1.3.1 : simplification des encarts du programme, des cours et du tableau de bord. Publication à vérifier après déploiement.
