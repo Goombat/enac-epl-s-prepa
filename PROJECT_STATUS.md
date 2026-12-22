@@ -4,31 +4,25 @@
 
 - URL: https://goombat.github.io/enac-epl-s-prepa/
 - Source: `main`, repository root
-- Published main revision: `b87839bc262602e7708a8e4b4b42a4507be0de5f`
-- Release: v1.1.1, application commit `d2dbd52`
-- GitHub Pages build and deployment succeeded on 2026-12-21.
-- The candidate was approved for publication by the user.
+- Published release revision: `5b17936672a3294c1a615b35e65eca082144550d`
+- Release: v1.1.2, application commit `6bcc11258386d01dde1576dabc89cd43983e47af`
+- PR #5 was merged with the user's approval; GitHub Pages build and deployment succeeded on 2026-12-22.
 
 ## Changes
 
 - 749 questions, including additional physics and chemistry and synthesis exercises.
 - Adaptive planning, response timing, and backup merging.
+- The fixed sidebar stays within the viewport and scrolls long chapter lists.
 - OAuth token exchange with a checked state, session fallback, and account-specific automatic sync.
 - A new account creates its private backup on first connection. Existing backups are restored or merged.
 
 ## Validation and limits
 
-- Content, logic, OAuth simulation and syntax checks passed.
+- Content, logic, OAuth simulation, syntax, and the PR #5 CI checks passed.
+- Mobile navigation to “Transformations chimiques et cinétique” was tested on the live site after deployment at 390×844 in review mode; scrolling exposed the entry and opened the chapter.
 - Appwrite Google and GitHub providers are enabled, the Pages hostname is registered, and the backup table permits authenticated creation with row security.
 - A real OAuth consent and two-device synchronization test remain unverified. No other user's backup was accessed.
 - Scientific review and detailed MPSI coverage remain incomplete.
-
-## Local candidate
-
-- Branch: `agent/copilot/mobile-chemistry-nav`, based on the published main revision above; changes are local and not yet published.
-- Intended patch release: v1.1.2.
-- The mobile chemistry navigation defect was reproduced on published v1.1.1 at 390×844: the expanded sidebar grew beyond the viewport, could not scroll, and the chemistry entry could not be clicked.
-- A local viewport-height constraint fixes sidebar scrolling. The chemistry chapter opened after scrolling on mobile (390×844) and desktop (1365×900) in `?review=1` mode. The live site is unchanged; the fix has not been published.
 
 ## Workflow
 
