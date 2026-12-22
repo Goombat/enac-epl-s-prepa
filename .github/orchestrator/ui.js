@@ -36,6 +36,12 @@ async function refresh() {
       }
     } else {
       if (task.status === "manual") {
+        if (session.agents?.length) {
+          const choice = document.createElement("select");
+          choice.setAttribute("aria-label", "Agent à lancer");
+          for (const agent of session.agents) choice.add(new Option(agent,agent));
+          row.append(choice, button("Lancer avec cet agent", () => post("/api/start-agent",{id:task.id,agent:choice.value})));
+        }
         row.append(element("p", `Worktree : ${task.worktree || ".enac-local/worktrees/" + task.id}`),
           element("p", `Brief : ${task.brief}`),
           button("Travail terminé", () => post("/api/finish",{id:task.id})));

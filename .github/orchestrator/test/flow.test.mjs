@@ -66,6 +66,11 @@ else process.exit(1);
     const done=await until(()=>find("done"));
     assert.ok(done.merge);
     assert.equal(await git(dir,"--git-dir",remote,"rev-parse","main"),done.merge);
+    await post("/api/tasks",{title:"Tâche manuelle",description:"Modifier",agent:"manual"});
+    const manual=await until(()=>find("manual"));
+    await post("/api/start-agent",{id:manual.id,agent:"sim"});
+    const started=await until(async()=>{const t=await find("review");return t?.id===manual.id?t:null;});
+    assert.equal(started.agent,"sim");
     server.kill(); await new Promise(resolve=>server.once("exit",resolve));
     server = spawn(process.execPath,[path.join(repo,".github","orchestrator","server.mjs")],{
       cwd:repo,env:{...process.env,ENAC_PORT:String(port),FAKE_STATE:path.join(dir,"fake-state"),FAKE_REMOTE:remote},stdio:"ignore"});

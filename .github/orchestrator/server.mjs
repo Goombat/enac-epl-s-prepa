@@ -222,7 +222,14 @@ const server = createServer(async (req, res) => {
     }
     const task = state.tasks.find(t => t.id === input.id);
     if (!task || active.has(task.id)) throw new Error("Tâche absente ou active.");
-    if (url.pathname === "/api/finish" && task.status === "manual") {
+    if (url.pathname === "/api/start-agent" && task.status === "manual") {
+      if (!Object.hasOwn(config.agents || {}, input.agent) || !config.agents[input.agent]?.command)
+        throw new Error("Agent non configuré.");
+      task.agent = input.agent;
+      task.round++;
+      await status(task, "correction", "Agent lancé sur la tâche existante");
+      launch(task, execute);
+    } else if (url.pathname === "/api/finish" && task.status === "manual") {
       task.summary = String(input.summary || "Travail manuel terminé.");
       launch(task, finish);
     } else if (url.pathname === "/api/review" && task.status === "review") {
