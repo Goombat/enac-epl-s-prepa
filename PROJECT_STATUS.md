@@ -2,6 +2,7 @@
 
 ## Publication
 
+- Candidat local : reprise OAuth Appwrite corrigée et association de Google/GitHub au profil connecté. Console vérifiée en lecture seule : les deux fournisseurs sont activés et les plateformes Web `localhost` et `goombat.github.io` sont enregistrées. Parcours OAuth réel à vérifier après publication ; aucune publication effectuée.
 - Candidat local : charge de séance automatique pour parcourir les QCM et répéter 10 % des questions avant la date cible. Sans date, horizon initial de 90 jours. Mode manuel disponible.
 
 - Site GitHub Pages https://goombat.github.io/enac-epl-s-prepa/

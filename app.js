@@ -2569,13 +2569,13 @@ const App = (() => {
 
         <div class="glass-card settings-group no-hover" id="cloudSettings">
           <h3><i class="fas fa-cloud"></i> Compte et sauvegarde</h3>
-          <p>Connectez-vous avec GitHub ou Google. Votre progression sera synchronisée sur vos appareils.</p>
+          <p>${cloudSessionReady ? 'Ajoutez GitHub ou Google à votre profil pour pouvoir vous connecter avec l’un ou l’autre.' : 'Connectez-vous avec GitHub ou Google. Votre progression sera synchronisée sur vos appareils.'}</p>
           <div class="setting-row">
             <div class="setting-label">Synchronisation automatique<span>Envoyer les changements après leur enregistrement local</span></div>
             <div class="toggle-switch ${cloudConfig.autoSync?'active':''}" id="cloudAutoToggle" onclick="App.toggleAutoSync()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.toggleAutoSync();}" role="switch" aria-checked="${cloudConfig.autoSync}" aria-label="Synchronisation automatique" tabindex="0"></div>
           </div>
           <div class="data-actions" style="margin-top:12px;flex-wrap:wrap">
-<button class="data-btn" onclick="App.loginCloud()"><i class="fab fa-github"></i> Se connecter avec GitHub</button><button class="data-btn" onclick="App.loginCloud('google')"><i class="fab fa-google"></i> Se connecter avec Google</button>
+<button class="data-btn" onclick="App.loginCloud()"><i class="fab fa-github"></i> ${cloudSessionReady ? 'Lier GitHub au profil' : 'Se connecter avec GitHub'}</button><button class="data-btn" onclick="App.loginCloud('google')"><i class="fab fa-google"></i> ${cloudSessionReady ? 'Lier Google au profil' : 'Se connecter avec Google'}</button>
             <button class="data-btn" onclick="App.syncFromCloud(true)"><i class="fas fa-cloud-arrow-down"></i> Restaurer la sauvegarde</button>
           </div>
           <p class="data-status" id="cloudStatusText" role="status" aria-live="polite"></p>
@@ -2904,14 +2904,26 @@ const App = (() => {
       return;
     }
     if (!['github', 'google'].includes(provider)) throw new Error('Fournisseur de connexion non pris en charge.');
-    if (cloudSessionReady) {
-      updateCloudBadge('', 'Déconnectez-vous avant de choisir un autre compte.');
-      return;
-    }
     const nonce = Array.from(crypto.getRandomValues(new Uint8Array(24)), n => n.toString(16).padStart(2, '0')).join('');
     try { sessionStorage.setItem(oauthStateKey(), nonce); }
     catch { updateCloudBadge('error', 'Connexion impossible sans stockage de session dans ce navigateur.'); return; }
     const base = `${location.origin}${location.pathname}`;
+    if (cloudSessionReady) {
+      const callback = new URL(base);
+      callback.searchParams.set('oauth', 'linked');
+      callback.searchParams.set('provider', provider);
+      callback.searchParams.set('state', nonce);
+      const failure = new URL(base);
+      failure.searchParams.set('oauth', 'failed');
+      failure.searchParams.set('provider', provider);
+      failure.searchParams.set('state', nonce);
+      const url = new URL(appwriteUrl(`/account/sessions/oauth2/${provider}`));
+      url.searchParams.set('project', APPWRITE.projectId);
+      url.searchParams.set('success', callback.toString());
+      url.searchParams.set('failure', failure.toString());
+      location.assign(url.toString());
+      return;
+    }
     const url = new URL(appwriteUrl(`/account/tokens/oauth2/${provider}`));
     url.searchParams.set('project', APPWRITE.projectId);
     url.searchParams.set('success', base);
@@ -2923,23 +2935,33 @@ const App = (() => {
   async function completeOAuth() {
     const url = new URL(location.href);
     const params = url.searchParams;
-    const tokenId = params.get('tokenId') || params.get('userId');
+    const userId = params.get('userId') || params.get('tokenId');
     const secret = params.get('secret');
-    const failed = params.get('oauth') === 'failed';
-    if (!tokenId && !secret && !failed) return '';
+    const oauthResult = params.get('oauth');
+    const linkedProvider = oauthResult === 'linked' && ['github', 'google'].includes(params.get('provider'))
+      ? params.get('provider')
+      : '';
+    const failed = oauthResult === 'failed';
+    if (!userId && !secret && !failed && oauthResult !== 'linked') return '';
     const returnedState = params.get('state');
     let expected = '';
     try {
       expected = sessionStorage.getItem(oauthStateKey()) || '';
       sessionStorage.removeItem(oauthStateKey());
     } catch {}
-    ['tokenId','userId','secret','state','oauth'].forEach(key => params.delete(key));
+    ['tokenId','userId','secret','state','oauth','provider'].forEach(key => params.delete(key));
     history.replaceState(null, '', url.pathname + url.search + url.hash);
-    if (failed || !tokenId || !secret || !expected || returnedState !== expected) {
+    if (oauthResult === 'linked') {
+      if (!linkedProvider || !expected || returnedState !== expected) {
+        return 'Retour de liaison invalide. Réessayez depuis les paramètres.';
+      }
+      return `linked:${linkedProvider}`;
+    }
+    if (failed || !userId || !secret || !expected || returnedState !== expected) {
       return 'Connexion annulée ou retour invalide. Réessayez depuis les paramètres.';
     }
     try {
-      await appwriteRequest('/account/sessions/token', {method:'POST', body:JSON.stringify({tokenId, secret})});
+      await appwriteRequest('/account/sessions/token', {method:'POST', body:JSON.stringify({userId, secret})});
       return '';
     } catch {
       return 'Impossible de terminer la connexion. Réessayez avec votre fournisseur.';
@@ -3364,15 +3386,29 @@ const App = (() => {
       return;
     }
     let oauthMessage = '';
+    let linkedProvider = '';
     try {
       oauthMessage = await completeOAuth();
-      if (oauthMessage) updateCloudBadge('error', oauthMessage);
+      if (oauthMessage.startsWith('linked:')) linkedProvider = oauthMessage.slice('linked:'.length);
+      else if (oauthMessage) updateCloudBadge('error', oauthMessage);
       await getCloudUser();
-      updateCloudBadge('synced', `Connecté : ${cloudUser.name || cloudUser.email || cloudUser.$id}`);
-      await syncFromCloud(false);
+      const syncSucceeded = await syncFromCloud(false);
+      if (linkedProvider) {
+        const providerName = linkedProvider === 'google' ? 'Google' : 'GitHub';
+        updateCloudBadge(syncSucceeded ? 'synced' : 'error', syncSucceeded
+          ? `${providerName} lié au profil.`
+          : `${providerName} lié au profil, mais la synchronisation n’a pas abouti.`);
+      } else if (oauthMessage) {
+        updateCloudBadge('error', oauthMessage);
+      } else if (syncSucceeded) {
+        updateCloudBadge('synced', `Connecté : ${cloudUser.name || cloudUser.email || cloudUser.$id}`);
+      }
     } catch {
       cloudSessionReady = false;
-      updateCloudBadge(oauthMessage ? 'error' : navigator.onLine ? '' : 'offline', oauthMessage || (navigator.onLine ? 'Non connecté — progression locale' : 'Hors ligne — progression locale'));
+      const errorMessage = oauthMessage && !linkedProvider
+        ? oauthMessage
+        : navigator.onLine ? 'Non connecté — progression locale' : 'Hors ligne — progression locale';
+      updateCloudBadge(oauthMessage && !linkedProvider ? 'error' : navigator.onLine ? '' : 'offline', errorMessage);
     } finally {
       // Restore account settings before asking for first-time setup on a new device.
       initialCloudSyncPending = false;
