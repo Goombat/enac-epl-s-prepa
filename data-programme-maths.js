@@ -135,8 +135,8 @@
   `);
 
   addCourse('fonctions_deux_variables', `
-    <h3>Dérivées partielles d'ordre 2, théorème de Schwarz et extrema</h3>
-    <p>Si \\(f\\) est de classe \\(\\mathcal{C}^2\\) sur un ouvert \\(U \\subset \\mathbb{R}^2\\), le <strong>théorème de Schwarz</strong> garantit \\(\\frac{\\partial^2 f}{\\partial x \\partial y} = \\frac{\\partial^2 f}{\\partial y \\partial x}\\). Si \\(f\\) de classe \\(\\mathcal{C}^1\\) admet un extremum local en un point intérieur \\((a,b) \\in U\\), alors nécessairement \\(\\nabla f(a,b) = (0,0)\\) (point critique). Attention : la réciproque est fausse (point selle, comme \\(f(x,y)=x^2-y^2\\) en \\((0,0)\\)). Sur un fermé borné, une fonction continue atteint son maximum et son minimum (soit en un point critique intérieur, soit sur le bord).</p>
+    <h3>Points critiques et extrema (programme PCSI)</h3>
+    <p>Si \\(f\\) de classe \\(\\mathcal{C}^1\\) sur un ouvert \\(U \\subset \\mathbb{R}^2\\) admet un extremum local en un point intérieur \\((a,b) \\in U\\), alors nécessairement \\(\\nabla f(a,b) = (0,0)\\) (point critique). Attention : la réciproque est fausse (point selle, comme \\(f(x,y)=x^2-y^2\\) en \\((0,0)\\)). Sur un fermé borné, une fonction continue atteint son maximum et son minimum (soit en un point critique intérieur, soit sur le bord).</p>
   `);
 
   // 3. Fiches de mémorisation pour fonctions_deux_variables (qui n'en avait pas)
@@ -144,7 +144,7 @@
   if (f2v) {
     f2v.flashcards = [
       { id: 'c1', front: 'Quelle est la condition nécessaire d’extremum local en un point intérieur pour f de classe C¹ ?', back: 'Son gradient doit être nul en ce point : ∇f(a,b) = (0,0). C’est une condition nécessaire, pas suffisante.' },
-      { id: 'c2', front: 'Que dit le théorème de Schwarz pour une fonction de classe C² ?', back: 'Les dérivées partielles croisées d’ordre 2 sont égales : ∂²f/(∂x∂y) = ∂²f/(∂y∂x).' },
+      { id: 'c2', front: 'Pourquoi ∇f(a,b) = (0,0) ne suffit-il pas à garantir un extremum local ?', back: 'Ce peut être un point selle (ni minimum ni maximum local), comme f(x,y) = x² − y² en (0,0).' },
       { id: 'c3', front: 'Quelle direction indique le gradient ∇f(a,b) lorsqu’il est non nul ?', back: 'Il est orthogonal à la courbe de niveau passant par (a,b) et dirigé dans le sens de plus forte croissance de f.' },
       { id: 'c4', front: 'Quelle est la règle de la chaîne pour g(t) = f(x(t), y(t)) ?', back: 'g′(t) = ∂ₓf(x(t),y(t))·x′(t) + ∂ᵧf(x(t),y(t))·y′(t).' }
     ];
@@ -171,7 +171,7 @@
     ['Pour \\(f(x,y) = x^3 + 2xy - y^2\\), que vaut \\(\\frac{\\partial f}{\\partial y}(1,2)\\) ?', ['\\(2\\)', '\\(-2\\)', '\\(5\\)', '\\(0\\)'], 1, '\\(\\partial_y f(x,y) = 2x - 2y\\), donc en \\((1,2)\\) on obtient \\(2 - 4 = -2\\).', 1, ['math-two-variables']],
     ['Pour \\(f(x,y) = e^{xy}\\), que vaut \\(\\nabla f(0,3)\\) ?', ['\\((3,0)\\)', '\\((0,3)\\)', '\\((1,0)\\)', '\\((3,1)\\)'], 0, '\\(\\partial_x f = y e^{xy}\\) et \\(\\partial_y f = x e^{xy}\\), donc en \\((0,3)\\) le gradient vaut \\((3,0)\\).', 1, ['math-two-variables']],
     ['Soit \\(f(x,y) = x^2 - y^2\\). Que peut-on dire du point \\((0,0)\\) ?', ['C’est un point critique qui est un minimum local', 'C’est un point critique qui est un maximum local', 'C’est un point critique qui n’est pas un extremum local', 'Le gradient n’y est pas nul'], 2, '\\(\\nabla f(0,0)=(0,0)\\), mais \\(f(x,0)=x^2>0\\) et \\(f(0,y)=-y^2<0\\) : c’est un point selle.', 1, ['math-two-variables']],
-    ['Pour \\(f(x,y) = x^2 \\sin y\\) de classe \\(\\mathcal{C}^2\\), que vaut \\(\\frac{\\partial^2 f}{\\partial x \\partial y}(1,0)\\) ?', ['\\(0\\)', '\\(1\\)', '\\(2\\)', '\\(-2\\)'], 2, '\\(\\partial_y f = x^2\\cos y\\), puis \\(\\partial_x(\\partial_y f) = 2x\\cos y\\), qui vaut \\(2\\) en \\((1,0)\\).', 2, ['math-two-variables']],
+    ['Pour \\(f(x,y) = x^2 y\\) et \\(x(t) = e^t,\\; y(t) = t + 1\\), que vaut la dérivée de \\(g(t) = f(x(t),y(t))\\) en \\(t=0\\) ?', ['\\(0\\)', '\\(1\\)', '\\(2\\)', '\\(3\\)'], 3, 'Règle de la chaîne : \\(g\'(0) = \\partial_x f(1,1)\\cdot 1 + \\partial_y f(1,1)\\cdot 1 = 2(1)(1) + 1^2 = 3\\).', 2, ['math-two-variables']],
     ['Si \\(f : \\mathbb{R}^2 \\to \\mathbb{R}\\) admet des dérivées partielles en \\((0,0)\\), quelles affirmations sont toujours vraies ?', ['\\(f\\) est continue en \\((0,0)\\)', '\\(f\\) admet un extremum si \\(\\nabla f(0,0)=0\\)', '\\(f\\) est de classe \\(\\mathcal{C}^1\\)', 'Les dérivées directionnelles selon les axes existent'], 3, 'L’existence des dérivées partielles n’implique ni la continuité, ni le caractère \\(\\mathcal{C}^1\\), et \\(\\nabla f=0\\) n’assure pas un extremum.', 2, ['math-two-variables']],
     ['Soit \\(g(x,y) = \\ln(1 + x^2 + y^2)\\). Quel est le plan tangent à \\(z = g(x,y)\\) en \\((1,0)\\) ?', ['\\(z = \\ln 2 + (x-1)\\)', '\\(z = \\ln 2 + 2(x-1)\\)', '\\(z = \\ln 2 + y\\)', '\\(z = x - 1\\)'], 0, '\\(g(1,0)=\\ln 2\\), \\(\\partial_x g(1,0)=\\frac{2}{2}=1\\), \\(\\partial_y g(1,0)=0\\).', 2, ['math-two-variables']],
     ['Sur le disque fermé \\(D = \\{(x,y)\\in\\mathbb{R}^2 : x^2+y^2 \\le 1\\}\\), quel est le maximum de \\(f(x,y) = x + y\\) ?', ['\\(1\\)', '\\(\\sqrt{2}\\)', '\\(2\\)', '\\(1/\\sqrt{2}\\)'], 1, 'Par Cauchy-Schwarz, \\(|x+y| \\le \\sqrt{2}\\sqrt{x^2+y^2} \\le \\sqrt{2}\\), atteint en \\((1/\\sqrt{2}, 1/\\sqrt{2})\\).', 3, ['math-two-variables']],
