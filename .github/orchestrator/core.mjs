@@ -8,7 +8,17 @@ export function run(command, args, cwd, options = {}) {
     const child = spawn(command, args, { cwd, shell: false, windowsHide: true,
       env: { ...process.env, GIT_TERMINAL_PROMPT: "0", ...options.env }, stdio: ["ignore", "pipe", "pipe"] });
     let output = "", errors = "";
-    child.stdout.on("data", chunk => { output = (output + chunk.toString()).slice(-100000); });
+    let pending = "";
+    child.stdout.on("data", chunk => {
+      const part = chunk.toString();
+      output = (output + part).slice(-100000);
+      if (options.onLine) {
+        pending += part;
+        const lines = pending.split("\n");
+        pending = lines.pop().slice(-100000);
+        for (const line of lines) options.onLine(line);
+      }
+    });
     child.stderr.on("data", chunk => { errors = (errors + chunk.toString()).slice(-100000); });
     const timer = options.timeout ? setTimeout(() => child.kill(), options.timeout) : null;
     child.on("error", error => { clearTimeout(timer); reject(error); });

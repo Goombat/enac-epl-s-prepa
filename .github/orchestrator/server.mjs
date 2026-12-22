@@ -1,3 +1,4 @@
+import { route, codexModels, codexInvocation, codexResult } from "./routing.mjs";
 import { inspectProviders, providerConfig } from "./providers.mjs";
 import { createServer } from "node:http";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -76,6 +77,17 @@ async function execute(task) {
   await mkdir(taskDir(task), { recursive: true });
   const brief = path.join(taskDir(task), `brief-${task.round}.md`);
   await writeFile(brief, `# ${task.title}\n\n${task.description}\n\n## Retours\n${task.feedback || "Aucun"}\n\nTravaille uniquement dans ce worktree. Exécute les contrôles du dépôt. Ne pousse et ne publie rien. Termine avec un résumé dans la sortie.\n`);
+  if (task.agent === "auto") {
+    const probes = await inspectProviders(config.agents || {});
+    const unavailable = new Set(probes.filter(p => !p.runnable || p.auth === "connexion requise").map(p => p.name));
+    const available = Object.fromEntries(Object.entries(config.agents || {}).filter(([name]) => !unavailable.has(name)));
+    const decision = route(task, available, config.routing || {}, await codexModels());
+    task.agent = decision.agent || "manual";
+    task.model = decision.model;
+    task.routingReason = decision.reason;
+    event(task, decision.reason + (task.model ? " · " + task.model : ""));
+    await persist();
+  }
   const adapter = config.agents?.[task.agent];
   if (!adapter?.command) {
     task.brief = brief;
@@ -84,10 +96,40 @@ async function execute(task) {
   }
   await status(task, "running");
   const args = (adapter.args || []).map(arg => arg.replaceAll("{brief}", brief).replaceAll("{worktree}", worktree(task)));
-  const output = await run(adapter.command, args, worktree(task), {
-    env: { ENAC_TASK_BRIEF: brief, ENAC_TASK_ID: task.id }
+  const smart = task.agent === "Codex" && adapter.args?.[0] === "exec";
+  const prompt = "Lis le brief " + brief + ". Réalise la tâche dans ce worktree, exécute les contrôles utiles et fournis un résumé. Ne pousse et ne publie rien.";
+  const invocation = smart ? codexInvocation(adapter, task, prompt) : null;
+  let summary = "";
+  let providerArgs = invocation || args;
+  const providerPrompt = prompt;
+  if (task.agent === "Claude" && adapter.args?.[0] === "-p") {
+    const resume = task.conversationId;
+    if (!resume) { task.conversationId = randomUUID(); await persist(); }
+    providerArgs = ["-p", providerPrompt, "--permission-mode", "acceptEdits",
+      ...(resume ? ["--resume", resume] : ["--session-id", task.conversationId]),
+      ...(task.model ? ["--model", task.model] : [])];
+  } else if (task.agent === "GitHub Copilot" && adapter.args?.includes("--no-ask-user")) {
+    const resume = task.conversationId;
+    if (!resume) { task.conversationId = randomUUID(); await persist(); }
+    providerArgs = [...args, resume ? "--resume=" + resume : "--session-id=" + task.conversationId,
+      ...(task.model ? ["--model", task.model] : [])];
+  } else if (task.agent === "Antigravity" && task.model && adapter.args?.includes("--print")) {
+    providerArgs = ["--model", task.model, ...args];
+  }
+  const output = await run(adapter.command, providerArgs, worktree(task), {
+    env: { ENAC_TASK_BRIEF: brief, ENAC_TASK_ID: task.id },
+    onLine: smart ? line => {
+      try {
+        const item = JSON.parse(line);
+        if (item.type === "thread.started" && item.thread_id) {
+          task.conversationId = item.thread_id;
+          void persist();
+        }
+        if (item.type === "item.completed" && item.item?.type === "agent_message") summary = item.item.text;
+      } catch { /* sortie non JSON */ }
+    } : undefined
   });
-  task.summary = output || "Agent terminé.";
+  task.summary = smart ? summary || codexResult(output).summary || "Agent terminé." : output || "Agent terminé.";
   await finish(task);
 }
 async function finish(task) {
@@ -239,7 +281,7 @@ const server = createServer(async (req, res) => {
     const task = state.tasks.find(t => t.id === input.id);
     if (!task || active.has(task.id)) throw new Error("Tâche absente ou active.");
     if (url.pathname === "/api/start-agent" && task.status === "manual") {
-      if (!Object.hasOwn(config.agents || {}, input.agent) || !config.agents[input.agent]?.command)
+      if (input.agent !== "auto" && (!Object.hasOwn(config.agents || {}, input.agent) || !config.agents[input.agent]?.command))
         throw new Error("Agent non configuré.");
       task.agent = input.agent;
       task.round++;

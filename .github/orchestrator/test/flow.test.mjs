@@ -71,6 +71,10 @@ else process.exit(1);
     await post("/api/start-agent",{id:manual.id,agent:"sim"});
     const started=await until(async()=>{const t=await find("review");return t?.id===manual.id?t:null;});
     assert.equal(started.agent,"sim");
+    await post("/api/tasks",{title:"Tâche automatique",description:"Modifier",agent:"auto"});
+    const automatic=await until(async()=> (await (await fetch(url+"/api/session")).json()).tasks.find(t=>t.title==="Tâche automatique" && t.status==="review"));
+    assert.equal(automatic.agent,"sim");
+    assert.ok(automatic.routingReason);
     server.kill(); await new Promise(resolve=>server.once("exit",resolve));
     server = spawn(process.execPath,[path.join(repo,".github","orchestrator","server.mjs")],{
       cwd:repo,env:{...process.env,ENAC_PORT:String(port),FAKE_STATE:path.join(dir,"fake-state"),FAKE_REMOTE:remote},stdio:"ignore"});

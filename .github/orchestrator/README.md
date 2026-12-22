@@ -46,3 +46,29 @@ Installer et connecter au préalable le CLI du fournisseur, puis redémarrer le 
 - [GitHub Copilot CLI](https://docs.github.com/en/copilot/get-started/cli-quickstart)
 
 Pour un autre outil ou une installation personnalisée, ajouter une entrée dans `agents` de `.enac-local/config.json` avec `command` et `args`, puis redémarrer. Les arguments sont transmis sans shell. Utiliser un exécutable natif ou le chemin de Node avec le script du CLI comme premier argument pour les lanceurs Windows non compatibles.
+
+## Sélection automatique
+
+Choisir « Automatique » pour laisser le tableau sélectionner un agent configuré et détecté. La sélection utilise le type de tâche et l’ordre de préférence. Codex utilise les modèles visibles dans son cache local, selon leur priorité. Pour les autres agents, le modèle par défaut du fournisseur est utilisé sauf configuration explicite. Aucun quota restant ne peut être garanti par ces vérifications.
+
+Les corrections reprennent la conversation propre à la tâche pour Codex, Claude et Copilot. Pour Antigravity et les adaptateurs personnalisés, le nouveau lancement reçoit le brief et les retours enregistrés. Les conversations de l’application de bureau ne sont pas importées.
+
+Pour régler les préférences dans `.enac-local/config.json`, ajouter par exemple
+
+```json
+"routing": {
+  "agents": {
+    "simple": ["GitHub Copilot", "Codex"],
+    "standard": ["Codex", "Antigravity"],
+    "complexe": ["Codex", "Antigravity"]
+  },
+  "models": {
+    "Codex": {
+      "simple": "identifiant-du-modele",
+      "complexe": "identifiant-du-modele"
+    }
+  }
+}
+```
+
+Utiliser des identifiants acceptés par ton fournisseur. Redémarrer le tableau après modification. Un modèle choisi peut entraîner des coûts ou atteindre un quota selon le compte.

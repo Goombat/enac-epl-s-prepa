@@ -5,7 +5,7 @@
 <main><details id="providerPanel"><summary>Configurer les agents</summary><p>Vérifie les outils installés sur ce PC. La connexion et les quotas peuvent nécessiter une vérification chez le fournisseur.</p><button id="refreshAgents" type="button">Vérifier à nouveau</button><div id="providerList"></div></details><form id="create"><h2>Nouvelle tâche</h2>
 <label>Titre <input name="title" required maxlength="150"></label>
 <label>Idée ou bug <textarea name="description" required></textarea></label>
-<label>Agent <select name="agent" id="agents"><option value="manual">Manuel</option></select></label>
+<label>Agent <select name="agent" id="agents"><option value="auto">Automatique (recommandé)</option><option value="manual">Manuel</option></select></label>
 <label><input type="checkbox" name="visual"> Comparaison visuelle</label>
 <button>Ajouter et lancer</button></form>
 <p id="message" role="status"></p><section><h2>À vérifier</h2><div id="reviews"></div></section>

@@ -15,6 +15,10 @@ async function exists(file) {
 async function resolveProvider(provider) {
   const windows = process.platform === "win32";
   const dirs = (process.env.PATH || process.env.Path || "").split(path.delimiter).filter(Boolean);
+  if (windows) {
+    if (process.env.APPDATA) dirs.push(path.join(process.env.APPDATA, "npm"));
+    if (process.env.USERPROFILE) dirs.push(path.join(process.env.USERPROFILE, ".local", "bin"));
+  }
   const suffixes = windows ? [".exe", ".cmd", ".bat", ""] : [""];
   for (const dir of dirs) for (const ext of suffixes) {
     const file = path.join(dir.replace(/^"|"$/g, ""), provider.executable + ext);

@@ -16,7 +16,7 @@ let previous;
 async function refresh() {
   session = await (await fetch("/api/session")).json();
   const currentAgent = $("agents").value;
-  $("agents").replaceChildren(new Option("Manuel", "manual"), ...(session.agents || []).map(a => new Option(a,a)));
+  $("agents").replaceChildren(new Option("Automatique (recommandé)", "auto"), new Option("Manuel", "manual"), ...(session.agents || []).map(a => new Option(a,a)));
   if ([...$("agents").options].some(o => o.value === currentAgent)) $("agents").value = currentAgent;
   else if (session.agents?.length) $("agents").value = session.agents[0];
   const signature = JSON.stringify(session.tasks);
@@ -29,6 +29,7 @@ async function refresh() {
       new Notification("Tâche ENAC bloquée", {body:task.title});
     }
     const row = element("article", `${task.title} · ${labels[task.status] || task.status}`);
+    if (task.routingReason) row.append(element("p", `${task.agent}${task.model ? " · " + task.model : ""} · ${task.routingReason}`));
     if (task.error) row.append(element("p",task.error));
     if (task.status === "review") {
       row.append(button("Ouvrir la revue", () => openReview(task)));
@@ -42,6 +43,7 @@ async function refresh() {
         if (session.agents?.length) {
           const choice = document.createElement("select");
           choice.setAttribute("aria-label", "Agent à lancer");
+          choice.add(new Option("Automatique", "auto"));
           for (const agent of session.agents) choice.add(new Option(agent,agent));
           row.append(choice, button("Lancer avec cet agent", () => post("/api/start-agent",{id:task.id,agent:choice.value})));
         }
