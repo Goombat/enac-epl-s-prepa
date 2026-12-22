@@ -812,6 +812,8 @@ body.review-mode .review-mode-note{display:block}
 .chapter-search input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-primary);color:var(--text);font:inherit;font-size:13px}
 .search-result{display:block;width:100%;text-align:left;padding:9px 4px;color:var(--text);background:none;border:0;border-bottom:1px solid var(--border);cursor:pointer}
 .search-result small{display:block;color:var(--text-muted)}
+#chapterSearchResults{max-height:45vh;overflow-y:auto}
+.search-result .search-excerpt{margin-top:4px;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
 .search-empty,.ux-muted{color:var(--text-muted);font-size:14px;line-height:1.5}
 .ux-header{margin-bottom:20px}
 .session-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px;border-color:rgba(0,180,216,.45);background:linear-gradient(115deg,rgba(0,180,216,.13),var(--bg-secondary));margin-bottom:28px}

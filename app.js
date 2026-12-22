@@ -693,7 +693,7 @@ const App = (() => {
     nav.innerHTML = `
       <div class="nav-section">${links('dashboard', 'fa-house', 'Accueil')}</div>
       ${group('training', 'Entraînement', links('plan', 'fa-calendar-check', 'Plan du jour') + links('flashcards', 'fa-layer-group', 'Flash cards') + links('exam', 'fa-clipboard-list', 'Examens blancs') + links('general-reviews', 'fa-book-open', 'Révision générale'))}
-      ${group('program', 'Programme', links('program', 'fa-list-check', 'Programme officiel') + `<div class="chapter-search"><label for="chapterSearch">Rechercher un chapitre</label><input id="chapterSearch" type="search" placeholder="Nom du chapitre…" oninput="App.filterChapters(this.value)" autocomplete="off"><div id="chapterSearchResults" aria-live="polite"></div></div>` + chapterLists)}
+      ${group('program', 'Programme', links('program', 'fa-list-check', 'Programme officiel') + `<div class="chapter-search"><label for="chapterSearch">Rechercher dans les cours</label><input id="chapterSearch" type="search" placeholder="Titre ou notion…" oninput="App.filterChapters(this.value)" autocomplete="off"><div id="chapterSearchResults" aria-live="polite"></div></div>` + chapterLists)}
       ${group('follow', 'Suivi', links('tree', 'fa-sitemap', 'Arbre de progression') + links('stats', 'fa-chart-bar', 'Statistiques'))}
       <div class="nav-section">${links('settings', 'fa-cog', 'Paramètres')}</div>`;
     nav.querySelectorAll('.nav-group').forEach(group => { group.open = openGroups.has(group.dataset.navGroup); });
@@ -705,16 +705,39 @@ const App = (() => {
     setActiveNav(state.currentPage, state.currentSubject, state.currentChapter);
   }
 
+  let chapterSearchIndex;
+  const normalizeChapterSearch = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  function getChapterSearchIndex() {
+    if (!chapterSearchIndex) {
+      const parser = document.createElement('template');
+      chapterSearchIndex = getAllSubjects().flatMap(sub => getChapters(sub.key).map(ch => {
+        const html = ch.theory || ch.cours || ch.content || '';
+        // Separate adjacent elements before extracting text for search and excerpts.
+        parser.innerHTML = html.replace(/<[^>]*>/g, ' ');
+        const content = parser.content.textContent.replace(/\s+/g, ' ').trim();
+        const title = ch.title || ch.name || ch.id;
+        return {sub, ch, title, content, titleText:normalizeChapterSearch(title + ' ' + sub.label), contentText:normalizeChapterSearch(content)};
+      }));
+    }
+    return chapterSearchIndex;
+  }
+
   function filterChapters(value) {
     const results = $('#chapterSearchResults');
     if (!results) return;
-    const normalize = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const query = normalize(value).trim();
+    const query = normalizeChapterSearch(value).trim();
     if (!query) { results.innerHTML = ''; return; }
-    const matches = getAllSubjects().flatMap(sub => getChapters(sub.key)
-      .filter(ch => normalize(sub.label + ' ' + (ch.title || ch.name || ch.id)).includes(query))
-      .map(ch => ({sub, ch})));
-    results.innerHTML = matches.length ? matches.map(({sub, ch}) => `<button class="search-result" onclick="App.openChapter('${sub.key}','${ch.id}')">${escapeHTML(ch.title || ch.name || ch.id)} <small>${escapeHTML(sub.label)}</small></button>`).join('') : '<p class="search-empty">Aucun chapitre trouvé.</p>';
+    const terms = query.split(/\s+/);
+    const matches = getChapterSearchIndex()
+      .filter(item => terms.every(term => item.titleText.includes(term) || item.contentText.includes(term)))
+      .sort((a, b) => terms.filter(term => b.titleText.includes(term)).length - terms.filter(term => a.titleText.includes(term)).length);
+    results.innerHTML = matches.length ? matches.map(({sub, ch, title, content, contentText}) => {
+      const positions = terms.map(term => contentText.indexOf(term)).filter(pos => pos >= 0);
+      const start = positions.length ? Math.max(0, Math.min(...positions) - 40) : 0;
+      const excerpt = positions.length ? `${start ? '…' : ''}${content.slice(start, start + 140)}${start + 140 < content.length ? '…' : ''}` : '';
+      return `<button class="search-result" onclick="App.openChapter('${sub.key}','${ch.id}')">${escapeHTML(title)} <small>${escapeHTML(sub.label)}</small>${excerpt ? `<small class="search-excerpt">${escapeHTML(excerpt)}</small>` : ''}</button>`;
+    }).join('') : '<p class="search-empty">Aucun chapitre trouvé.</p>';
   }
 
   function openNavGroup(key) {

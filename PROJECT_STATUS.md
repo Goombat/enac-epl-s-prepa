@@ -2,6 +2,8 @@
 
 ## Publication
 
+- Recherche dans les titres et le texte des cours, avec extrait des passages trouvés.
+
 - Candidat : échelle de maîtrise et répétition espacée automatique des fiches. Déploiement à vérifier après publication.
 
 - Candidat local : présentation de l’accueil et du bouton de déconnexion simplifiée. Publication non effectuée.
