@@ -992,7 +992,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
   display: grid; place-items: center; flex: 0 0 42px; height: 42px;
   border-radius: 12px; background: #00c8e51a; color: var(--accent); font-size: 18px;
 }
-.flash-history-heading, .flash-history-question, .flash-history-meta { display: flex; flex-direction: column; }
+.flash-history-heading, .flash-history-meta { display: flex; flex-direction: column; }
 .flash-history-heading { flex: 1; min-width: 0; gap: 3px; }
 .flash-history-heading strong { font-size: 17px; }
 .flash-history small, .flash-history-note { color: var(--text-muted); }
@@ -1059,7 +1059,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
   .flash-edit-actions .nav-btn { flex: 1; }
 }
 .flash-history-subject { color: var(--accent); font-size: 11px; font-weight: 600; }
-.flash-history-question { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.flash-history-question { display: block; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 .flash-history-meta { align-items: flex-end; gap: 4px; font-size: 12px; text-align: right; }
 .flash-history-badge { color: var(--accent); background: #00c8e51a; border-radius: 20px; padding: 4px 8px; white-space: nowrap; }
 .flash-history-more { margin-top: 12px; }

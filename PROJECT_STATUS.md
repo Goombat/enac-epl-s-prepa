@@ -14,7 +14,8 @@
 
 ## Contenu
 
-- 1 016 QCM, dont 172 de synthèse.
+- 1 123 QCM (429 mathématiques, 454 physique-chimie dont 48 optionnels, 240 anglais), dont 172 de synthèse.
+- 290 flashcards canoniques uniques sans doublon (273 actives dans le parcours par défaut — 112 mathématiques, 80 physique, 81 anglais — et 17 en option/approfondissement : chimie, sécurité, fluides ; dont 7 familles de verbes irréguliers, 1 carte de paires/triplets pièges et pièges C2 en anglais), notées en KaTeX `\(...\)`, avec migration douce de 142 anciens identifiants (`ENAC_FLASHCARD_ID_ALIASES`) préservant l’historique et les éditions personnelles.
 - Compléments scientifiques et questions ciblées PCSI/MPSI. La chimie est proposée en option dans le parcours physique.
 - La [revue des cours](REVUE_COURS_PCSI_MPSI.md) précise le périmètre et les limites.
 
