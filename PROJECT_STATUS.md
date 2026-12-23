@@ -4,6 +4,8 @@
 
 - Publié sur GitHub Pages (fusion `911d794`, PR #7) : suivi dédié des flashcards, accès aux cartes, édition personnelle et retour à l’original synchronisés dans la progression.
 
+- Publié sur GitHub Pages (`agent/antigravity/theme-noel`, SW v51) : thème de Noël discret (`holiday-theme.css` et `holiday-theme.js`) actif automatiquement du 1er au 31 décembre et désactivé dès le 1er janvier à 00:00. Flocons en arrière-plan derrière les cards opaques, légère neige posée sur le dessus des cards, neige désactivable, en pause pendant les examens blancs et désactivée si `prefers-reduced-motion` est actif.
+
 - Candidat local : reprise OAuth Appwrite corrigée et association de Google/GitHub au profil connecté. Console vérifiée en lecture seule : les deux fournisseurs sont activés et les plateformes Web `localhost` et `goombat.github.io` sont enregistrées. Parcours OAuth réel à vérifier après publication ; aucune publication effectuée.
 - Candidat local : charge de séance automatique pour parcourir les QCM et répéter 10 % des questions avant la date cible. Sans date, horizon initial de 90 jours. Mode manuel disponible.
 
