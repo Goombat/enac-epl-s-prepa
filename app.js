@@ -207,7 +207,77 @@ const App = (() => {
   function setExams(e) { ls.set(SK.exams, e); }
   function getStreak() { return ls.get(SK.streak, { lastDate:'', count:0 }); }
   function setStreak(s) { ls.set(SK.streak, s); }
-  function getFlashProgress() { return ls.get(SK.flash, {}); }
+  function resolveFlashcardAlias(id, aliases) {
+    const map = aliases || (typeof window !== 'undefined' ? window.ENAC_FLASHCARD_ID_ALIASES : null);
+    if (!map) return id;
+    let current = id;
+    const seen = new Set();
+    while (map[current] && !seen.has(current)) {
+      seen.add(current);
+      current = map[current];
+    }
+    return current;
+  }
+
+  function mergeFlashcardRecords(existing, incoming) {
+    if (!existing) return { ...incoming };
+    if (!incoming) return { ...existing };
+    const existingEdit = existing.customCard;
+    const incomingEdit = incoming.customCard;
+    const editedItem = Date.parse(incomingEdit?.updatedAt || 0) > Date.parse(existingEdit?.updatedAt || 0)
+      ? incomingEdit : existingEdit || incomingEdit;
+    const histMap = new Map();
+    const toHist = item => Array.isArray(item.reviewHistory)
+      ? item.reviewHistory
+      : (/^\d{4}-\d{2}-\d{2}$/.test(item.lastReviewedDate || '')
+        ? [{ date: item.lastReviewedDate, rating: item.rating, dueDate: item.dueDate || '' }]
+        : []);
+    [...toHist(existing), ...toHist(incoming)].forEach(entry => {
+      if (!entry || !entry.date) return;
+      const key = `${entry.date}|${entry.rating ?? ''}|${entry.dueDate || ''}`;
+      if (!histMap.has(key)) histMap.set(key, entry);
+    });
+    const reviewHistory = [...histMap.values()].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    const existingDate = existing.lastReviewedDate || '';
+    const incomingDate = incoming.lastReviewedDate || '';
+    let base;
+    if (incomingDate > existingDate) {
+      base = { ...incoming };
+    } else if (incomingDate === existingDate) {
+      base = {
+        ...existing,
+        repetitions: Math.max(Number(existing.repetitions) || 0, Number(incoming.repetitions) || 0),
+        intervalDays: Math.max(Number(existing.intervalDays) || 0, Number(incoming.intervalDays) || 0),
+        learned: Boolean(existing.learned || incoming.learned)
+      };
+    } else {
+      base = { ...existing };
+    }
+    if (editedItem) base.customCard = editedItem;
+    if (reviewHistory.length) base.reviewHistory = reviewHistory;
+    return base;
+  }
+
+  function migrateFlashProgressAliases(raw, aliases) {
+    const source = raw && typeof raw === 'object' ? raw : {};
+    const map = aliases || (typeof window !== 'undefined' ? window.ENAC_FLASHCARD_ID_ALIASES : null);
+    if (!map) return { data: source, changed: false };
+    let changed = false;
+    const out = {};
+    Object.entries(source).forEach(([id, item]) => {
+      const targetId = resolveFlashcardAlias(id, map);
+      if (targetId !== id) changed = true;
+      out[targetId] = out[targetId] ? mergeFlashcardRecords(out[targetId], item) : item;
+    });
+    return { data: out, changed };
+  }
+
+  function getFlashProgress() {
+    const raw = ls.get(SK.flash, {});
+    const migrated = migrateFlashProgressAliases(raw);
+    if (migrated.changed) ls.set(SK.flash, migrated.data);
+    return migrated.data;
+  }
   function setFlashProgress(f) { ls.set(SK.flash, f); }
   function getActivity() { return ls.get(SK.activity, []); }
   function getGeneralReviews() { return ls.get(SK.generalReviews, []); }
@@ -2290,8 +2360,14 @@ const App = (() => {
       });
     });
     const selectableCards = includeOptional ? cards : cards.filter(isProgramFlashcard);
+    const seenIds = new Set();
+    const uniqueCards = selectableCards.filter(card => {
+      if (seenIds.has(card.id)) return false;
+      seenIds.add(card.id);
+      return true;
+    });
     const progress = getFlashProgress();
-    return selectableCards.map(card => {
+    return uniqueCards.map(card => {
       const edit = progress[card.id]?.customCard;
       return edit && !edit.reset ? {...card, front:edit.front, back:edit.back, isCustomized:true} : card;
     });
@@ -2342,7 +2418,7 @@ const App = (() => {
       const n = flashcardSessionsUntil(due, today);
       return n === null ? 'À définir' : n === 0 ? 'Cette séance' : `${n} séance${n > 1 ? 's' : ''}`;
     };
-    const label = id => escapeHTML(String(cards.get(id)?.front || id).replace(/<[^>]*>/g, ' ').slice(0, 120));
+    const label = id => escapeHTML(String(cards.get(id)?.front || id).replace(/<[^>]*>/g, ' ').trim());
     const next = upcoming[0];
     const upcomingRows = items => items.map(item => `<li><button class="flash-history-row flash-history-open" type="button" data-flashcard-id="${escapeHTML(item.id)}" aria-label="Ouvrir cette flashcard">
       <div><span class="flash-history-subject">${escapeHTML(cards.get(item.id)?.subjectLabel || 'Flashcard')}</span>
@@ -2384,6 +2460,8 @@ const App = (() => {
     </section>`;
     page.querySelectorAll('[data-flashcard-id]').forEach(button =>
       button.addEventListener('click', () => openFlashcardDetail(button.dataset.flashcardId)));
+    if (window.formatMathNotation) page.querySelectorAll('.flash-history-question').forEach(window.formatMathNotation);
+    renderMath(page);
   }
 
   function openFlashcardDetail(id) {
@@ -3330,27 +3408,55 @@ const App = (() => {
       if (!exams.has(key)) exams.set(key, exam);
     });
 
-    const flash = { ...(cloud.flash || {}) };
-    Object.entries(local.flash || {}).forEach(([id, localItem]) => {
-      const cloudItem = flash[id];
-      const localEdit = localItem.customCard;
-      const cloudEdit = cloudItem?.customCard;
-      const editedItem = Date.parse(localEdit?.updatedAt || 0) > Date.parse(cloudEdit?.updatedAt || 0)
-        ? localEdit : cloudEdit || localEdit;
-      if (!cloudItem || (localItem.lastReviewedDate || '') > (cloudItem.lastReviewedDate || '')) {
-        flash[id] = {...localItem, ...(editedItem ? {customCard:editedItem} : {})};
-      } else if (localItem.lastReviewedDate === cloudItem.lastReviewedDate) {
-        flash[id] = {
-          ...cloudItem,
-          ...(editedItem ? {customCard:editedItem} : {}),
-          repetitions: Math.max(Number(cloudItem.repetitions) || 0, Number(localItem.repetitions) || 0),
-          intervalDays: Math.max(Number(cloudItem.intervalDays) || 0, Number(localItem.intervalDays) || 0),
-          learned: Boolean(cloudItem.learned || localItem.learned)
+    const aliases = (typeof window !== 'undefined' && window.ENAC_FLASHCARD_ID_ALIASES) || {};
+    const resolveId = id => {
+      let cur = id;
+      const seen = new Set();
+      while (aliases[cur] && !seen.has(cur)) { seen.add(cur); cur = aliases[cur]; }
+      return cur;
+    };
+    const mergeHistory = (a, b) => {
+      const list = item => Array.isArray(item?.reviewHistory)
+        ? item.reviewHistory
+        : (/^\d{4}-\d{2}-\d{2}$/.test(item?.lastReviewedDate || '')
+          ? [{date:item.lastReviewedDate, rating:item.rating, dueDate:item.dueDate || ''}] : []);
+      const map = new Map();
+      [...list(a), ...list(b)].forEach(e => {
+        if (!e || !e.date) return;
+        const k = `${e.date}|${e.rating ?? ''}|${e.dueDate || ''}`;
+        if (!map.has(k)) map.set(k, e);
+      });
+      return [...map.values()].sort((x, y) => (x.date || '').localeCompare(y.date || ''));
+    };
+    const flash = {};
+    const applyFlash = (rawId, item) => {
+      if (!item) return;
+      const id = resolveId(rawId);
+      const existing = flash[id];
+      const existingEdit = existing?.customCard;
+      const incomingEdit = item.customCard;
+      const editedItem = Date.parse(incomingEdit?.updatedAt || 0) > Date.parse(existingEdit?.updatedAt || 0)
+        ? incomingEdit : existingEdit || incomingEdit;
+      const reviewHistory = mergeHistory(existing, item);
+      let merged;
+      if (!existing || (item.lastReviewedDate || '') > (existing.lastReviewedDate || '')) {
+        merged = {...item};
+      } else if (item.lastReviewedDate === existing.lastReviewedDate) {
+        merged = {
+          ...existing,
+          repetitions: Math.max(Number(existing.repetitions) || 0, Number(item.repetitions) || 0),
+          intervalDays: Math.max(Number(existing.intervalDays) || 0, Number(item.intervalDays) || 0),
+          learned: Boolean(existing.learned || item.learned)
         };
       } else {
-        flash[id] = {...cloudItem, ...(editedItem ? {customCard:editedItem} : {})};
+        merged = {...existing};
       }
-    });
+      if (editedItem) merged.customCard = editedItem;
+      if (reviewHistory.length) merged.reviewHistory = reviewHistory;
+      flash[id] = merged;
+    };
+    Object.entries(cloud.flash || {}).forEach(([id, item]) => applyFlash(id, item));
+    Object.entries(local.flash || {}).forEach(([id, item]) => applyFlash(id, item));
 
     const activity = new Map();
     [...(cloud.activity || []), ...(local.activity || [])].forEach(item => {

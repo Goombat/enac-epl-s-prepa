@@ -1,334 +1,660 @@
-// Cartes de mémorisation complémentaires, alignées sur les chapitres du programme EPL/S.
-// Les QCM restent séparés : ces paires servent au rappel actif des définitions et résultats.
-window.ENAC_EXTRA_REVIEW_CARDS = {
-  mathematiques: {
-    complexes: [
-      {id:'conjugate',front:'Comment le conjugué agit-il sur une somme et un produit ?',back:'conj(z+w)=conj(z)+conj(w) et conj(zw)=conj(z)conj(w). Si z≠0, 1/z=conj(z)/|z|².'},
-      {id:'polar',front:'Comment lire le module et l’argument d’un complexe sous forme exponentielle ?',back:'Si z = re^(iθ) avec r>0, alors |z|=r et arg(z)=θ modulo 2π.'},
-      {id:'demoivre',front:'Que donne la formule de Moivre ?',back:'Pour tout entier n : (cos θ+i sin θ)^n = cos(nθ)+i sin(nθ).'},
-      {id:'roots-unity',front:'Quelles sont les racines n-ièmes de l’unité ?',back:'ω_k=e^(2ikπ/n), k=0,…,n−1. Leur somme vaut 0 si n≥2.'}
-    ],
-    suites: [
-      {id:'monotone-bounded',front:'Quel théorème permet de conclure à la convergence d’une suite monotone ?',back:'Toute suite réelle croissante et majorée converge ; toute suite décroissante et minorée converge.'},
-      {id:'geometric',front:'Quelle est la somme des termes d’une suite géométrique ?',back:'Pour q≠1 : Σ(k=0 à n) aq^k = a(1−q^(n+1))/(1−q). Si |q|<1, Σ(k=0 à ∞) aq^k=a/(1−q).'},
-      {id:'squeeze',front:'Que dit le théorème d’encadrement pour les suites ?',back:'Si u_n≤v_n≤w_n à partir d’un certain rang et si u_n,w_n tendent vers la même limite ℓ, alors v_n tend vers ℓ.'},
-      {id:'fixed-point',front:'Que peut-on déduire d’une suite convergente vérifiant u_(n+1)=f(u_n) ?',back:'Si f est continue au voisinage de sa limite ℓ, le passage à la limite donne ℓ=f(ℓ). Cela fournit une condition nécessaire, pas toujours suffisante, de convergence.'}
-    ],
-    fonctions: [
-      {id:'chain-rule',front:'Quelle est la dérivée d’une composée f∘g ?',back:'(f∘g)′(x)=f′(g(x))g′(x), lorsque les fonctions sont dérivables et la composée définie.'},
-      {id:'rolle-mvt',front:'Que garantissent les théorèmes de Rolle et des accroissements finis ?',back:'Pour f réelle continue sur [a,b] et dérivable sur ]a,b[, il existe c∈]a,b[ tel que f(b)−f(a)=f′(c)(b−a). Si f(a)=f(b), on obtient f′(c)=0.'},
-      {id:'inverse-derivative',front:'Quelle est la dérivée de la fonction réciproque ?',back:'Si f est continue et strictement monotone sur un intervalle, dérivable en x₀ intérieur avec f′(x₀)≠0, alors (f⁻¹)′(f(x₀))=1/f′(x₀).'},
-      {id:'convexity',front:'Comment le signe de f″ caractérise-t-il la convexité ?',back:'Sur un intervalle, f″≥0 implique que f est convexe ; f″≤0 implique que f est concave.'}
-    ],
-    dl: [
-      {id:'exp-dl',front:'Quels sont les développements limités usuels de exp(x) et ln(1+x) en 0 ?',back:'exp(x)=Σ(k=0 à n)x^k/k! + o(x^n). ln(1+x)=Σ(k=1 à n)(−1)^(k+1)x^k/k + o(x^n), pour x→0.'},
-      {id:'sin-cos-dl',front:'Quels sont les premiers termes des développements limités de sin(x) et cos(x) en 0 ?',back:'sin(x)=x−x³/3!+x⁵/5!+… ; cos(x)=1−x²/2!+x⁴/4!+…'},
-      {id:'equivalent',front:'Que signifie f(x)∼g(x) au voisinage de a ?',back:'Le quotient f(x)/g(x) tend vers 1 lorsque x tend vers a (avec g non nul au voisinage considéré).'},
-      {id:'dl-operations',front:'Comment obtenir le développement limité d’un produit ou d’un quotient ?',back:'Multiplier ou diviser les développements en conservant les termes jusqu’à l’ordre recherché ; pour un quotient, le terme constant du dénominateur doit être non nul.'}
-    ],
-    integration: [
-      {id:'primitive',front:'Quelle relation définit une primitive F de f ?',back:'F′=f sur l’intervalle. Deux primitives d’une même fonction sur un intervalle diffèrent d’une constante.'},
-      {id:'fundamental',front:'Que dit le théorème fondamental de l’analyse ?',back:'Si f est continue et F une primitive, ∫ₐᵇ f(x)dx=F(b)−F(a).'},
-      {id:'substitution',front:'Quelle formule utiliser pour un changement de variable u=φ(x) ?',back:'∫ₐᵇ f(φ(x))φ′(x)dx = ∫φ(a)^φ(b) f(u)du.'},
-      {id:'integral-properties',front:'Quelles propriétés de base vérifier pour une intégrale définie ?',back:'Linéarité, additivité des intervalles et positivité : si f≥0, alors ∫ₐᵇf≥0 pour a≤b.'}
-    ],
-    equadiff: [
-      {id:'linear-first-order',front:'Comment résoudre y′+a y=b avec a,b constants et a≠0 ?',back:'Solution générale : y(x)=b/a + C e^(−ax). La solution particulière constante vaut b/a.'},
-      {id:'integrating-factor',front:'Quel facteur intégrant résout y′+a(x)y=b(x) ?',back:'μ(x)=exp(∫a(x)dx). Alors (μy)′=μb, puis on intègre.'},
-      {id:'second-order-char',front:'Comment résoudre une équation différentielle linéaire homogène à coefficients constants ?',back:'On cherche les racines de l’équation caractéristique associée ; les solutions dépendent de leur nature et de leur multiplicité.'},
-      {id:'initial-condition',front:'À quoi sert une condition initiale dans une équation différentielle ?',back:'Elle détermine les constantes de la solution générale afin d’obtenir la solution correspondant à la valeur imposée.'}
-    ],
-    series: [
-      {id:'geometric-series',front:'Quand la série géométrique Σq^n converge-t-elle et quelle est sa somme ?',back:'Elle converge si |q|<1 et sa somme vaut 1/(1−q). Elle diverge si |q|≥1.'},
-      {id:'harmonic-p',front:'Pour quelles valeurs de p la série Σ1/n^p converge-t-elle ?',back:'Elle converge si p>1 et diverge si p≤1.'},
-      {id:'absolute-convergence',front:'Que permet la convergence absolue d’une série réelle ?',back:'Si Σ|u_n| converge, alors Σu_n converge.'},
-      {id:'series-comparison',front:'Quel sens donner au critère de comparaison des séries positives ?',back:'Si 0≤u_n≤v_n à partir d’un certain rang, la convergence de Σv_n entraîne celle de Σu_n ; la divergence de Σu_n entraîne celle de Σv_n.'}
-    ],
-    algebre_lineaire: [
-      {id:'subspace',front:'Quels critères caractérisent un sous-espace vectoriel ?',back:'Il contient le vecteur nul et est stable par addition et multiplication par un scalaire.'},
-      {id:'basis',front:'Qu’est-ce qu’une base d’un espace vectoriel ?',back:'Une famille à la fois libre et génératrice. En dimension finie, tout vecteur s’y écrit de façon unique.'},
-      {id:'dimension-sum',front:'Quelle formule donne la dimension d’une somme de deux sous-espaces ?',back:'dim(F+G)=dim(F)+dim(G)−dim(F∩G). Si la somme est directe, dim(F⊕G)=dim(F)+dim(G).'},
-      {id:'kernel-image',front:'Que sont le noyau et l’image d’une application linéaire ?',back:'Ker(f)={x:f(x)=0} et Im(f)={f(x):x dans E}. Ce sont des sous-espaces de l’espace de départ et d’arrivée respectivement.'}
-    ],
-    matrices: [
-      {id:'matrix-product',front:'Le produit matriciel est-il commutatif ?',back:'En général, non : AB≠BA. Il est associatif et distributif ; l’ordre des facteurs doit être conservé.'},
-      {id:'two-by-two-det',front:'Quel est le déterminant de la matrice [[a,b],[c,d]] ?',back:'det(A)=ad−bc. La matrice est inversible si et seulement si ce déterminant est non nul.'},
-      {id:'inverse-formula',front:'Quelle formule donne l’inverse d’une matrice 2×2 inversible ?',back:'A⁻¹=(1/(ad−bc))[[d,−b],[−c,a]].'},
-      {id:'det-transpose',front:'Quelles propriétés du déterminant sont utiles pour les matrices ?',back:'det(AB)=det(A)det(B), det(Aᵀ)=det(A), et det(A)≠0 équivaut à l’inversibilité.'}
-    ],
-    reduction: [
-      {id:'characteristic-poly',front:'Comment caractériser les valeurs propres d’une matrice carrée A ?',back:'Ce sont les racines de det(A−λI)=0, le polynôme caractéristique.'},
-      {id:'eigenvectors',front:'Qu’est-ce qu’un vecteur propre associé à λ ?',back:'Un vecteur non nul x tel que Ax=λx. Les vecteurs propres associés à λ, avec le vecteur nul, forment le sous-espace propre.'},
-      {id:'distinct-eigenvalues',front:'Que sait-on des vecteurs propres associés à des valeurs propres distinctes ?',back:'Ils sont linéairement indépendants. Une matrice n×n ayant n valeurs propres distinctes est diagonalisable.'},
-      {id:'diagonalization',front:'Que signifie diagonaliser une matrice A ?',back:'Trouver une matrice inversible P et une matrice diagonale D telles que A=PDP⁻¹. Alors A^n=PD^nP⁻¹.'}
-    ],
-    probabilites: [
-      {id:'bayes',front:'Quelle est la formule de Bayes ?',back:'Si P(B)>0 : P(A|B)=P(B|A)P(A)/P(B).'},
-      {id:'conditional-product',front:'Quelle relation lie probabilité conditionnelle et intersection ?',back:'P(A∩B)=P(A|B)P(B)=P(B|A)P(A), lorsque les probabilités conditionnelles sont définies.'},
-      {id:'expectation-variance',front:'Comment calculer espérance et variance d’une variable aléatoire finie ?',back:'E(X)=ΣxP(X=x) et Var(X)=E(X²)−E(X)².'},
-      {id:'binomial-law',front:'Quelle est la loi d’une variable binomiale B(n,p) ?',back:'P(X=k)=C(n,k)p^k(1−p)^(n−k), pour k=0,…,n ; E(X)=np et Var(X)=np(1−p).'}
-    ],
-    logique_ensembles: [
-      {id:'contrapositive',front:'Quelle est la contraposée de P⇒Q ?',back:'¬Q⇒¬P. Une implication et sa contraposée sont logiquement équivalentes.'},
-      {id:'equivalence',front:'Que signifie P⇔Q ?',back:'P⇒Q et Q⇒P ; les deux propositions ont la même valeur de vérité.'},
-      {id:'de-morgan',front:'Quelles sont les lois de De Morgan pour deux ensembles ?',back:'Complémentaire de A∩B = Aᶜ∪Bᶜ ; complémentaire de A∪B = Aᶜ∩Bᶜ.'},
-      {id:'injections-surjections',front:'Comment distinguer injection, surjection et bijection ?',back:'Injection : deux antécédents ayant la même image sont égaux. Surjection : tout élément d’arrivée a un antécédent. Bijection : injection et surjection.'}
-    ],
-    calcul_trigo: [
-      {id:'pythagorean',front:'Quelle identité trigonométrique relie sinus et cosinus ?',back:'cos²x+sin²x=1.'},
-      {id:'addition-formulas',front:'Quelles sont les formules d’addition du cosinus et du sinus ?',back:'cos(a±b)=cos a cos b∓sin a sin b ; sin(a±b)=sin a cos b±cos a sin b.'},
-      {id:'double-angle',front:'Quelles formules donnent sin(2x) et cos(2x) ?',back:'sin(2x)=2sin x cos x ; cos(2x)=cos²x−sin²x=1−2sin²x=2cos²x−1.'},
-      {id:'derivatives-trig',front:'Quelles sont les dérivées de sin(u), cos(u) et tan(u) ?',back:'(sin u)′=u′cos u ; (cos u)′=−u′sin u ; (tan u)′=u′/cos²u lorsque cos u≠0.'}
-    ],
-    polynomes: [
-      {id:'division-euclidean',front:'Que garantit la division euclidienne de polynômes ?',back:'Pour A et B≠0, il existe un unique couple (Q,R) tel que A=BQ+R avec R=0 ou deg(R)<deg(B).'},
-      {id:'factor-theorem',front:'Quel lien existe entre racine et facteur d’un polynôme ?',back:'α est racine de P si et seulement si X−α divise P.'},
-      {id:'root-bound',front:'Combien de racines distinctes un polynôme non nul de degré n peut-il avoir ?',back:'Au plus n racines.'},
-      {id:'rational-domain',front:'Quel est le domaine de définition d’une fraction rationnelle P/Q ?',back:'Les réels ou complexes où Q ne s’annule pas, selon le cadre étudié.'}
-    ],
-    geometrie_euclidienne: [
-      {id:'cauchy-schwarz',front:'Que dit l’inégalité de Cauchy-Schwarz ?',back:'|u·v|≤||u|| ||v||, avec égalité si et seulement si u et v sont colinéaires.'},
-      {id:'norm-dot',front:'Comment exprimer une norme à partir du produit scalaire ?',back:'||u||²=u·u et ||u−v||²=||u||²+||v||²−2u·v.'},
-      {id:'projection',front:'Comment décomposer un vecteur selon une droite dirigée par un vecteur unitaire e ?',back:'Projection sur la droite : (u·e)e. La composante orthogonale est u−(u·e)e.'},
-      {id:'parallelogram',front:'Quelle est l’identité du parallélogramme ?',back:'||u+v||²+||u−v||²=2||u||²+2||v||².'}
-    ]
-  },
-  physique: {
-    cinematique: [
-      {id:'position-velocity',front:'Comment obtenir vitesse et accélération à partir du vecteur position ?',back:'v=dr/dt et a=dv/dt=d²r/dt².'},
-      {id:'uniform-acceleration',front:'Quelles relations s’appliquent à un mouvement rectiligne d’accélération constante ?',back:'v(t)=v₀+at et x(t)=x₀+v₀t+(1/2)at².'},
-      {id:'polar-velocity',front:'Quelle est la vitesse en coordonnées polaires planes ?',back:'v=ṙ e_r+r θ̇ e_θ.'},
-      {id:'polar-acceleration',front:'Quelle est l’accélération en coordonnées polaires planes ?',back:'a=(r̈−rθ̇²)e_r+(rθ̈+2ṙθ̇)e_θ.'}
-    ],
-    dynamique: [
-      {id:'newton-frame',front:'Dans quel référentiel applique-t-on directement la deuxième loi de Newton ?',back:'Dans un référentiel galiléen : ΣF_ext=dp/dt, et pour une masse constante ΣF_ext=ma.'},
-      {id:'action-reaction',front:'Que dit le principe des actions réciproques ?',back:'Si A exerce une force sur B, B exerce simultanément sur A une force opposée, de même direction et même intensité.'},
-      {id:'weight',front:'Quelle est l’expression du poids près de la surface terrestre ?',back:'P=mg, dirigé verticalement vers le bas dans le référentiel terrestre usuel.'},
-      {id:'work-energy',front:'Que dit le théorème de l’énergie cinétique pour un point matériel ?',back:'La variation d’énergie cinétique entre deux positions est égale à la somme des travaux des forces appliquées.'}
-    ],
-    forces_centrales: [
-      {id:'central-angular',front:'Quelle grandeur se conserve pour un mouvement soumis à une force centrale ?',back:'Le moment cinétique par rapport au centre de force, car le moment de la force est nul.'},
-      {id:'gravity-law',front:'Quelle est la loi de gravitation universelle ?',back:'Deux masses m₁,m₂ séparées de r s’attirent avec une force de norme Gm₁m₂/r², portée par leur droite.'},
-      {id:'gravity-potential',front:'Quel potentiel gravitationnel associer à une masse M, en prenant zéro à l’infini ?',back:'Énergie potentielle U(r)=−GMm/r et potentiel par unité de masse Φ(r)=−GM/r.'},
-      {id:'circular-orbit',front:'Quelle relation relie vitesse orbitale et rayon pour une orbite circulaire gravitationnelle ?',back:'v²/r=GM/r², donc v=√(GM/r).'}
-    ],
-    optique: [
-      {id:'snell-descartes',front:'Que dit la loi de Snell-Descartes pour la réfraction ?',back:'n₁ sin(i₁)=n₂ sin(i₂), les angles étant mesurés par rapport à la normale.'},
-      {id:'lens-conjugation',front:'Quelle relation de conjugaison utilise une lentille mince avec distances orientées ?',back:'1/OA′−1/OA=1/f′.'},
-      {id:'lens-magnification',front:'Quelle est l’expression du grandissement transversal d’une lentille mince ?',back:'γ=A′B′/AB=OA′/OA.'},
-      {id:'total-reflection',front:'Quand observe-t-on une réflexion totale ?',back:'Lors d’un passage d’un milieu plus réfringent vers un milieu moins réfringent, si l’angle d’incidence dépasse l’angle critique sin(i_c)=n₂/n₁.'}
-    ],
-    thermodynamique: [
-      {id:'ideal-gas',front:'Quelle est l’équation d’état d’un gaz parfait ?',back:'PV=nRT, avec T en kelvins.'},
-      {id:'first-principle',front:'Quelle écriture du premier principe est utilisée pour un système fermé ?',back:'ΔU=W+Q si W et Q désignent les transferts reçus par le système.'},
-      {id:'calorimetry',front:'Comment relier variation de température et chaleur reçue à capacité thermique constante ?',back:'Pour un système sans changement d’état, à capacité thermique pertinente constante et sans autre transfert énergétique, Q=CΔT. Pour un gaz, préciser le chemin, par exemple C=Cp à pression constante avec seul travail de pression.'},
-      {id:'ideal-gas-capacities',front:'Quelle relation relie les capacités thermiques molaires d’un gaz parfait ?',back:'C_p−C_v=R (relation de Mayer). Pour un gaz parfait, U et H ne dépendent que de la température.'}
-    ],
-    electrocinetique: [
-      {id:'ohm-law',front:'Quelle est la loi d’Ohm pour une résistance ?',back:'U=RI avec la convention récepteur.'},
-      {id:'kirchhoff',front:'Que disent les lois des nœuds et des mailles ?',back:'Loi des nœuds : somme algébrique des courants en un nœud nulle. Loi des mailles : somme algébrique des tensions sur une maille nulle.'},
-      {id:'capacitor',front:'Quelles relations caractérisent un condensateur idéal ?',back:'q=Cu et i=C du/dt en convention récepteur ; son énergie stockée vaut (1/2)Cu².'},
-      {id:'inductor',front:'Quelles relations caractérisent une bobine idéale ?',back:'u=L di/dt en convention récepteur ; son énergie magnétique stockée vaut (1/2)Li².'}
-    ],
-    electromagnetisme: [
-      {id:'coulomb',front:'Quelle est la loi de Coulomb dans le vide ?',back:'Deux charges q₁,q₂ à distance r exercent des forces de norme |q₁q₂|/(4πε₀r²), répulsives si elles sont de même signe.'},
-      {id:'electric-field',front:'Comment définir le champ électrique en un point ?',back:'E=F/q pour une charge test positive q placée en ce point.'},
-      {id:'lorentz',front:'Quelle force agit sur une charge q animée d’une vitesse v dans les champs E et B ?',back:'F=q(E+v×B).'},
-      {id:'magnetic-flux',front:'Comment définir le flux d’un champ magnétique uniforme à travers une surface plane ?',back:'Φ=B·S=B S cosθ, où θ est l’angle entre B et la normale à la surface.'}
-    ],
-    ondes: [
-      {id:'traveling-wave',front:'Quelle forme décrit une onde progressive se propageant vers +x à la célérité c ?',back:'Une grandeur s’écrit f(x−ct) ; elle se propage sans déformation dans le modèle idéal.'},
-      {id:'frequency-wavelength',front:'Quelle relation lie célérité, fréquence et longueur d’onde ?',back:'c=λf.'},
-      {id:'phase-path',front:'Quelle différence de marche rend deux ondes cohérentes constructives ?',back:'Pour des sources en phase, δ=kλ avec k entier. Les interférences sont destructives pour δ=(k+1/2)λ.'},
-      {id:'phase-difference',front:'Quelle relation lie différence de phase et différence de marche ?',back:'Δφ=2πδ/λ modulo 2π.'}
-    ],
-    fluides: [
-      {id:'hydrostatic',front:'Quelle équation traduit l’équilibre hydrostatique dans un fluide au repos ?',back:'En altitude z orientée vers le haut : dp/dz=−ρg.'},
-      {id:'continuity',front:'Que devient le débit volumique d’un fluide incompressible dans une conduite ?',back:'Il se conserve : Q_v=S v=constante dans une conduite sans fuite.'},
-      {id:'bernoulli',front:'Quelles hypothèses usuelles permettent d’appliquer Bernoulli le long d’une ligne de courant ?',back:'Écoulement permanent, fluide incompressible et non visqueux, sans apport ni dissipation mécanique ; p/ρ+v²/2+gz est alors constant le long d’une ligne de courant.'},
-      {id:'archimedes',front:'Que dit le principe d’Archimède ?',back:'Un corps immergé reçoit une poussée verticale vers le haut égale au poids du fluide déplacé.'}
-    ],
-    quantite_mouvement: [
-      {id:'momentum-definition',front:'Comment définir la quantité de mouvement d’un point matériel ?',back:'p=mv.'},
-      {id:'momentum-system',front:'Que dit le théorème de la quantité de mouvement pour un système ?',back:'La dérivée temporelle de la quantité de mouvement totale est égale à la résultante des forces extérieures.'},
-      {id:'center-mass',front:'Comment définir le centre de masse d’un système discret ?',back:'r_G=(Σm_i r_i)/(Σm_i).'},
-      {id:'isolated-momentum',front:'Quelle conséquence découle d’une résultante extérieure nulle ?',back:'La quantité de mouvement totale se conserve.'}
-    ],
-    solides: [
-      {id:'rigid-velocity',front:'Quelle relation lie les vitesses de deux points A et B d’un solide indéformable ?',back:'v_B=v_A+ω×AB.'},
-      {id:'angular-velocity',front:'Que représente le vecteur vitesse angulaire ω ?',back:'Il indique l’axe et le sens de rotation ; sa norme est la vitesse angulaire en rad·s⁻¹.'},
-      {id:'parallel-axis',front:'Que dit le théorème de Huygens pour le moment d’inertie ?',back:'I_O=I_G+md² pour un axe parallèle passant à distance d du centre de masse G.'},
-      {id:'solid-rotation-energy',front:'Quelle est l’énergie cinétique d’un solide en rotation autour d’un axe fixe ?',back:'E_c=(1/2)Iω².'}
-    ],
-    induction: [
-      {id:'faraday',front:'Quelle est la loi de Faraday pour la force électromotrice induite ?',back:'e=−dΦ/dt, où Φ est le flux magnétique traversant le circuit.'},
-      {id:'lenz',front:'Que traduit le signe moins de la loi de Faraday ?',back:'La loi de Lenz : le courant induit s’oppose, par ses effets, à la variation du flux qui lui a donné naissance.'},
-      {id:'self-inductance',front:'Comment relier flux propre et courant pour une bobine linéaire ?',back:'Le flux total lié aux spires vaut Φ=L i, où L est l’inductance.'},
-      {id:'induced-current',front:'Dans quel sens apparaît le courant induit ?',back:'Dans le sens qui crée un champ s’opposant à la variation du flux magnétique à travers le circuit.'}
-    ],
-    thermo_bilans: [
-      {id:'enthalpy',front:'Comment définir l’enthalpie d’un système ?',back:'H=U+pV. À pression constante, si seul un travail de pression est échangé, la chaleur reçue vaut ΔH.'},
-      {id:'entropy-balance',front:'Quelle forme prend le bilan d’entropie d’un système fermé ?',back:'ΔS=S échangée+S créée, avec S créée≥0 ; elle est nulle pour une transformation réversible.'},
-      {id:'carnot',front:'Quel est le rendement maximal d’un moteur entre deux thermostats ?',back:'η≤1−T_froid/T_chaud, avec les températures en kelvins ; l’égalité correspond au cycle réversible de Carnot.'},
-      {id:'heat-engine',front:'Quel est le bilan énergétique d’un moteur cyclique ?',back:'Sur un cycle, ΔU=0 : le travail net fourni est égal à la chaleur nette reçue.'}
-    ]
-  },
-  anglais: {
-    grammar_tenses: [
-      {id:'past-simple-continuous',front:'Quand choisir le past simple plutôt que le past continuous ?',back:'Le past simple présente un fait terminé ; le past continuous décrit une action en cours à un moment passé, souvent interrompue par un fait au past simple.'},
-      {id:'present-perfect-form',front:'Comment former le present perfect et quels repères lui sont associés ?',back:'have/has + participe passé ; expérience ou résultat lié au présent, souvent avec ever, never, already, yet, since ou for.'},
-      {id:'past-perfect',front:'Quand employer le past perfect ?',back:'Pour marquer une action antérieure à un autre moment passé : had + participe passé.'},
-      {id:'stative-verbs',front:'Quels verbes sont généralement évités au continuous ?',back:'Les verbes d’état comme know, believe, want, need, belong et seem s’emploient généralement au simple.'}
-    ],
-    grammar_modals: [
-      {id:'modal-form',front:'Quelle forme verbale suit généralement un modal ?',back:'La base verbale sans to : can go, must leave. Les modaux ne prennent pas de -s à la troisième personne.'},
-      {id:'must-have',front:'Quelle différence entre must have + participe passé et should have + participe passé ?',back:'Must have exprime une déduction forte sur le passé ; should have exprime souvent un regret, un reproche ou un conseil non suivi.'},
-      {id:'may-might',front:'Quelle nuance expriment may et might ?',back:'Ils expriment une possibilité ; might présente souvent une hypothèse plus prudente ou moins certaine.'},
-      {id:'could-would',front:'Quelle différence générale entre could et would dans une demande ?',back:'Could you…? demande une capacité ou une faveur poliment ; Would you…? sollicite plus directement la volonté de la personne.'}
-    ],
-    grammar_articles: [
-      {id:'zero-article',front:'Quand emploie-t-on souvent l’article zéro en anglais ?',back:'Pour parler en général des noms pluriels ou indénombrables : Birds fly. Information is useful.'},
-      {id:'the-specific',front:'Quand emploie-t-on the ?',back:'Quand le référent est identifié ou unique dans le contexte : the book on the table, the sun.'},
-      {id:'few-little',front:'Quelle différence entre few/a few et little/a little ?',back:'Few/a few s’emploient avec les noms dénombrables pluriels ; little/a little avec les indénombrables. A few/a little indiquent une quantité positive.'},
-      {id:'much-many',front:'Quelle différence entre much et many ?',back:'Much accompagne les noms indénombrables ; many accompagne les noms dénombrables pluriels.'}
-    ],
-    grammar_relatives: [
-      {id:'relative-pronouns',front:'Quels pronoms relatifs désignent une personne, une chose ou un lieu ?',back:'Who/that pour une personne, which/that pour une chose, where pour un lieu. Whose marque la possession.'},
-      {id:'relative-omission',front:'Quand peut-on omettre le pronom relatif en anglais ?',back:'Dans une relative déterminative, lorsque le pronom est complément et non sujet : the book (that) I read.'},
-      {id:'defining-nondefining',front:'Quelle différence de ponctuation entre relative déterminative et non déterminative ?',back:'La relative déterminative identifie le nom sans virgules ; la non déterminative ajoute une information et est encadrée de virgules.'},
-      {id:'relative-preposition',front:'Où placer une préposition dans une relative ?',back:'En fin de relative en anglais courant (the person I spoke to) ou devant whom/which dans un registre formel (to whom I spoke).'}
-    ],
-    grammar_prepositions: [
-      {id:'time-prepositions',front:'Quelles prépositions utiliser avec une heure, un jour et un mois ?',back:'At 8 o’clock, on Monday, in July / in 2026.'},
-      {id:'place-prepositions',front:'Quelle règle simple distingue in, on et at pour les lieux ?',back:'In pour un espace ou une zone, on pour une surface ou une ligne, at pour un point ou une adresse précise ; le choix dépend aussi des expressions figées.'},
-      {id:'depend-on',front:'Quelle préposition suit le verbe depend ?',back:'Depend on : It depends on the weather.'},
-      {id:'phrasal-pronoun',front:'Où placer le pronom avec un phrasal verb séparable ?',back:'Entre le verbe et la particule : turn it off. Avec un nom, les deux placements sont souvent possibles : turn off the light / turn the light off.'}
-    ],
-    grammar_conditionals: [
-      {id:'zero-conditional',front:'Quelle structure exprime une vérité générale avec le zero conditional ?',back:'If + present simple, present simple : If water reaches 100°C, it boils.'},
-      {id:'unless',front:'Quel sens a unless ?',back:'Unless signifie “if…not” : We will go unless it rains = nous irons s’il ne pleut pas.'},
-      {id:'wish-present',front:'Quelle forme suit wish pour exprimer un regret sur le présent ?',back:'Wish + past simple : I wish I knew the answer.'},
-      {id:'wish-past',front:'Quelle forme suit wish pour regretter un fait passé ?',back:'Wish + past perfect : I wish I had studied more.'}
-    ],
-    grammar_passive: [
-      {id:'passive-formation',front:'Comment former une phrase passive en anglais ?',back:'Sujet + be conjugué au temps voulu + participe passé ; l’agent peut être introduit par by.'},
-      {id:'passive-tense',front:'Comment conserver le temps lors du passage à la voix passive ?',back:'Conjuguer be au temps de la phrase active, puis ajouter le participe passé : writes→is written, wrote→was written, has written→has been written.'},
-      {id:'reported-backshift',front:'Quel recul des temps est fréquent au discours indirect après un verbe introducteur au passé ?',back:'Present→past, will→would, can→could ; ce recul peut être absent si l’énoncé reste vrai ou actuel.'},
-      {id:'say-tell-reported',front:'Quelle construction distingue say et tell au discours indirect ?',back:'Say + proposition ; tell + personne + proposition : She said that… / She told me that…'}
-    ],
-    grammar_advanced: [
-      {id:'superlative',front:'Comment former le superlatif d’un adjectif long ?',back:'The most + adjectif : the most important. Les adjectifs courts prennent souvent -est : the fastest.'},
-      {id:'so-such',front:'Quelle structure distingue so et such ?',back:'So + adjectif/adverbe ; such + (a/an) + adjectif + nom : so difficult, such a difficult task.'},
-      {id:'too-enough',front:'Où placer too et enough par rapport à un adjectif ?',back:'Too précède l’adjectif : too difficult. Enough le suit : old enough.'},
-      {id:'adverb-position',front:'Où placer généralement un adverbe de fréquence ?',back:'Avant le verbe lexical, mais après be et après le premier auxiliaire : often flies, is often late, has often flown.'}
-    ],
-    vocab_general: [
-      {id:'bring-take',front:'Quelle différence entre bring et take ?',back:'Bring = apporter vers le locuteur ou le lieu de référence ; take = emporter vers un autre lieu.'},
-      {id:'borrow-lend',front:'Quelle différence entre borrow et lend ?',back:'Borrow = emprunter quelque chose à quelqu’un ; lend = prêter quelque chose à quelqu’un.'},
-      {id:'job-work',front:'Quelle différence entre job et work ?',back:'Job est un emploi ou poste dénombrable ; work désigne le travail en général et est souvent indénombrable.'},
-      {id:'rise-raise',front:'Quelle différence entre rise et raise ?',back:'Rise est intransitif : prices rise. Raise est transitif : companies raise prices.'}
-    ],
-    vocab_aviation: [
-      {id:'heading-track',front:'Quelle différence entre heading et track en navigation aérienne ?',back:'Heading est la direction vers laquelle pointe le nez de l’avion ; track est sa trajectoire réelle au sol, influencée par le vent.'},
-      {id:'altitude-height',front:'Quelle différence entre altitude et height en aviation ?',back:'Altitude est la hauteur par rapport au niveau moyen de la mer ; height est la hauteur par rapport à un repère local, souvent le terrain.'},
-      {id:'runway-taxiway',front:'Quelle différence entre runway et taxiway ?',back:'Runway est la piste de décollage et d’atterrissage ; taxiway est la voie de circulation au sol.'},
-      {id:'turbulence',front:'Que signifie turbulence en aviation ?',back:'Mouvements irréguliers de l’air qui provoquent des variations de vitesse ou d’attitude de l’aéronef.'}
-    ],
-    reading_comprehension: [
-      {id:'skimming-scanning',front:'Quelle différence entre skimming et scanning ?',back:'Skimming parcourt rapidement un texte pour en saisir l’idée générale ; scanning cherche une information précise.'},
-      {id:'reference-words',front:'Comment retrouver le référent d’un pronom dans un texte ?',back:'Chercher un antécédent compatible en nombre, genre et sens, souvent dans la phrase précédente.'},
-      {id:'inference',front:'Comment répondre à une question d’inférence ?',back:'Combiner les indices du texte et la logique, sans ajouter une information contredite ou non soutenue par le passage.'},
-      {id:'connectors',front:'À quoi servent les connecteurs logiques dans un texte ?',back:'Ils indiquent le rapport entre les idées : opposition (however), cause (because), conséquence (therefore), ajout (moreover) ou concession (although).'}
-    ],
-    error_detection: [
-      {id:'subject-verb',front:'Quelle règle d’accord appliquer au présent simple à la troisième personne du singulier ?',back:'Ajouter généralement -s au verbe lexical : he works, she flies. Après does, garder la base verbale : does he work?'},
-      {id:'uncountable-nouns',front:'Quels noms courants sont indénombrables en anglais ?',back:'Advice, information, equipment, furniture et luggage sont généralement indénombrables : advice, some information.'},
-      {id:'gerund-infinitive',front:'Quelle forme suit enjoy et quelle forme suit want ?',back:'Enjoy + verbe en -ing ; want + to + base verbale.'},
-      {id:'comparative-agreement',front:'Comment former le comparatif de supériorité ?',back:'Adjectif court + -er + than ; adjectif long : more + adjectif + than. Attention aux formes irrégulières : good→better, bad→worse.'}
-    ],
-    vocab_press_society: [
-      {id:'inflation',front:'Que signifient inflation et cost of living ?',back:'Inflation est la hausse générale des prix ; cost of living désigne le coût des biens et services nécessaires à la vie quotidienne.'},
-      {id:'emissions',front:'Que signifient to cut/reduce emissions et to phase out ?',back:'Cut/reduce emissions = réduire les émissions ; phase out = supprimer progressivement une activité ou un produit.'},
-      {id:'inequality',front:'Quelle différence entre inequality et poverty ?',back:'Inequality désigne une répartition inégale des revenus ou des ressources ; poverty désigne le manque de ressources nécessaires.'},
-      {id:'trend-language',front:'Quelles expressions courantes décrivent une tendance à la hausse ou à la baisse ?',back:'Rise/increase/grow = augmenter ; fall/decline/drop = diminuer. A rise/fall in prices décrit une évolution.'}
-    ],
-    vocab_collocations: [
-      {id:'take-collocations',front:'Donne trois collocations fréquentes avec take.',back:'Take responsibility, take a break, take part in.'},
-      {id:'make-do',front:'Donne deux collocations fréquentes avec make et deux avec do.',back:'Make a decision, make progress ; do homework, do research.'},
-      {id:'false-actually',front:'Que signifient actually, currently et eventually ?',back:'Actually = en fait ; currently = actuellement ; eventually = finalement / à terme.'},
-      {id:'false-sensible',front:'Quelle différence entre sensible et sensitive ?',back:'Sensible = raisonnable ; sensitive = sensible au sens de réactif ou facilement affecté.'}
-    ]
-  }
-};
-
-// Rappels associés aux compléments scientifiques.
+// Catalogue canonique et dédupliqué des flashcards EPL/S (Maths PCSI, Physique MPSI, Anglais).
+// Source unique : remplace les 4 couches empilées (courseQuestions, flashcards, ENAC_EXTRA_REVIEW_CARDS,
+// section.reviewCards et ENAC_EXTRA_GAP_CARDS) afin d’éliminer tout doublon tout en préservant les IDs
+// historiques via ENAC_FLASHCARD_ID_ALIASES.
 (function () {
-  const cards = window.ENAC_EXTRA_REVIEW_CARDS;
-  const add = (subject, chapter, rows) => {
-    const list = cards[subject][chapter] || (cards[subject][chapter] = []);
-    rows.forEach(([id, front, back]) => list.push({id:'review_' + id, front, back}));
+  const DECK = { mathematiques: {}, physique: {}, anglais: {} };
+  const add = (sub, ch, rows) => {
+    DECK[sub][ch] = rows.map(([id, front, back]) => ({ id, front, back }));
   };
-  add('mathematiques', 'logique_ensembles', [
-    ['euclide','Comment calculer un PGCD par divisions successives ?','Remplacer (a,b) par (b,r), où a=bq+r et 0≤r<b. Le dernier reste non nul est le PGCD.'],
-    ['bezout','Comment décrire les solutions de ax+by=c quand a et b sont premiers entre eux ?','Si (x₀,y₀) est une solution, les solutions sont (x₀+bk,y₀−ak), k entier. L’existence équivaut à pgcd(a,b) divisant c dans le cas général.']
+
+  // =========================================================================
+  // MATHÉMATIQUES — PCSI (15 chapitres du socle + 1 approfondissement)
+  // =========================================================================
+
+  add('mathematiques', 'complexes', [
+    ['card_1', 'Comment calculer le module et l’inverse d’un complexe \\(z = a + ib\\) ?', '\\(|z| = \\sqrt{a^2 + b^2}\\) (pour \\(a,b \\in \\mathbb{R}\\)). Si \\(z \\ne 0\\), \\(\\frac{1}{z} = \\frac{\\bar z}{|z|^2} = \\frac{a - ib}{a^2 + b^2}\\). Piège : ne jamais écrire \\(\\sqrt{z^2} = |z|\\) pour \\(z \\notin \\mathbb{R}\\).'],
+    ['extra_conjugate', 'Comment le conjugué agit-il sur la somme, le produit et le module ?', '\\(\\overline{z+w} = \\bar z + \\bar w\\), \\(\\overline{zw} = \\bar z\\,\\bar w\\) et \\(|\\bar z| = |z|\\). De plus \\(\\operatorname{Re}(z) = \\frac{z+\\bar z}{2}\\) et \\(\\operatorname{Im}(z) = \\frac{z-\\bar z}{2i}\\) ; \\(z \\in \\mathbb{R} \\iff z = \\bar z\\).'],
+    ['card_2', 'Comment lire et multiplier deux complexes sous forme exponentielle ?', 'Si \\(z_1 = r_1 e^{i\\theta_1}\\) et \\(z_2 = r_2 e^{i\\theta_2}\\) avec \\(r_1, r_2 > 0\\), alors \\(|z_1 z_2| = r_1 r_2\\) et \\(\\arg(z_1 z_2) \\equiv \\theta_1 + \\theta_2 \\pmod{2\\pi}\\). Pour un quotient, il faut \\(z_2 \\ne 0\\) et les arguments se soustraient.'],
+    ['extra_demoivre', 'Énoncer les formules d’Euler et de Moivre.', 'Euler : \\(\\cos\\theta = \\frac{e^{i\\theta}+e^{-i\\theta}}{2}\\), \\(\\sin\\theta = \\frac{e^{i\\theta}-e^{-i\\theta}}{2i}\\) (\\(\\theta \\in \\mathbb{R}\\)). Moivre : pour \\(n \\in \\mathbb{Z}\\), \\((\\cos\\theta + i\\sin\\theta)^n = \\cos(n\\theta) + i\\sin(n\\theta)\\). Utile pour linéariser \\(\\cos^p\\theta\\sin^q\\theta\\).'],
+    ['angle_moitie', 'Comment factoriser \\(e^{i\\alpha} + e^{i\\beta}\\) et \\(e^{i\\alpha} - e^{i\\beta}\\) (angle moitié) ?', '\\(e^{i\\alpha} + e^{i\\beta} = 2\\cos\\!\\left(\\frac{\\alpha-\\beta}{2}\\right)e^{i\\frac{\\alpha+\\beta}{2}}\\) et \\(e^{i\\alpha} - e^{i\\beta} = 2i\\sin\\!\\left(\\frac{\\alpha-\\beta}{2}\\right)e^{i\\frac{\\alpha+\\beta}{2}}\\). Piège : le module vaut \\(2\\left|\\cos\\frac{\\alpha-\\beta}{2}\\right|\\), pas \\(2\\cos\\frac{\\alpha-\\beta}{2}\\) sans valeur absolue.'],
+    ['extra_roots-unity', 'Quelles sont les racines \\(n\\)-ièmes d’un complexe \\(z = re^{i\\theta}\\) et de l’unité ?', 'Pour \\(n \\ge 1\\) et \\(r > 0\\), \\(w^n = z\\) a \\(n\\) solutions : \\(w_k = r^{1/n} e^{i(\\theta + 2k\\pi)/n}\\) (\\(k = 0,\\dots,n-1\\)). Pour \\(z=1\\) (racines \\(n\\)-ièmes de l’unité \\(\\omega_k = e^{2ik\\pi/n}\\)), leur somme vaut \\(0\\) dès que \\(n \\ge 2\\). Si \\(z = 0\\), l’unique solution est \\(0\\).'],
+    ['triangle_eq', 'Quand a-t-on égalité dans l’inégalité triangulaire \\(|z + w| \\le |z| + |w|\\) ?', 'Il y a égalité si et seulement si \\(z = 0\\), \\(w = 0\\), ou \\(z\\) et \\(w\\) ont le même argument modulo \\(2\\pi\\) (soit \\(\\exists\\lambda \\in \\mathbb{R}_+,\\ z = \\lambda w\\) ou \\(w = \\lambda z\\)). Par ailleurs \\(||z|-|w|| \\le |z-w|\\).'],
+    ['geom_complexe', 'Comment traduire alignement, orthogonalité et similitudes directes en complexes ?', 'Pour \\(A(a), B(b), C(c)\\) distincts : \\(\\frac{c-a}{b-a} \\in \\mathbb{R} \\iff A,B,C\\) alignés ; \\(\\in i\\mathbb{R} \\iff (AB) \\perp (AC)\\). Une similitude directe s’écrit \\(z\' = az + b\\) (\\(a \\in \\mathbb{C}^*\\)) : rapport \\(|a|\\), angle \\(\\arg(a)\\) ; si \\(a=1\\), translation.'],
+    ['exp_complexe', 'Que vaut \\(|e^z|\\) et quand a-t-on \\(e^z = e^w\\) pour \\(z,w \\in \\mathbb{C}\\) ?', 'Pour \\(z = x + iy\\) (\\(x,y \\in \\mathbb{R}\\)) : \\(|e^z| = e^x\\) et \\(\\arg(e^z) \\equiv y \\pmod{2\\pi}\\). Ainsi \\(e^z = e^w \\iff z - w \\in 2i\\pi\\mathbb{Z}\\). Piège : \\(e^z\\) est \\(2i\\pi\\)-périodique et ne s’annule jamais.']
   ]);
+
+  add('mathematiques', 'suites', [
+    ['card_1', 'Énoncer le théorème de convergence monotone et son piège principal.', 'Toute suite réelle croissante et majorée converge (vers \\(\\sup_n u_n\\)) ; toute suite décroissante et minorée converge (vers \\(\\inf_n u_n\\)). Si une suite croissante n’est pas majorée, elle diverge vers \\(+\\infty\\). Ce théorème ne s’applique pas aux suites complexes.'],
+    ['extra_squeeze', 'Énoncer le théorème d’encadrement (gendarmes) et la variante de comparaison.', 'Si, à partir d’un certain rang, \\(u_n \\le v_n \\le w_n\\) et \\(u_n, w_n \\to \\ell \\in \\mathbb{R}\\), alors \\(v_n \\to \\ell\\). Si \\(u_n \\le v_n\\) et \\(u_n \\to +\\infty\\), alors \\(v_n \\to +\\infty\\). Exiger impérativement la même limite finie pour les bornes.'],
+    ['extra_geometric', 'Quelle est la somme finie et infinie d’une suite géométrique de raison \\(q\\) ?', 'Pour \\(q \\ne 1\\) : \\(\\sum_{k=0}^{n} a q^k = a\\frac{1-q^{n+1}}{1-q}\\) (pour \\(q=1\\), \\(a(n+1)\\)). Si \\(|q| < 1\\), \\(\\sum_{k=0}^{\\infty} aq^k = \\frac{a}{1-q}\\). Piège : vérifier l’indice de départ et le nombre de termes (\\(n+1\\)).'],
+    ['card_2', 'Quelle méthode rigoureuse suivre pour étudier \\(u_{n+1} = f(u_n)\\) ?', '1) Trouver un intervalle stable \\(I\\) (\\(f(I)\\subset I\\)) contenant \\(u_0\\). 2) Si \\(f\\) est croissante, \\((u_n)\\) est monotone (signe de \\(u_1-u_0\\)) ; si \\(f\\) est décroissante, \\((u_{2n})\\) et \\((u_{2n+1})\\) sont monotones de sens contraires. 3) Si \\(|f(x)-f(y)| \\le q|x-y|\\) avec \\(0 \\le q < 1\\) (contraction), \\(|u_n-\\ell| \\le q^n|u_0-\\ell|\\). 4) La limite éventuelle vérifie \\(f(\\ell)=\\ell\\) si \\(f\\) est continue en \\(\\ell\\).'],
+    ['suites_adjacentes', 'Quand deux suites \\((u_n)\\) et \\((v_n)\\) sont-elles adjacentes et que conclure ?', '\\((u_n)\\) est croissante, \\((v_n)\\) est décroissante et \\(v_n - u_n \\to 0\\). Alors elles convergent vers la même limite réelle \\(\\ell\\), avec \\(u_n \\le \\ell \\le v_n\\) pour tout \\(n\\) (encadrement effectif).'],
+    ['bolzano_weierstrass', 'Que garantit le théorème de Bolzano-Weierstrass et quel lien avec les suites extraites ?', 'Toute suite réelle (ou complexe) bornée admet une sous-suite convergente. Réciproquement, si \\(u_n \\to \\ell\\), toute suite extraite converge vers \\(\\ell\\) (utile pour prouver la divergence en exhibant deux sous-suites de limites distinctes, ex. \\(u_{2n}\\) et \\(u_{2n+1}\\)).'],
+    ['suites_cauchy', 'Qu’est-ce qu’une suite de Cauchy dans \\(\\mathbb{R}\\) ou \\(\\mathbb{C}\\) ?', '\\(\\forall \\varepsilon > 0,\\ \\exists N,\\ \\forall p,q \\ge N,\\ |u_p - u_q| \\le \\varepsilon\\). Dans \\(\\mathbb{R}\\) et \\(\\mathbb{C}\\) (espaces complets), une suite converge si et seulement si elle est de Cauchy. Piège : \\(u_{n+1}-u_n \\to 0\\) ne suffit pas (ex. suite harmonique).'],
+    ['borne_sup_densite', 'Caractériser la borne supérieure dans \\(\\mathbb{R}\\) et la densité de \\(\\mathbb{Q}\\).', 'Toute partie non vide et majorée de \\(\\mathbb{R}\\) admet une borne supérieure \\(M\\) caractérisée par : \\(\\forall x \\in A,\\ x \\le M\\) et \\(\\forall \\varepsilon > 0,\\ \\exists x \\in A,\\ M - \\varepsilon < x\\). \\(\\mathbb{Q}\\) et \\(\\mathbb{R}\\setminus\\mathbb{Q}\\) sont denses dans \\(\\mathbb{R}\\) : entre deux réels distincts existe un rationnel et un irrationnel.'],
+    ['suites_fonction', 'Que savoir sur les suites arithmético-géométriques et récurrentes linéaires d’ordre 2 ?', 'Pour \\(u_{n+1} = au_n + b\\) (\\(a \\ne 1\\)), trouver le point fixe \\(\\ell = b/(1-a)\\) : \\(u_n - \\ell = a^n(u_0 - \\ell)\\). Pour \\(u_{n+2} = au_{n+1} + bu_n\\), résoudre \\(r^2 - ar - b = 0\\) (racines distinctes \\(Ar_1^n + Br_2^n\\), double \\((An+B)r_0^n\\)).']
+  ]);
+
+  add('mathematiques', 'fonctions', [
+    ['card_1', 'Énoncer le théorème des valeurs intermédiaires (TVI) et le théorème de la bijection.', 'TVI : si \\(f\\) est continue sur un intervalle \\(I\\) contenant \\(a,b\\), elle prend toute valeur entre \\(f(a)\\) et \\(f(b)\\). Si en plus \\(f\\) est strictement monotone sur \\(I\\), elle réalise une bijection continue de \\(I\\) sur l’intervalle \\(f(I)\\), de réciproque continue et de même monotonie.'],
+    ['card_2', 'Comment relier le signe de \\(f\'\\) aux variations de \\(f\\) (sans oublier l’hypothèse clé) ?', 'Sur un intervalle \\(I\\) où \\(f\\) est dérivable : \\(f\' \\ge 0 \\iff f\\) croissante ; si \\(f\' > 0\\) (ou \\(f\' \\ge 0\\) en s’annulant en des points isolés), \\(f\\) est strictement croissante. Piège : faux sur une réunion disjointe d’intervalles (ex. \\(x \\mapsto 1/x\\) sur \\(\\mathbb{R}^*\\)).'],
+    ['extra_rolle-mvt', 'Énoncer le théorème de Rolle et le théorème des accroissements finis (TAF).', 'Si \\(f\\) est continue sur \\([a,b]\\) et dérivable sur \\(]a,b[\\) (\\(a<b\\)), il existe \\(c \\in ]a,b[\\) tel que \\(f(b)-f(a) = (b-a)f\'(c)\\) (TAF). Si de plus \\(f(a)=f(b)\\), alors \\(f\'(c)=0\\) (Rolle). Piège : faux pour une fonction complexe (ex. \\(t \\mapsto e^{it}\\) sur \\([0,2\\pi]\\)).'],
+    ['iaf', 'Énoncer l’inégalité des accroissements finis (IAF).', 'Si \\(f\\) est continue sur \\([a,b]\\), dérivable sur \\(]a,b[\\) et \\(|f\'(t)| \\le M\\) sur \\(]a,b[\\), alors \\(|f(b)-f(a)| \\le M|b-a|\\). Contrairement à l’égalité du TAF, l’IAF reste valable pour des fonctions à valeurs complexes.'],
+    ['extra_chain-rule', 'Quelle est la dérivée d’une composée et la formule de Leibniz pour \\((fg)^{(n)}\\) ?', '\\((f\\circ g)\'(x) = f\'(g(x))g\'(x)\\) si \\(g\\) dérivable en \\(x\\) et \\(f\\) dérivable en \\(g(x)\\). Pour \\(f,g\\) de classe \\(C^n\\) : \\((fg)^{(n)} = \\sum_{k=0}^{n} \\binom{n}{k} f^{(k)} g^{(n-k)}\\). Très utile lorsqu’un facteur est polynomial.'],
+    ['extra_inverse-derivative', 'Comment dériver la fonction réciproque \\(f^{-1}\\) et quelles sont les dérivées usuelles réciproques ?', 'Si \\(f\\) est bijective continue, dérivable en \\(x_0\\) avec \\(f\'(x_0) \\ne 0\\), alors \\((f^{-1})\'(f(x_0)) = \\frac{1}{f\'(x_0)}\\). À retenir : \\(\\arcsin\'(x) = \\frac{1}{\\sqrt{1-x^2}}\\) et \\(\\arccos\'(x) = \\frac{-1}{\\sqrt{1-x^2}}\\) sur \\(]-1,1[\\), \\(\\arctan\'(x) = \\frac{1}{1+x^2}\\) sur \\(\\mathbb{R}\\).'],
+    ['extra_convexity', 'Comment caractériser la convexité et quelle inégalité géométrique en découle ?', 'Sur un intervalle \\(I\\) : pour \\(f\\) deux fois dérivable, \\(f\\) est convexe \\(\\iff f\'\' \\ge 0\\) (concave si \\(f\'\' \\le 0\\)). La courbe est au-dessus de ses tangentes et en dessous de ses cordes. Ex. classique : \\(\\forall x \\in \\mathbb{R},\\ e^x \\ge 1+x\\) et \\(\\forall x > -1,\\ \\ln(1+x) \\le x\\).'],
+    ['hyperboliques', 'Définir \\(\\operatorname{ch}, \\operatorname{sh}, \\operatorname{th}\\) et leurs relations fondamentales.', '\\(\\operatorname{ch} x = \\frac{e^x+e^{-x}}{2}\\), \\(\\operatorname{sh} x = \\frac{e^x-e^{-x}}{2}\\), \\(\\operatorname{th} x = \\frac{\\operatorname{sh} x}{\\operatorname{ch} x}\\). Identité : \\(\\operatorname{ch}^2 x - \\operatorname{sh}^2 x = 1\\) ; dérivées : \\(\\operatorname{ch}\' = \\operatorname{sh}\\), \\(\\operatorname{sh}\' = \\operatorname{ch}\\), \\(\\operatorname{th}\' = 1 - \\operatorname{th}^2 = \\frac{1}{\\operatorname{ch}^2}\\). Piège : signe opposé à la trigo circulaire.'],
+    ['arctan_piege', 'Que vaut \\(\\arctan(x) + \\arctan(1/x)\\) et quel est le domaine de \\(\\arcsin(\\sin x)\\) ?', 'Pour \\(x > 0\\), \\(\\arctan(x)+\\arctan(1/x)=\\frac{\\pi}{2}\\) ; pour \\(x < 0\\), \\(-\\frac{\\pi}{2}\\). De même \\(\\arcsin(\\sin x) = x\\) uniquement sur \\([-\\frac{\\pi}{2},\\frac{\\pi}{2}]\\) (et \\(\\arccos(\\cos x) = x\\) sur \\([0,\\pi]\\)). Piège très fréquent en QCM !']
+  ]);
+
+  add('mathematiques', 'dl', [
+    ['card_1', 'Énoncer la formule de Taylor-Young en \\(a\\) à l’ordre \\(n\\) (et ses hypothèses).', 'Si \\(f\\) est de classe \\(C^n\\) au voisinage de \\(a\\) : \\(f(a+h) = \\sum_{k=0}^{n} \\frac{f^{(k)}(a)}{k!}h^k + o(h^n)\\) quand \\(h \\to 0\\). Résultat local (ne donne aucune borne globale sur l’erreur).'],
+    ['taylor_lagrange', 'Quelle est la différence entre Taylor-Lagrange et Taylor avec reste intégral ?', 'Pour \\(f \\in C^{n+1}\\) sur le segment entre \\(a\\) et \\(x\\) : reste intégral \\(\\int_a^x \\frac{(x-t)^n}{n!}f^{(n+1)}(t)\\,dt\\). Inégalité de Taylor-Lagrange : si \\(|f^{(n+1)}| \\le M\\) sur ce segment, \\(|R_n(x)| \\le M\\frac{|x-a|^{n+1}}{(n+1)!}\\) (borne globale explicite).'],
+    ['extra_exp-dl', 'Donner les DL usuels en \\(0\\) de \\(e^x\\), \\(\\ln(1+x)\\) et \\((1+x)^\\alpha\\).', '\\(e^x = \\sum_{k=0}^n \\frac{x^k}{k!} + o(x^n)\\) ; \\(\\ln(1+x) = \\sum_{k=1}^n (-1)^{k-1}\\frac{x^k}{k} + o(x^n)\\) ; \\((1+x)^\\alpha = 1 + \\alpha x + \\frac{\\alpha(\\alpha-1)}{2}x^2 + o(x^2)\\). Piège : signe de \\(\\ln(1-x)\\) (tous les termes sont négatifs).'],
+    ['extra_sin-cos-dl', 'Donner les DL usuels en \\(0\\) de \\(\\sin x\\), \\(\\cos x\\), \\(\\tan x\\) et \\(\\arctan x\\) (ordre 3–5).', '\\(\\sin x = x - \\frac{x^3}{6} + \\frac{x^5}{120} + o(x^5)\\) ; \\(\\cos x = 1 - \\frac{x^2}{2} + \\frac{x^4}{24} + o(x^4)\\) ; \\(\\tan x = x + \\frac{x^3}{3} + o(x^3)\\) ; \\(\\arctan x = x - \\frac{x^3}{3} + \\frac{x^5}{5} + o(x^5)\\). Noter l’absence de factorielle dans \\(\\arctan\\) et \\(\\ln\\).'],
+    ['extra_equivalent', 'Définir \\(f \\sim_a g\\) et rappeler le piège majeur des équivalents.', '\\(f = g + o(g)\\) au voisinage de \\(a\\) (soit \\(f/g \\to 1\\) si \\(g\\) ne s’annule pas). Les équivalents se multiplient et se divisent, mais ne s’additionnent/soustraient pas en général et ne se composent pas par \\(\\exp\\) ou \\(\\ln\\) sans contrôle : passer en DL pour une différence !'],
+    ['card_2', 'Comment calculer le DL d’un produit, d’un quotient ou d’une composée ?', 'Produit : tronquer tout terme de degré \\(> n\\). Quotient \\(f/g\\) : factoriser le terme dominant de \\(g\\) (si constant non nul, ramener à \\(\\frac{1}{1+u} = 1 - u + u^2 - \\dots\\)). Composée \\(f(g(x))\\) : exige \\(g(x) \\to 0\\) quand \\(x \\to 0\\).'],
+    ['dl_integration', 'Comment intégrer un DL et trouver une asymptote ou position relative ?', 'Intégrer terme à terme le DL de \\(f\'\\) (en ajoutant \\(f(0)\\)) : \\(o(x^n)\\) devient \\(o(x^{n+1})\\). Pour une asymptote en \\(+\\infty\\), poser \\(h = 1/x \\to 0\\) : \\(f(x) = ax + b + \\frac{c}{x^k} + o(x^{-k})\\) donne l’asymptote \\(y = ax+b\\) et la position via le signe de \\(c/x^k\\). Piège : on ne dérive pas un DL sans hypothèse de régularité.']
+  ]);
+
   add('mathematiques', 'integration', [
-    ['endpoint','Comment étudier ∫₀¹ xⁿf(x) dx pour n grand si f est régulière ?','Le poids xⁿ se concentre près de 1. Pour f continue, n∫₀¹ xⁿf(x)dx → f(1). Une borne uniforme et la continuité près de 1 permettent de le justifier.']
+    ['extra_primitive', 'Quelles sont les primitives usuelles pièges à connaître par cœur ?', '\\(\\int \\frac{dx}{x} = \\ln|x|\\) (valeur absolue !), \\(\\int \\frac{dx}{1+x^2} = \\arctan x\\), \\(\\int \\frac{dx}{\\sqrt{1-x^2}} = \\arcsin x\\), \\(\\int \\tan x\\,dx = -\\ln|\\cos x|\\). Deux primitives diffèrent d’une constante sur un intervalle (pas sur \\(\\mathbb{R}^*\\)).'],
+    ['extra_fundamental', 'Énoncer le théorème fondamental et la dérivation d’une intégrale à bornes variables.', 'Si \\(f\\) est continue sur \\(I\\) et \\(a \\in I\\), alors \\(F(x) = \\int_a^x f(t)\\,dt\\) est de classe \\(C^1\\) et \\(F\'(x) = f(x)\\). Pour des bornes dérivables \\(u(x),v(x)\\) : \\(\\frac{d}{dx}\\int_{u(x)}^{v(x)} f(t)\\,dt = v\'(x)f(v(x)) - u\'(x)f(u(x))\\).'],
+    ['card_1', 'Énoncer la formule d’intégration par parties (IPP) et ses hypothèses.', 'Pour \\(u, v \\in C^1([a,b])\\) : \\(\\int_a^b u(t)v\'(t)\\,dt = [u(t)v(t)]_a^b - \\int_a^b u\'(t)v(t)\\,dt\\). Réflexe ALPES : dériver en priorité Arc, Log, Polynôme et intégrer Exp, Sin/Cos.'],
+    ['extra_substitution', 'Énoncer la formule de changement de variable dans une intégrale.', 'Si \\(\\varphi \\in C^1([\\alpha,\\beta])\\) et \\(f\\) continue sur \\(\\varphi([\\alpha,\\beta])\\), alors \\(\\int_\\alpha^\\beta f(\\varphi(t))\\varphi\'(t)\\,dt = \\int_{\\varphi(\\alpha)}^{\\varphi(\\beta)} f(u)\\,du\\). Piège : changer à la fois l’intégrande, le \\(dt\\) et les bornes !'],
+    ['card_2', 'Rappeler linéarité, positivité, inégalité triangulaire et Cauchy-Schwarz intégral.', 'Pour \\(a \\le b\\) et \\(f,g\\) continues : \\(f \\ge 0 \\implies \\int_a^b f \\ge 0\\) (strict si \\(f\\) non identiquement nulle et \\(a<b\\)) ; \\(\\left|\\int_a^b f\\right| \\le \\int_a^b |f|\\) ; Cauchy-Schwarz : \\(\\left(\\int_a^b fg\\right)^2 \\le \\left(\\int_a^b f^2\\right)\\left(\\int_a^b g^2\\right)\\).'],
+    ['riemann', 'Comment reconnaître et calculer une somme de Riemann ?', 'Si \\(f\\) est continue sur \\([a,b]\\) : \\(\\frac{b-a}{n}\\sum_{k=0}^{n-1} f\\!\\left(a + k\\frac{b-a}{n}\\right) \\to \\int_a^b f(x)\\,dx\\) (idem de \\(k=1\\) à \\(n\\)). Ex. : \\(\\sum_{k=1}^n \\frac{1}{n+k} = \\frac{1}{n}\\sum_{k=1}^n \\frac{1}{1+k/n} \\to \\int_0^1 \\frac{dx}{1+x} = \\ln 2\\).'],
+    ['extra_review_endpoint', 'Comment étudier une suite d’intégrales \\(I_n = \\int_0^1 x^n f(x)\\,dx\\) ?', 'Par encadrement, \\(|I_n| \\le \\frac{\\|f\\|_\\infty}{n+1} \\to 0\\). Pour \\(f\\) continue sur \\([0,1]\\), \\(nI_n \\to f(1)\\) (le poids \\(x^n\\) se concentre près de \\(1\\)) ; si \\(f \\in C^1\\), une IPP donne le développement asymptotique \\(I_n = \\frac{f(1)}{n+1} - \\frac{f\'(1)}{(n+1)^2} + o(n^{-2})\\).'],
+    ['impropres', 'Quelles sont les intégrales généralisées (impropres) de référence ?', 'En \\(+\\infty\\) : \\(\\int_1^{+\\infty} \\frac{dt}{t^\\alpha}\\) converge \\(\\iff \\alpha > 1\\). En \\(0^+\\) : \\(\\int_0^1 \\frac{dt}{t^\\alpha}\\) converge \\(\\iff \\alpha < 1\\). De plus \\(\\int_0^{+\\infty} e^{-\\lambda t}\\,dt = \\frac{1}{\\lambda}\\) (\\(\\lambda > 0\\)) et \\(\\int_0^1 \\ln t\\,dt = -1\\). Piège : inverser les conditions en \\(0\\) et en \\(+\\infty\\).']
   ]);
+
+  add('mathematiques', 'equadiff', [
+    ['card_1', 'Donner la solution générale de \\(y\' + ay = 0\\) puis de \\(y\' + a(x)y = 0\\) (ordre 1 homogène).', 'À coeff constant : \\(y(x) = Ce^{-ax}\\). À coeff variable continue \\(a\\) sur un intervalle \\(I\\) : \\(y(x) = Ce^{-A(x)}\\) où \\(A\\) est une primitive de \\(a\\) sur \\(I\\) (\\(C \\in \\mathbb{R}\\) ou \\(\\mathbb{C}\\)).'],
+    ['card_2', 'Comment résoudre \\(y\' + ay = b\\) (constants, \\(a \\ne 0\\)) et la méthode de variation de la constante ?', 'Constant : \\(y(x) = \\frac{b}{a} + Ce^{-ax}\\). Cas général \\(y\' + a(x)y = b(x)\\) : poser \\(y_p(x) = C(x)e^{-A(x)}\\), ce qui donne \\(C\'(x) = b(x)e^{A(x)}\\), puis intégrer sur \\(I\\) et ajouter \\(Ce^{-A(x)}\\).'],
+    ['extra_integrating-factor', 'Comment gérer un point singulier (raccordement) dans \\(a_1(x)y\' + a_0(x)y = b(x)\\) ?', 'Résoudre séparément sur chaque intervalle où \\(a_1(x) \\ne 0\\), puis exiger la continuité de \\(y\\) et la dérivabilité (et validité de l’ED) au point où \\(a_1\\) s’annule. Ne jamais diviser par \\(a_1(x)\\) sans isoler ses zéros.'],
+    ['extra_second-order-char', 'Comment résoudre \\(ay\'\' + by\' + cy = 0\\) (coeffs réels constants, \\(a \\ne 0\\)) ?', 'Équation caractéristique \\(ar^2+br+c=0\\) (\\(\\Delta = b^2-4ac\\)) : \\(\\Delta > 0 \\Rightarrow C_1 e^{r_1 x} + C_2 e^{r_2 x}\\) ; \\(\\Delta = 0 \\Rightarrow (C_1 x + C_2)e^{r_0 x}\\) ; \\(\\Delta < 0\\) (\\(r = \\alpha \\pm i\\beta\\)) \\(\\Rightarrow e^{\\alpha x}(C_1\\cos\\beta x + C_2\\sin\\beta x)\\).'],
+    ['resonance_ed', 'Quelle forme de solution particulière chercher pour \\(ay\'\'+by\'+cy = P(x)e^{\\lambda x}\\) ?', 'Chercher \\(y_p(x) = x^m Q(x)e^{\\lambda x}\\) avec \\(\\deg Q = \\deg P\\) et \\(m \\in \\{0,1,2\\}\\) la multiplicité de \\(\\lambda\\) comme racine de l’équation caractéristique. Ex. pour \\(y\'\'+\\omega_0^2 y = \\cos(\\omega_0 t)\\), résonance : \\(y_p(t) = \\frac{t}{2\\omega_0}\\sin(\\omega_0 t)\\).'],
+    ['extra_initial-condition', 'Que garantit le théorème de Cauchy-Lipschitz linéaire (problème de Cauchy) ?', 'Sur un intervalle \\(I\\) où les coefficients sont continus (forme normalisée), pour \\(x_0 \\in I\\) : l’ordre 1 avec \\(y(x_0)=y_0\\) et l’ordre 2 avec \\((y(x_0),y\'(x_0))=(y_0,y_1)\\) admettent une unique solution définie sur tout \\(I\\).']
+  ]);
+
+  add('mathematiques', 'series', [
+    ['card_1', 'Quelle condition nécessaire vérifie toute série convergente \\(\\sum u_n\\) (et sa réciproque) ?', 'Si \\(\\sum u_n\\) converge, alors \\(u_n \\to 0\\). La réciproque est fausse (contre-exemple : la série harmonique \\(\\sum 1/n\\) diverge bien que son terme général tende vers \\(0\\)). Si \\(u_n \\not\\to 0\\), on dit que la série diverge grossièrement.'],
+    ['extra_geometric-series', 'Rappeler la convergence et la somme des séries géométrique et exponentielle.', 'Géométrique : \\(\\sum_{n=0}^\\infty q^n\\) converge \\(\\iff |q| < 1\\), de somme \\(\\frac{1}{1-q}\\). Exponentielle : \\(\\forall x \\in \\mathbb{C},\\ \\sum_{n=0}^\\infty \\frac{x^n}{n!} = e^x\\) (converge toujours).'],
+    ['extra_harmonic-p', 'Énoncer le critère de Riemann et la comparaison série-intégrale.', '\\(\\sum_{n\\ge 1} \\frac{1}{n^p}\\) converge \\(\\iff p > 1\\). Plus généralement, si \\(f \\ge 0\\) est continue et décroissante sur \\([1,+\\infty[\\), \\(\\sum f(n)\\) et \\(\\int_1^{+\\infty} f(t)\\,dt\\) ont même nature (et l’encadrement donne un équivalent des sommes partielles, ex. \\(H_n \\sim \\ln n\\)).'],
+    ['card_2', 'Énoncer les critères de comparaison, d’équivalence et de d’Alembert pour \\(u_n \\ge 0\\).', 'Si \\(0 \\le u_n \\le v_n\\) (à partir d’un rang) : \\(\\sum v_n\\) CV \\(\\Rightarrow \\sum u_n\\) CV ; \\(\\sum u_n\\) DV \\(\\Rightarrow \\sum v_n\\) DV. Si \\(u_n \\sim v_n > 0\\), même nature (faux si signe non constant !). D’Alembert : si \\(u_{n+1}/u_n \\to \\ell\\), CV si \\(\\ell < 1\\), DV si \\(\\ell > 1\\), doute si \\(\\ell = 1\\).'],
+    ['extra_absolute-convergence', 'Qu’implique la convergence absolue et quelle est la réciproque ?', 'Si \\(\\sum |u_n|\\) converge, alors \\(\\sum u_n\\) converge (valable dans \\(\\mathbb{R}\\) et \\(\\mathbb{C}\\)) et \\(\\left|\\sum u_n\\right| \\le \\sum |u_n|\\). Réciproque fausse : une série convergente non absolument convergente est semi-convergente (ex. \\(\\sum \\frac{(-1)^n}{n}\\)).'],
+    ['cssa', 'Énoncer le critère spécial des séries alternées (CSSA) et la majoration du reste.', 'Pour \\(u_n = (-1)^n a_n\\) avec \\((a_n)\\) réelle, positive, décroissante (à partir d’un rang) et \\(a_n \\to 0\\) : la série converge et le reste \\(R_n = \\sum_{k=n+1}^\\infty u_k\\) est du signe de \\(u_{n+1}\\) avec \\(|R_n| \\le a_{n+1}\\).'],
+    ['telescopage_series', 'Comment étudier une série télescopique \\(\\sum (a_{n+1} - a_n)\\) ?', 'La somme partielle vaut \\(S_N = a_{N+1} - a_0\\). Ainsi la série converge si et seulement si la suite \\((a_n)\\) converge, et alors sa somme vaut \\(\\lim a_n - a_0\\). Ex. : \\(\\sum_{n=1}^\\infty \\frac{1}{n(n+1)} = \\sum (\\frac{1}{n}-\\frac{1}{n+1}) = 1\\).']
+  ]);
+
+  add('mathematiques', 'algebre_lineaire', [
+    ['extra_subspace', 'Comment montrer efficacement qu’une partie \\(F\\) d’un \\(\\mathbb{K}\\)-ev \\(E\\) est un sous-espace vectoriel ?', 'Vérifier deux points : 1) \\(F\\) est non vide (le plus simple : \\(0_E \\in F\\)) ; 2) \\(\\forall x,y \\in F,\\ \\forall \\lambda \\in \\mathbb{K},\\ \\lambda x + y \\in F\\). Autre réflexe : reconnaître \\(\\operatorname{Ker}(f)\\), \\(\\operatorname{Im}(f)\\) ou \\(\\operatorname{Vect}(\\dots)\\).'],
+    ['card_1', 'Distinguer famille libre, génératrice et base en dimension finie \\(n\\).', 'Libre : \\(\\sum \\lambda_i e_i = 0 \\implies \\forall i,\\ \\lambda_i = 0\\). Base : libre et génératrice. Si \\(\\dim E = n\\), une famille de \\(n\\) vecteurs est une base \\(\\iff\\) elle est libre \\(\\iff\\) elle est génératrice. Théorème de la base incomplète : toute famille libre se complète en une base.'],
+    ['extra_dimension-sum', 'Énoncer la formule de Grassmann et la caractérisation d’une somme directe.', '\\(\\dim(F+G) = \\dim F + \\dim G - \\dim(F\\cap G)\\). La somme est directe (\\(F \\oplus G\\)) \\(\\iff F\\cap G = \\{0\\}\\). \\(F\\) et \\(G\\) sont supplémentaires en dimension finie \\(\\iff F\\cap G = \\{0\\}\\) et \\(\\dim F + \\dim G = \\dim E\\).'],
+    ['extra_kernel-image', 'Définir noyau, image et liens avec injectivité / surjectivité pour \\(f \\in \\mathcal{L}(E,F)\\).', '\\(\\operatorname{Ker}(f) = \\{x \\in E \\mid f(x)=0\\}\\) (sev de \\(E\\)) ; \\(\\operatorname{Im}(f) = f(E)\\) (sev de \\(F\\)). \\(f\\) injective \\(\\iff \\operatorname{Ker}(f) = \\{0\\}\\) ; \\(f\\) surjective \\(\\iff \\operatorname{Im}(f) = F\\). Attention : l’image d’une famille libre n’est libre que si \\(f\\) est injective !'],
+    ['card_2', 'Énoncer le théorème du rang et la conséquence pour un endomorphisme en dimension finie.', 'Si \\(f \\in \\mathcal{L}(E,F)\\) avec \\(\\dim E < \\infty\\) : \\(\\dim E = \\dim\\operatorname{Ker}(f) + \\operatorname{rg}(f)\\). Si \\(\\dim E = \\dim F < \\infty\\), alors \\(f\\) injective \\(\\iff f\\) surjective \\(\\iff f\\) bijective (faux en dimension infinie !).'],
+    ['projecteurs_hyperplans', 'Caractériser un projecteur et un hyperplan en dimension finie \\(n\\).', 'Projecteur \\(p\\) : \\(p^2 = p\\), alors \\(E = \\operatorname{Ker}(p) \\oplus \\operatorname{Im}(p)\\) et \\(\\operatorname{Im}(p) = \\operatorname{Ker}(p - \\operatorname{id})\\). Hyperplan \\(H\\) : noyau d’une forme linéaire non nulle (\\(\\dim H = n-1\\)) ; deux équations définissent le même hyperplan si elles sont proportionnelles.'],
+    ['param_linear', 'Quelle méthode appliquer pour résoudre un problème linéaire (ou système) avec paramètre ?', 'Identifier les valeurs critiques (pivots ou déterminant nuls), les traiter séparément en revenant au système réduit, et distinguer : rang maximal (solution unique), rang non maximal compatible (infinité de solutions de dim \\(n - \\operatorname{rg}\\)), incompatible (aucune solution).']
+  ]);
+
   add('mathematiques', 'matrices', [
-    ['compatibilite','Que faire si une matrice carrée dépend d’un paramètre et que son déterminant s’annule ?','Examiner le rang de A et celui de (A|b). Le système est compatible si les rangs sont égaux. Le nombre de paramètres libres vaut n−rang(A).']
+    ['extra_matrix-product', 'Quelles précautions respecter avec le produit matriciel (commutativité, binôme, nilpotence) ?', 'En général \\(AB \\ne BA\\), et \\(AB = 0 \\not\\Rightarrow A = 0\\) ou \\(B = 0\\). La formule du binôme \\((A+B)^n = \\sum \\binom{n}{k} A^k B^{n-k}\\) exige \\(AB = BA\\) (ex. \\(A = \\lambda I + N\\) avec \\(N\\) nilpotente).'],
+    ['card_1', 'Donner 4 équivalences d’inversibilité pour une matrice carrée \\(A \\in \\mathcal{M}_n(\\mathbb{K})\\).', '\\(A\\) inversible \\(\\iff \\det(A) \\ne 0 \\iff \\operatorname{rg}(A) = n \\iff \\operatorname{Ker}(A) = \\{0\\} \\iff\\) tout système \\(AX = B\\) a une unique solution. De plus si \\(AB = I_n\\) (carrées), alors \\(BA = I_n\\).'],
+    ['extra_two-by-two-det', 'Donner le déterminant et l’inverse d’une matrice \\(2 \\times 2\\).', 'Pour \\(A = \\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}\\), \\(\\det(A) = ad - bc\\). Si \\(ad - bc \\ne 0\\), \\(A^{-1} = \\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}\\). Piège : penser à échanger \\(a,d\\) et changer le signe de \\(b,c\\).'],
+    ['card_2', 'Rappeler les propriétés clés du déterminant et le calcul par opérations élémentaires.', '\\(\\det(AB)=\\det(A)\\det(B)\\), \\(\\det(A^{\\mathsf T})=\\det(A)\\), \\(\\det(\\lambda A)=\\lambda^n\\det(A)\\) (attention à la puissance \\(n\\) !). Ajouter \\(\\lambda C_j\\) à \\(C_i\\) ne change pas \\(\\det\\) ; échanger deux colonnes change le signe ; multiplier une colonne par \\(\\lambda\\) multiplie \\(\\det\\) par \\(\\lambda\\).'],
+    ['trace_passage', 'Que devient la matrice d’un endomorphisme par changement de base et que conserve la trace ?', 'Si \\(P\\) est la matrice de passage de l’ancienne base vers la nouvelle (colonnes = nouveaux vecteurs dans l’ancienne base), alors \\(A\' = P^{-1}AP\\). Deux matrices semblables ont même rang, même déterminant et même trace (avec \\(\\operatorname{tr}(AB) = \\operatorname{tr}(BA)\\)).'],
+    ['extra_review_compatibilite', 'Comment analyser la compatibilité d’un système \\(AX = B\\) via le pivot de Gauss ?', 'Échelonner la matrice augmentée \\((A\\mid B)\\) sans diviser par une expression pouvant s’annuler. Une ligne \\((0\\cdots 0 \\mid c)\\) avec \\(c \\ne 0\\) rend le système incompatible ; sinon il est compatible (\\(\\operatorname{rg}(A)=\\operatorname{rg}(A\\mid B)\\)) avec \\(n - \\operatorname{rg}(A)\\) inconnues libres.']
   ]);
+
+  add('mathematiques', 'reduction', [
+    ['card_1', 'Définir valeur propre, vecteur propre et spectre d’une matrice carrée \\(A\\) (approfondissement).', '\\(\\lambda \\in \\mathbb{K}\\) est valeur propre \\(\\iff \\exists x \\ne 0,\\ Ax = \\lambda x \\iff \\operatorname{Ker}(A-\\lambda I) \\ne \\{0\\} \\iff \\chi_A(\\lambda) = \\det(A-\\lambda I) = 0\\). Piège : \\(0\\) peut être valeur propre (iff \\(A\\) non inversible), mais le vecteur nul n’est jamais vecteur propre.'],
+    ['extra_distinct-eigenvalues', 'Donner une condition suffisante et une condition nécessaire et suffisante de diagonalisabilité.', 'CS : si \\(A \\in \\mathcal{M}_n(\\mathbb{K})\\) a \\(n\\) valeurs propres distinctes dans \\(\\mathbb{K}\\), elle est diagonalisable. CNS : \\(\\chi_A\\) scindé sur \\(\\mathbb{K}\\) et pour chaque valeur propre \\(\\lambda\\), \\(\\dim E_\\lambda = m_\\lambda\\) (multiplicité algébrique). Des vecteurs propres de vp distinctes sont libres.'],
+    ['extra_diagonalization', 'À quoi sert \\(A = PDP^{-1}\\) et comment calculer \\(A^n\\) ?', '\\(P\\) regroupe une base de vecteurs propres en colonnes et \\(D\\) les valeurs propres correspondantes sur la diagonale. Alors \\(A^n = PD^n P^{-1}\\) pour \\(n \\in \\mathbb{N}\\) (et \\(n \\in \\mathbb{Z}\\) si \\(A\\) inversible, i.e. \\(0 \\notin \\operatorname{Sp}(A)\\)).'],
+    ['cayley_hamilton', 'Énoncer le théorème de Cayley-Hamilton (hors socle strict PCSI).', 'Pour toute matrice carrée \\(A\\), son polynôme caractéristique \\(\\chi_A(X) = \\det(XI - A)\\) est annulateur : \\(\\chi_A(A) = 0\\). Pratique pour exprimer \\(A^n\\) comme combinaison linéaire de \\(I, A, \\dots, A^{n-1}\\) ou trouver \\(A^{-1}\\) lorsque \\(\\det A \\ne 0\\).']
+  ]);
+
+  add('mathematiques', 'probabilites', [
+    ['denombrement', 'Distinguer permutation, arrangement et combinaison (tirages avec/sans ordre et remise).', 'Sur \\(n\\) éléments : tirage de \\(p\\) avec ordre et remise : \\(n^p\\) ; avec ordre sans remise (arrangement) : \\(A_n^p = \\frac{n!}{(n-p)!}\\) ; sans ordre sans remise (combinaison) : \\(\\binom{n}{p} = \\frac{n!}{p!(n-p)!}\\). Formule de Pascal : \\(\\binom{n}{p} + \\binom{n}{p+1} = \\binom{n+1}{p+1}\\).'],
+    ['extra_conditional-product', 'Définir \\(P(A\\mid B)\\) et la formule des probabilités composées.', 'Si \\(P(B) > 0\\), \\(P(A\\mid B) = \\frac{P(A\\cap B)}{P(B)}\\) (donc \\(P(A\\cap B)=P(A\\mid B)P(B)\\)). Ne pas confondre \\(P(A\\mid B)\\) et \\(P(B\\mid A)\\) (erreur de transposition du conditionnement).'],
+    ['card_1', 'Énoncer la formule des probabilités totales et la formule de Bayes.', 'Pour un système complet d’événements \\((A_i)\\) (partition avec \\(P(A_i)>0\\)) : \\(P(B) = \\sum_i P(B\\mid A_i)P(A_i)\\). Si \\(P(B)>0\\), Bayes : \\(P(A_k\\mid B) = \\frac{P(B\\mid A_k)P(A_k)}{\\sum_i P(B\\mid A_i)P(A_i)}\\).'],
+    ['card_2', 'Distinguer indépendance deux à deux et indépendance mutuelle.', 'Deux événements : \\(P(A\\cap B)=P(A)P(B)\\) (équivalent à \\(P(A\\mid B)=P(A)\\) si \\(P(B)>0\\)). Pour \\(n \\ge 3\\) événements, l’indépendance mutuelle exige \\(P(\\bigcap_{i\\in J} A_i) = \\prod_{i\\in J} P(A_i)\\) pour toute sous-famille \\(J\\) (le 2 à 2 ne suffit pas !). Ne pas confondre avec incompatibilité (\\(A\\cap B = \\emptyset\\)).'],
+    ['extra_expectation-variance', 'Énoncer la formule de transfert, l’espérance et la variance (Koenig-Huygens).', 'Pour \\(X\\) finie : \\(\\mathbb{E}(g(X)) = \\sum_x g(x)P(X=x)\\) ; \\(\\operatorname{Var}(X) = \\mathbb{E}(X^2) - (\\mathbb{E}(X))^2 = \\mathbb{E}((X-\\mathbb{E}(X))^2)\\). Pour \\(a,b \\in \\mathbb{R}\\) : \\(\\mathbb{E}(aX+b) = a\\mathbb{E}(X)+b\\) et \\(\\operatorname{Var}(aX+b) = a^2\\operatorname{Var}(X)\\).'],
+    ['covariance', 'Définir la covariance et calculer \\(\\operatorname{Var}(X+Y)\\) (variables dépendantes ou non).', '\\(\\operatorname{Cov}(X,Y) = \\mathbb{E}(XY) - \\mathbb{E}(X)\\mathbb{E}(Y)\\). Toujours : \\(\\operatorname{Var}(X+Y) = \\operatorname{Var}(X) + \\operatorname{Var}(Y) + 2\\operatorname{Cov}(X,Y)\\). Indépendance \\(\\implies \\operatorname{Cov}(X,Y)=0\\), mais la réciproque est fausse (ex. \\(X \\in \\{-1,0,1\\}\\) symétrique, \\(Y = X^2\\)).'],
+    ['extra_binomial-law', 'Rappeler les lois usuelles finies (uniforme, Bernoulli, binomiale) et leur stabilité.', 'Uniforme sur \\(\\llbracket 1,n\\rrbracket\\) : \\(\\mathbb{E}=\\frac{n+1}{2}\\), \\(\\operatorname{Var}=\\frac{n^2-1}{12}\\). Bernoulli \\(\\mathcal{B}(p)\\) : \\(\\mathbb{E}=p\\), \\(\\operatorname{Var}=p(1-p)\\). Binomiale \\(\\mathcal{B}(n,p)\\) : \\(P(X=k)=\\binom{n}{k}p^k(1-p)^{n-k}\\), \\(\\mathbb{E}=np\\), \\(\\operatorname{Var}=np(1-p)\\). Somme de binomiales indépendantes de même \\(p\\) = binomiale.'],
+    ['markov_tchebychev', 'Énoncer les inégalités de Markov et de Bienaymé-Tchebychev.', 'Markov : si \\(X \\ge 0\\) et \\(a > 0\\), \\(P(X \\ge a) \\le \\frac{\\mathbb{E}(X)}{a}\\). Bienaymé-Tchebychev : pour \\(\\varepsilon > 0\\), \\(P(|X - \\mathbb{E}(X)| \\ge \\varepsilon) \\le \\frac{\\operatorname{Var}(X)}{\\varepsilon^2}\\). Utiles pour majorer une probabilité sans connaître toute la loi.']
+  ]);
+
+  add('mathematiques', 'logique_ensembles', [
+    ['card_1', 'Comment nier une proposition quantifiée et pourquoi l’ordre des quantificateurs compte ?', 'Échanger \\(\\forall\\) et \\(\\exists\\) dans l’ordre puis nier le prédicat : \\(\\neg(\\forall x,\\exists y,\\ P(x,y)) \\equiv \\exists x,\\forall y,\\ \\neg P(x,y)\\). Inverser \\(\\forall\\) et \\(\\exists\\) change radicalement le sens (ex. \\(\\forall x,\\exists y,\\ x+y=0\\) est vrai, \\(\\exists y,\\forall x,\\ x+y=0\\) est faux).'],
+    ['extra_contrapositive', 'Distinguer contraposée, réciproque, équivalence et raisonnement par l’absurde.', 'Contraposée de \\(P\\Rightarrow Q\\) : \\(\\neg Q \\Rightarrow \\neg P\\) (équivalente). Réciproque : \\(Q \\Rightarrow P\\) (non équivalente). Équivalence \\(P\\Leftrightarrow Q\\) : double implication. Absurde : supposer \\(P \\land \\neg Q\\) pour déduire une contradiction.'],
+    ['card_2', 'Donner les deux lois de De Morgan pour les ensembles.', '\\((A \\cap B)^c = A^c \\cup B^c\\) et \\((A \\cup B)^c = A^c \\cap B^c\\). Pour prouver \\(A = B\\), démontrer les deux inclusions \\(A \\subset B\\) et \\(B \\subset A\\).'],
+    ['extra_injections-surjections', 'Caractériser injection, surjection, bijection et réciproque d’une composée.', 'Injection : \\(f(x)=f(y)\\Rightarrow x=y\\). Surjection : \\(\\forall y,\\exists x,\\ f(x)=y\\). Bijection : existence unique d’un antécédent. Piège : \\((g\\circ f)^{-1} = f^{-1}\\circ g^{-1}\\) (inversion de l’ordre !).'],
+    ['image_directe_reciproque', 'Comment \\(f\\) et \\(f^{-1}\\) agissent-elles sur la réunion et l’intersection ?', '\\(f^{-1}\\) préserve tout : \\(f^{-1}(A\\cup B)=f^{-1}(A)\\cup f^{-1}(B)\\) et \\(f^{-1}(A\\cap B)=f^{-1}(A)\\cap f^{-1}(B)\\). Pour l’image directe : \\(f(A\\cup B)=f(A)\\cup f(B)\\), mais seulement \\(f(A\\cap B) \\subset f(A)\\cap f(B)\\) (égalité si \\(f\\) injective).'],
+    ['relations_binaires', 'Distinguer relation d’équivalence et relation d’ordre.', 'Les deux sont réflexives et transitives. Équivalence : symétrique (partition en classes d’équivalence, ex. congruence \\(\\bmod n\\)). Ordre : antisymétrique (\\(x\\mathcal{R}y \\land y\\mathcal{R}x \\Rightarrow x=y\\), ex. \\(\\le\\) ou divisibilité sur \\(\\mathbb{N}^*\\)).'],
+    ['extra_review_euclide', 'Rappeler la division euclidienne dans \\(\\mathbb{Z}\\) et l’algorithme d’Euclide (approfondissement).', 'Pour \\(a \\in \\mathbb{Z},\\ b \\in \\mathbb{N}^*\\), \\(\\exists!(q,r)\\) tels que \\(a=bq+r\\) avec \\(0 \\le r < b\\). Alors \\(\\operatorname{pgcd}(a,b) = \\operatorname{pgcd}(b,r)\\) ; le dernier reste non nul est le PGCD. De plus \\(\\operatorname{pgcd}(a,b)\\operatorname{ppcm}(a,b) = |ab|\\).'],
+    ['extra_review_bezout', 'Énoncer Bézout, Gauss et les solutions de \\(ax + by = c\\) (approfondissement).', 'Bézout : \\(a\\wedge b = 1 \\iff \\exists u,v \\in \\mathbb{Z},\\ au+bv=1\\). Gauss : si \\(a \\mid bc\\) et \\(a \\wedge b = 1\\), alors \\(a \\mid c\\). Pour \\(a\\wedge b = 1\\), si \\((x_0,y_0)\\) est solution particulière de \\(ax+by=c\\), l’ensemble des solutions est \\(\\{(x_0+bk, y_0-ak),\\ k \\in \\mathbb{Z}\\}\\).']
+  ]);
+
+  add('mathematiques', 'calcul_trigo', [
+    ['sommes_usuelles', 'Donner les sommes usuelles et la formule du binôme de Newton.', '\\(\\sum_{k=1}^n k = \\frac{n(n+1)}{2}\\), \\(\\sum_{k=1}^n k^2 = \\frac{n(n+1)(2n+1)}{6}\\), \\(\\sum_{k=1}^n k^3 = \\left(\\frac{n(n+1)}{2}\\right)^2\\). Binôme (dans un anneau commutatif) : \\((a+b)^n = \\sum_{k=0}^n \\binom{n}{k} a^k b^{n-k}\\).'],
+    ['sommes_indices_lies', 'Comment inverser l’ordre d’une somme double triangulaire \\(\\sum_{1 \\le j \\le k \\le n}\\) ?', '\\(\\sum_{k=1}^n \\sum_{j=1}^k a_{j,k} = \\sum_{j=1}^n \\sum_{k=j}^n a_{j,k}\\). Par exemple, \\(\\sum_{k=1}^n \\sum_{j=1}^k a_j = \\sum_{j=1}^n (n-j+1)a_j\\). Dessiner le triangle des couples \\((j,k)\\) évite toute erreur de borne.'],
+    ['partie_entiere', 'Définir la partie entière \\(\\lfloor x \\rfloor\\) et son encadrement.', 'Unique entier relatif vérifiant \\(\\lfloor x \\rfloor \\le x < \\lfloor x \\rfloor + 1\\) (équivalent à \\(x - 1 < \\lfloor x \\rfloor \\le x\\)). Piège : pour \\(x < 0\\), \\(\\lfloor -2{,}3 \\rfloor = -3\\) (pas \\(-2\\)).'],
+    ['inegalites_classiques', 'Énoncer AM-GM et Cauchy-Schwarz discret.', 'AM-GM (\\(a,b \\ge 0\\)) : \\(\\sqrt{ab} \\le \\frac{a+b}{2}\\) (égalité \\(\\iff a=b\\)). Cauchy-Schwarz : \\(\\left(\\sum_{k=1}^n a_k b_k\\right)^2 \\le \\left(\\sum a_k^2\\right)\\left(\\sum b_k^2\\right)\\). Piège : lors d’un encadrement, ne jamais soustraire ni diviser deux inégalités de même sens.'],
+    ['extra_addition-formulas', 'Rappeler les formules d’addition, d’angle double et de transformation de \\(a\\cos x + b\\sin x\\).', '\\(\\cos(a\\pm b) = \\cos a\\cos b \\mp \\sin a\\sin b\\) ; \\(\\sin(a\\pm b) = \\sin a\\cos b \\pm \\cos a\\sin b\\) ; \\(\\cos(2x) = 2\\cos^2 x - 1 = 1 - 2\\sin^2 x\\) ; \\(\\sin(2x) = 2\\sin x\\cos x\\). Pour \\((a,b)\\ne(0,0)\\) : \\(a\\cos x + b\\sin x = \\sqrt{a^2+b^2}\\cos(x-\\varphi)\\) avec \\(\\cos\\varphi = a/\\sqrt{a^2+b^2}\\), \\(\\sin\\varphi = b/\\sqrt{a^2+b^2}\\).'],
+    ['simpson_eq_trigo', 'Résoudre les équations \\(\\cos x = \\cos a\\), \\(\\sin x = \\sin a\\) et rappeler les formules de Simpson.', '\\(\\cos x = \\cos a \\iff x \\equiv \\pm a \\pmod{2\\pi}\\) ; \\(\\sin x = \\sin a \\iff x \\equiv a\\) ou \\(\\pi - a \\pmod{2\\pi}\\) ; \\(\\tan x = \\tan a \\iff x \\equiv a \\pmod{\\pi}\\). Simpson : \\(\\cos p + \\cos q = 2\\cos\\frac{p+q}{2}\\cos\\frac{p-q}{2}\\), \\(\\sin p - \\sin q = 2\\sin\\frac{p-q}{2}\\cos\\frac{p+q}{2}\\).'],
+    ['extra_derivatives-trig', 'Rappeler l’identité fondamentale et les dérivées de \\(\\sin u\\), \\(\\cos u\\) et \\(\\tan u\\).', '\\(\\cos^2 x + \\sin^2 x = 1\\) et \\(1 + \\tan^2 x = \\frac{1}{\\cos^2 x}\\) (pour \\(\\cos x \\ne 0\\)). Dérivées : \\((\\sin u)\' = u\'\\cos u\\), \\((\\cos u)\' = -u\'\\sin u\\), \\((\\tan u)\' = \\frac{u\'}{\\cos^2 u} = u\'(1+\\tan^2 u)\\).']
+  ]);
+
+  add('mathematiques', 'polynomes', [
+    ['card_2', 'Donner les règles de degré sur une somme et un produit de polynômes (et le cas du polynôme nul).', 'Convention \\(\\deg(0) = -\\infty\\). \\(\\deg(PQ) = \\deg(P) + \\deg(Q)\\) (dans un anneau intègre : \\(\\mathbb{R}[X]\\), \\(\\mathbb{C}[X]\\)) ; \\(\\deg(P+Q) \\le \\max(\\deg P, \\deg Q)\\), avec égalité si \\(\\deg P \\ne \\deg Q\\).'],
+    ['extra_division-euclidean', 'Énoncer la division euclidienne de polynômes et l’astuce de calcul du reste.', 'Pour \\(A, B \\in \\mathbb{K}[X]\\), \\(B \\ne 0\\), \\(\\exists!(Q,R)\\) tels que \\(A = BQ + R\\) avec \\(\\deg(R) < \\deg(B)\\). Pour trouver le reste modulo \\(X^2+1\\), évaluer en \\(i\\) : \\(A(i) = R(i) = ai + b\\) donne directement \\(R = aX + b\\) (pour \\(A \\in \\mathbb{R}[X]\\)).'],
+    ['card_1', 'Caractériser une racine de multiplicité \\(m\\) (et le théorème de factorisation / Taylor polynomial).', '\\(\\alpha\\) est racine de multiplicité \\(m\\) \\(\\iff (X-\\alpha)^m \\mid P\\) et \\((X-\\alpha)^{m+1} \\nmid P \\iff P(\\alpha)=\\dots=P^{(m-1)}(\\alpha)=0\\) et \\(P^{(m)}(\\alpha) \\ne 0\\) (en caractéristique 0). Taylor polynomial (exact !) : \\(P(X) = \\sum_{k=0}^{\\deg P} \\frac{P^{(k)}(\\alpha)}{k!}(X-\\alpha)^k\\).'],
+    ['extra_root-bound', 'Combien de racines (avec multiplicité) un polynôme non nul de degré \\(n\\) possède-t-il ?', 'Au plus \\(n\\) racines (comptées avec multiplicité). Conséquence majeure : si \\(P\\) de degré \\(\\le n\\) admet au moins \\(n+1\\) racines distinctes, alors \\(P = 0\\). Dans \\(\\mathbb{C}[X]\\), théorème de d’Alembert-Gauss : tout polynôme non constant est scindé.'],
+    ['viete', 'Énoncer les relations coefficients-racines (Viète) pour un polynôme scindé unitaire.', 'Si \\(P = X^n + a_{n-1}X^{n-1} + \\dots + a_0 = \\prod_{k=1}^n (X-r_k)\\), alors \\(\\sum r_k = -a_{n-1}\\) et \\(\\prod r_k = (-1)^n a_0\\). Pour \\(n=2\\) (\\(X^2 - SX + P\\)) : somme \\(S\\), produit \\(P\\).'],
+    ['extra_rational-domain', 'Comment décomposer une fraction rationnelle en éléments simples (et son domaine) ?', 'Domaine : \\(\\mathbb{K} \\setminus \\{\\text{racines de } Q\\}\\) (pour \\(P/Q\\) irréductible). Si \\(\\deg P \\ge \\deg Q\\), commencer par la division euclidienne pour extraire la partie entière. Pour un pôle simple \\(\\alpha\\), coefficient \\(a = \\frac{P(\\alpha)}{Q\'(\\alpha)}\\).'],
+    ['lagrange', 'Quelle est la formule d’interpolation de Lagrange pour \\(n+1\\) points distincts ?', 'Il existe un unique polynôme \\(P \\in \\mathbb{K}_n[X]\\) tel que \\(P(x_i) = y_i\\) : \\(P(X) = \\sum_{i=0}^n y_i \\prod_{j\\ne i} \\frac{X-x_j}{x_i-x_j}\\).']
+  ]);
+
+  add('mathematiques', 'geometrie_euclidienne', [
+    ['card_1', 'Donner les identités de polarisation et l’identité du parallélogramme.', 'Dans un espace euclidien : \\(\\langle u,v\\rangle = \\frac{\\|u+v\\|^2 - \\|u\\|^2 - \\|v\\|^2}{2}\\) et \\(\\|u\\pm v\\|^2 = \\|u\\|^2 + \\|v\\|^2 \\pm 2\\langle u,v\\rangle\\). Parallélogramme : \\(\\|u+v\\|^2 + \\|u-v\\|^2 = 2(\\|u\\|^2 + \\|v\\|^2)\\).'],
+    ['extra_cauchy-schwarz', 'Énoncer l’inégalité de Cauchy-Schwarz et son cas d’égalité.', '\\(|\\langle u,v\\rangle| \\le \\|u\\|\\,\\|v\\|\\), avec égalité si et seulement si \\(u\\) et \\(v\\) sont colinéaires. Elle entraîne l’inégalité triangulaire \\(\\|u+v\\| \\le \\|u\\| + \\|v\\|\\).'],
+    ['card_2', 'Caractériser orthogonalité, théorème de Pythagore et base orthonormée (BON).', '\\(u \\perp v \\iff \\langle u,v\\rangle = 0\\) (Pythagore : \\(\\iff \\|u+v\\|^2 = \\|u\\|^2 + \\|v\\|^2\\)). Toute famille orthogonale de vecteurs non nuls est libre. Dans une BON \\((e_i)\\), \\(x = \\sum \\langle x, e_i\\rangle e_i\\) et \\(\\|x\\|^2 = \\sum \\langle x,e_i\\rangle^2\\).'],
+    ['extra_projection', 'Comment calculer le projeté orthogonal sur un sev \\(F\\) et la distance \\(d(x,F)\\) ?', 'Si \\((e_1,\\dots,e_k)\\) est une BON de \\(F\\), alors \\(p_F(x) = \\sum_{i=1}^k \\langle x, e_i\\rangle e_i\\) (sur un seul vecteur non nul \\(v\\) : \\(\\frac{\\langle x,v\\rangle}{\\|v\\|^2}v\\)). La distance vaut \\(d(x,F) = \\|x - p_F(x)\\|\\). Piège : ne pas oublier de diviser par \\(\\|v\\|^2\\) si \\(v\\) n’est pas unitaire.'],
+    ['gram_schmidt', 'Décrire l’algorithme de Gram-Schmidt et caractériser une isométrie orthogonale.', 'Gram-Schmidt orthonormalise une famille libre \\((u_i)\\) en retirant les projections sur les vecteurs déjà construits : \\(v_k = u_k - \\sum_{j<k} \\langle u_k, e_j\\rangle e_j\\), puis \\(e_k = v_k/\\|v_k\\|\\). Matrice orthogonale : \\(Q^{\\mathsf T}Q = I\\) (\\(\\det Q = \\pm 1\\), conserve norme et produit scalaire).'],
+    ['produit_vectoriel_r3', 'Rappeler produit vectoriel, produit mixte et distance point-plan dans \\(\\mathbb{R}^3\\).', '\\(\\|u \\wedge v\\| = \\|u\\|\\,\\|v\\|\\,|\\sin\\theta|\\) (aire du parallélogramme, orthogonal à \\(u\\) et \\(v\\), base directe). Produit mixte : \\(\\det(u,v,w) = \\langle u\\wedge v, w\\rangle\\) (volume signé). Distance de \\(M(x_0,y_0,z_0)\\) au plan \\(ax+by+cz+d=0\\) : \\(\\frac{|ax_0+by_0+cz_0+d|}{\\sqrt{a^2+b^2+c^2}}\\).']
+  ]);
+
+  add('mathematiques', 'fonctions_deux_variables', [
+    ['c4', 'Donner l’approximation au premier ordre (DL1) et la règle de la chaîne pour \\(f \\in C^1\\).', '\\(f(a+h,b+k) = f(a,b) + \\partial_x f(a,b)h + \\partial_y f(a,b)k + o\\!\\left(\\sqrt{h^2+k^2}\\right)\\) (plan tangent : \\(z = f(a,b) + \\partial_x f(a,b)(x-a) + \\partial_y f(a,b)(y-b)\\)). Pour \\(g(t)=f(x(t),y(t))\\) : \\(g\'(t) = \\partial_x f\\,x\'(t) + \\partial_y f\\,y\'(t)\\).'],
+    ['c3', 'Quelle est la signification géométrique du gradient \\(\\nabla f(a,b)\\) ?', 'Lorsqu’il est non nul, \\(\\nabla f(a,b) = (\\partial_x f, \\partial_y f)\\) est orthogonal à la courbe de niveau passant par \\((a,b)\\) et orienté dans le sens de plus forte croissance de \\(f\\). La dérivée directionnelle selon \\(u\\) unitaire vaut \\(\\langle \\nabla f(a,b), u\\rangle\\).'],
+    ['c1', 'Quelle condition nécessaire vérifie un extremum local intérieur pour \\(f \\in C^1\\) (et le cas fermé borné) ?', '\\(\\nabla f(a,b) = (0,0)\\) (point critique) sur un ouvert : condition nécessaire mais pas suffisante. De plus, l’existence des dérivées partielles seules ne garantit pas la continuité ni la différentiabilité (il faut \\(C^1\\) ou un contrôle du reste). Sur un fermé borné, \\(f\\) continue atteint son min et son max (point critique intérieur ou sur le bord).'],
+    ['c2', 'Comment classer un point critique (point selle vs extremum) ?', 'Étudier le signe local de \\(f(a+h,b+k) - f(a,b)\\) (ex. \\(x^2-y^2\\) change de signe : point selle). Pour \\(f \\in C^2\\) (théorème de Schwarz : \\(\\partial_{xy}^2 f = \\partial_{yx}^2 f\\)), avec \\(r=\\partial_{xx}^2 f\\), \\(s=\\partial_{xy}^2 f\\), \\(t=\\partial_{yy}^2 f\\) : si \\(rt-s^2 > 0\\), extremum local (min si \\(r>0\\), max si \\(r<0\\)) ; si \\(rt-s^2 < 0\\), point selle ; si \\(= 0\\), indéterminé.']
+  ]);
+
+  window.__ENAC_CANONICAL_DECK__ = DECK;
+})();
+
+// ===========================================================================
+// PHYSIQUE — MPSI (17 obligatoires + 1 approfondissement + 3 optionnels)
+// ===========================================================================
+(function () {
+  const DECK = window.__ENAC_CANONICAL_DECK__;
+  const add = (sub, ch, rows) => {
+    DECK[sub][ch] = rows.map(([id, front, back]) => ({ id, front, back }));
+  };
+
+  add('physique', 'cinematique', [
+    ['card_1', 'Donner position, vitesse et accélération en coordonnées cartésiennes et cylindriques.', 'Cartésien : \\(\\vec v = \\dot x\\vec e_x + \\dot y\\vec e_y + \\dot z\\vec e_z\\), \\(\\vec a = \\ddot x\\vec e_x + \\ddot y\\vec e_y + \\ddot z\\vec e_z\\) (base fixe). Cylindrique : \\(\\vec v = \\dot r\\vec e_r + r\\dot\\theta\\vec e_\\theta + \\dot z\\vec e_z\\), \\(\\vec a = (\\ddot r - r\\dot\\theta^2)\\vec e_r + (r\\ddot\\theta + 2\\dot r\\dot\\theta)\\vec e_\\theta + \\ddot z\\vec e_z\\).'],
+    ['card_2', 'Comment s’exprime l’accélération dans le repère de Frenet \\((\\vec T, \\vec N)\\) ?', '\\(\\vec a = \\frac{dv}{dt}\\vec T + \\frac{v^2}{R}\\vec N\\), où \\(R\\) est le rayon de courbure local et \\(\\vec N\\) pointe vers le centre de courbure. Utile pour un mouvement circulaire uniforme (\\(R = r\\), \\(\\frac{dv}{dt}=0\\)) : accélération purement centripète \\(v^2/r\\).'],
+    ['extra_uniform-acceleration', 'Quelles relations régissent un mouvement rectiligne uniformément accéléré (\\(a = \\text{cte}\\)) ?', '\\(v(t) = v_0 + at\\), \\(x(t) = x_0 + v_0 t + \\frac{1}{2}at^2\\), et la relation sans temps \\(v^2 - v_0^2 = 2a(x - x_0)\\). Piège : en chute libre parabolique, \\(a_x = 0\\) et \\(a_z = -g\\) (avec \\(\\vec u_z\\) ascendant), sans frottements.'],
+    ['composition_mouvements', 'Donner les lois de composition des vitesses et des accélérations (référentiel \\(\\mathcal{R}\'\\) mobile dans \\(\\mathcal{R}\\)).', '\\(\\vec v(M/\\mathcal{R}) = \\vec v(M/\\mathcal{R}\') + \\vec v_e(M)\\) et \\(\\vec a(M/\\mathcal{R}) = \\vec a(M/\\mathcal{R}\') + \\vec a_e(M) + \\vec a_c(M)\\), avec Coriolis \\(\\vec a_c = 2\\vec\\Omega_{\\mathcal{R}\'/\\mathcal{R}} \\wedge \\vec v(M/\\mathcal{R}\')\\). \\(\\vec v_e\\) et \\(\\vec a_e\\) sont celles du point coïncidant fixe dans \\(\\mathcal{R}\'\\).']
+  ]);
+
+  add('physique', 'dynamique', [
+    ['card_1', 'Énoncer la deuxième loi de Newton (PFD) et ses conditions d’application.', 'Dans un référentiel galiléen, \\(\\frac{d\\vec p}{dt} = \\sum \\vec F_{\\mathrm{ext}}\\) ; à masse constante, \\(m\\vec a = \\sum \\vec F_{\\mathrm{ext}}\\). Piège : vérifier d’abord le référentiel, puis faire le bilan complet (poids \\(m\\vec g\\), réaction, tension, frottement fluide \\(-h\\vec v\\) ou solide de Coulomb).'],
+    ['extra_action-reaction', 'Énoncer le principe des actions réciproques (3e loi) et les lois de Coulomb (frottement solide).', '3e loi : \\(\\vec F_{A\\to B} = -\\vec F_{B\\to A}\\) (même droite, opposées, s’appliquent sur deux corps différents !). Coulomb : sans glissement \\(|\\vec T| \\le f_s |\\vec N|\\) ; avec glissement \\(|\\vec T| = f_d |\\vec N|\\) et \\(\\vec T\\) opposé à la vitesse de glissement.'],
+    ['extra_work-energy', 'Énoncer le théorème de l’énergie cinétique (TEC), de l’énergie mécanique et du moment cinétique.', 'TEC : \\(\\Delta E_c = \\sum W(\\vec F)\\) (toutes les forces, conservatives ou non). Si \\(\\vec F_c = -\\nabla E_p\\) : \\(\\Delta E_m = \\Delta(E_c+E_p) = W_{\\mathrm{nc}}\\). TMC en point fixe \\(O\\) (galiléen) : \\(\\frac{d\\vec L_O}{dt} = \\sum \\vec{\\mathcal{M}}_O(\\vec F)\\).'],
+    ['ref_non_galileen', 'Quelles pseudo-forces ajouter dans un référentiel non galiléen \\(\\mathcal{R}\'\\) ?', '\\(m\\vec a(M/\\mathcal{R}\') = \\sum \\vec F_{\\mathrm{ext}} + \\vec f_{ie} + \\vec f_{ic}\\), avec force d’inertie d’entraînement \\(\\vec f_{ie} = -m\\vec a_e\\) et force de Coriolis \\(\\vec f_{ic} = -2m\\vec\\Omega \\wedge \\vec v\'\\). Attention : la force de Coriolis ne travaille jamais dans \\(\\mathcal{R}\'\\).'],
+    ['oscillateur_meca', 'Écrire l’équation canonique d’un oscillateur harmonique puis amorti et le critère d’équilibre stable.', 'Harmonique : \\(\\ddot x + \\omega_0^2 x = 0\\) (solutions \\(A\\cos(\\omega_0 t + \\varphi)\\)). Amorti : \\(\\ddot x + \\frac{\\omega_0}{Q}\\dot x + \\omega_0^2 x = 0\\) (pseudo-périodique si \\(Q > 1/2\\)). Équilibre en \\(x_e\\) : \\(E_p\'(x_e) = 0\\) ; stable si \\(E_p\'\'(x_e) > 0\\), alors petites oscillations de pulsation \\(\\omega_0 = \\sqrt{E_p\'\'(x_e)/m}\\).']
+  ]);
+
+  add('physique', 'forces_centrales', [
+    ['card_1', 'Que conserve un mouvement à force centrale et pourquoi est-il plan ?', 'Comme \\(\\vec F \\parallel \\overrightarrow{OM}\\), son moment en \\(O\\) est nul : \\(\\vec L_O = \\overrightarrow{OM} \\wedge m\\vec v = \\overrightarrow{\\mathrm{cte}}\\). La trajectoire est donc plane (perpendiculaire à \\(\\vec L_O\\)) et la constante des aires vaut \\(C = r^2\\dot\\theta = L_O/m\\) (2e loi de Kepler : aires égales en temps égaux).'],
+    ['card_2', 'Donner la force gravitationnelle, l’énergie potentielle effective et les états liés/libres.', '\\(\\vec F = -\\frac{GMm}{r^2}\\vec e_r\\), \\(E_p(r) = -\\frac{GMm}{r}\\) (nulle à l’infini), énergie effective \\(E_{\\mathrm{eff}}(r) = E_p(r) + \\frac{L_O^2}{2mr^2}\\). Comme \\(E_m = \\frac{1}{2}m\\dot r^2 + E_{\\mathrm{eff}}(r)\\) : \\(E_m < 0 \\Rightarrow\\) état lié (ellipse/cercle) ; \\(E_m = 0 \\Rightarrow\\) parabole ; \\(E_m > 0 \\Rightarrow\\) hyperbole.'],
+    ['extra_circular-orbit', 'Donner vitesse orbitale circulaire, énergie mécanique et vitesse de libération.', 'Orbite circulaire de rayon \\(r\\) : \\(v = \\sqrt{\\frac{GM}{r}}\\), \\(E_m = -E_c = \\frac{1}{2}E_p = -\\frac{GMm}{2r}\\). Vitesse de libération depuis \\(r\\) (\\(E_m = 0\\)) : \\(v_{\\mathrm{lib}} = \\sqrt{\\frac{2GM}{r}} = \\sqrt{2}\\,v_{\\mathrm{circ}}\\).'],
+    ['kepler', 'Énoncer la 3e loi de Kepler pour une orbite elliptique de demi-grand axe \\(a\\).', '\\(\\frac{T^2}{a^3} = \\frac{4\\pi^2}{GM}\\), indépendant de la masse \\(m\\) du satellite (si \\(m \\ll M\\)). Pour une ellipse, \\(E_m = -\\frac{GMm}{2a}\\) ne dépend que du demi-grand axe \\(a\\) (pas de l’excentricité).']
+  ]);
+
   add('physique', 'optique', [
-    ['fibre','Quelle condition fixe le cône d’acceptance d’une fibre à saut d’indice ?','Pour les rayons méridiens, n₀ sin θmax=√(n₁²−n₂²) si cette racine est ≤n₀. Le cœur doit avoir un indice supérieur à celui de la gaine.']
+    ['extra_snell-descartes', 'Énoncer les lois de Snell-Descartes et la condition de réflexion totale.', 'Réflexion : \\(i_r = -i_1\\). Réfraction : \\(n_1\\sin i_1 = n_2\\sin i_2\\) (angles mesurés depuis la normale !). Réflexion totale possible uniquement si \\(n_1 > n_2\\) et \\(\\sin i_1 \\ge \\sin i_c = \\frac{n_2}{n_1}\\).'],
+    ['card_2', 'Que signifient les conditions de Gauss et le stigmatisme approché ?', 'Rayons paraxiaux (proches de l’axe optique et faiblement inclinés : \\(\\sin i \\approx \\tan i \\approx i\\)). Elles garantissent un stigmatisme et un aplanétisme approchés pour lentilles minces et miroirs sphériques.'],
+    ['card_1', 'Donner la relation de conjugaison et le grandissement d’une lentille mince (distances algébriques).', '\\(\\frac{1}{\\overline{OA\'}} - \\frac{1}{\\overline{OA}} = \\frac{1}{\\overline{OF\'}} = V\\) (vergence en dioptries \\(\\delta = \\mathrm{m}^{-1}\\)). Grandissement transversal : \\(\\gamma = \\frac{\\overline{A\'B\'}}{\\overline{AB}} = \\frac{\\overline{OA\'}}{\\overline{OA}}\\). Image réelle si \\(\\overline{OA\'} > 0\\) (sens de propagation).'],
+    ['miroir_spherique', 'Donner les relations de conjugaison et de grandissement d’un miroir sphérique (Gauss).', 'Au sommet \\(S\\) : \\(\\frac{1}{\\overline{SA\'}} + \\frac{1}{\\overline{SA}} = \\frac{1}{\\overline{SF}} = \\frac{2}{\\overline{SC}}\\) et \\(\\gamma = -\\frac{\\overline{SA\'}}{\\overline{SA}}\\). Attention au signe + (contrairement au signe − de la lentille mince !). Foyer réel (\\(\\overline{SF} < 0\\)) pour un miroir concave.'],
+    ['instruments_optique', 'Caractériser œil réduit, loupe, lunette afocale et lunette de Galilée.', 'Œil réduit : ponctum proximum (25 cm) à remotum (\\(\\infty\\)). Loupe (image à l’infini) : \\(G_c = \\frac{d_m}{f\'}\\). Lunette afocale (foyers confondus, \\(L = f_1\' + f_2\'\\)) : grossissement \\(G = \\frac{\\alpha\'}{\\alpha} = -\\frac{f_1\'}{f_2\'}\\) (image renversée si astronomique \\(f_2\'>0\\), droite si Galilée \\(f_2\'<0\\)).'],
+    ['bessel_profondeur', 'Énoncer la méthode de Bessel et le principe de profondeur de champ.', 'Bessel : pour un objet et un écran fixes séparés de \\(D\\), deux positions nettes existent si \\(D > 4f\'\\), symétriques (\\(d = |x_2-x_1|\\)), donnant \\(f\' = \\frac{D^2 - d^2}{4D}\\). Profondeur de champ : zone axiale autour de l’objet dont l’image reste nette (diamètre de tache \\(\\le\\) tolérance), qui augmente quand on ferme le diaphragme.'],
+    ['extra_review_fibre', 'Quelle condition fixe le cône d’acceptance d’une fibre optique à saut d’indice ?', 'Pour un rayon méridien entrant depuis un milieu d’indice \\(n_0\\) (cœur \\(n_1 >\\) gaine \\(n_2\\)) : ouverture numérique \\(\\mathrm{ON} = n_0\\sin\\theta_{\\max} = \\sqrt{n_1^2 - n_2^2}\\) (si \\(\\le n_0\\)). La réflexion totale cœur/gaine garantit le guidage.']
   ]);
-  add('physique', 'chimie_transformations', [
-    ['arrhenius','Comment déduire une énergie d’activation de deux constantes cinétiques ?','Pour k=A exp(−Eₐ/RT) avec A constant, Eₐ=R ln(k₂/k₁)/(1/T₁−1/T₂). Utiliser les kelvins.'],
-    ['gazeux','Comment exprimer le quotient réactionnel d’un mélange de gaz parfaits ?','Chaque activité vaut pᵢ/p°. Pour A+B⇌C, Q=a(C)/(a(A)a(B)). À température fixée, comparer Q à K donne le sens favorisé.']
-  ]);
-  add('physique', 'circuits_avances', [
-    ['spectre','Comment prévoir la sortie d’un filtre linéaire en régime établi ?','Décomposer l’entrée en sinusoïdes. Multiplier chaque amplitude par |H(jω)| et ajouter arg H(jω) à sa phase, puis sommer.'],
-    ['rlcq','Comment exprimer le courant efficace d’un RLC série sous une tension efficace U ?','I=U/√[R²+(Lω−1/(Cω))²]. Il est maximal à ω₀=1/√(LC), pour U fixé et R>0.']
-  ]);
+
   add('physique', 'thermodynamique', [
-    ['vitesseqm','Quelle vitesse quadratique moyenne pour un gaz parfait de masse molaire M ?','v_rms=√(3RT/M), avec M en kg·mol⁻¹ et T en kelvins.']
+    ['extra_ideal-gas', 'Énoncer l’équation d’état du gaz parfait, ses hypothèses et ses limites.', '\\(PV = nRT\\) (\\(P\\) en Pa, \\(V\\) en \\(\\mathrm{m}^3\\), \\(T\\) en K, \\(R \\approx 8{,}314\\,\\mathrm{J\\cdot mol^{-1}\\cdot K^{-1}}\\)). Hypothèses : particules ponctuelles sans interactions à distance (gaz suffisamment dilué / basse pression, haute température). À haute pression ou près de la liquéfaction, le modèle échoue.'],
+    ['extra_review_vitesseqm', 'Relier température, énergie cinétique microscopique et vitesse quadratique moyenne (GP monoatomique).', '\\(\\langle E_c\\rangle = \\frac{3}{2}k_B T\\), donc \\(U = \\frac{3}{2}nRT\\) (monoatomique) et vitesse quadratique moyenne \\(v_{\\mathrm{rms}} = \\sqrt{\\frac{3RT}{M}}\\) avec \\(M\\) en \\(\\mathrm{kg\\cdot mol^{-1}}\\) et \\(T\\) en K.'],
+    ['card_2', 'Énoncer les lois de Joule, la relation de Mayer et les capacités d’un GP.', 'Lois de Joule (GP) : \\(U\\) et \\(H\\) ne dépendent que de \\(T\\). Mayer : \\(C_p - C_v = nR\\) (ou \\(C_{p,m} - C_{v,m} = R\\)). Avec \\(\\gamma = C_p/C_v\\) : \\(C_{v,m} = \\frac{R}{\\gamma - 1}\\), \\(C_{p,m} = \\frac{\\gamma R}{\\gamma - 1}\\) (\\(\\gamma = 5/3\\) monoatomique, \\(7/5\\) diatomique).'],
+    ['card_1', 'Dans quel sens s’effectue un transfert thermique spontané et quelle est la calorimétrie de base ?', 'Spontanément du corps chaud vers le corps froid (irréversible). Sans changement d’état et à capacité constante : \\(Q = C\\Delta T\\) (gaz : préciser \\(C_V\\) à \\(V\\) cte ou \\(C_P\\) à \\(P\\) cte). Avec changement d’état : \\(Q = m L\\) (enthalpie massique de changement d’état).'],
+    ['corps_pur_diphase', 'Lire un diagramme \\((P,T)\\) d’un corps pur et calculer le titre massique en vapeur.', 'Point triple : coexistence solide/liquide/gaz. Point critique : au-delà, plus de distinction liquide/gaz (fluide supercritique). Sous le palier d’équilibre liquide-vapeur : titre massique en vapeur \\(x = \\frac{m_v}{m_l + m_v} = \\frac{v - v_l}{v_v - v_l}\\) (règle des moments).']
+  ]);
+
+  add('physique', 'thermo_bilans', [
+    ['card_1', 'Énoncer le premier principe pour un système fermé (convention de signe) et un système ouvert.', 'Système fermé (échanges reçus positifs) : \\(\\Delta(U + E_c + E_p) = W + Q\\) (souvent \\(\\Delta U = W + Q\\)). Système ouvert en régime stationnaire (massique) : \\(\\Delta(h + e_c + e_p) = w_u + q\\) (où \\(w_u\\) est le travail utile hors forces de pression aux entrées/sorties).'],
+    ['card_2', 'Exprimer le travail reçu des forces de pression et distinguer isotherme, isochore, isobare, adiabatique.', '\\(\\delta W = -P_{\\mathrm{ext}}\\,dV\\) (\\(P_{\\mathrm{ext}} = P\\) seulement si réversible/quasi-statique). Isochore (\\(dV=0 \\Rightarrow W=0,\\ \\Delta U=Q\\)). Isobare / monobare (seul travail de pression : \\(\\Delta H = Q\\)). Isotherme (\\(T=\\text{cte}\\)). Adiabatique (\\(\\delta Q=0\\)). Attention : isobare \\(\\ne\\) monobare si évolution irréversible !'],
+    ['extra_enthalpy', 'Définir l’enthalpie \\(H\\) et rappeler les deux identités thermodynamiques fondamentales.', '\\(H = U + PV\\). Identités différentielles (valables même pour une transformation irréversible entre états d’équilibre !) : \\(dU = TdS - PdV\\) et \\(dH = TdS + VdP\\).'],
+    ['laplace', 'Énoncer les lois de Laplace et leurs 4 hypothèses obligatoires.', '\\(PV^\\gamma = \\text{cte}\\), \\(TV^{\\gamma-1} = \\text{cte}\\), \\(T^\\gamma P^{1-\\gamma} = \\text{cte}\\). Exige : 1) gaz parfait, 2) \\(\\gamma\\) constant, 3) adiabatique, 4) réversible (ou isentropique). Piège : faux lors d’une détente adiabatique irréversible (ex. Joule-Gay-Lussac) !'],
+    ['extra_heat-engine', 'Quel bilan énergétique vérifier sur un cycle moteur, frigorifique ou pompe à chaleur ?', 'Sur un cycle fermé : \\(\\Delta U = 0 \\Rightarrow W + Q_c + Q_f = 0\\) (et \\(\\Delta S = 0\\)). Moteur : \\(W < 0\\), \\(\\eta = \\frac{-W}{Q_c}\\). Frigo : \\(e = \\frac{Q_f}{W}\\). Pompe à chaleur : \\(e = \\frac{-Q_c}{W}\\). Toujours vérifier les signes des énergies reçues.']
+  ]);
+
+  add('physique', 'entropie', [
+    ['c2', 'Énoncer le second principe de la thermodynamique (bilan d’entropie).', 'Pour un système fermé : \\(\\Delta S = S_{\\text{éch}} + S_{\\text{créée}}\\), avec \\(S_{\\text{éch}} = \\int \\frac{\\delta Q}{T_{\\mathrm{frontière}}}\\) et \\(S_{\\text{créée}} \\ge 0\\) (\\(= 0 \\iff\\) réversible). Pour un système isolé (\\(\\delta Q = 0\\)), \\(\\Delta S \\ge 0\\) (entropie de l’univers croissante).'],
+    ['entropie_modeles', 'Donner \\(\\Delta S\\) d’un gaz parfait et d’une phase condensée idéale.', 'Gaz parfait (\\(C_V, C_P\\) ctes) : \\(\\Delta S = nC_{V,m}\\ln\\frac{T_2}{T_1} + nR\\ln\\frac{V_2}{V_1} = nC_{P,m}\\ln\\frac{T_2}{T_1} - nR\\ln\\frac{P_2}{P_1}\\). Phase condensée incompressible (\\(dV \\approx 0\\)) : \\(\\Delta S = C\\ln\\frac{T_2}{T_1}\\). Changement d’état réversible à \\(T_0\\) : \\(\\Delta S = \\frac{mL}{T_0}\\).'],
+    ['c1', 'Énoncer l’inégalité de Clausius et la limite de Carnot pour une machine ditherme.', 'Clausius (cycle ditherme avec \\(T_f < T_c\\) en K) : \\(\\frac{Q_c}{T_c} + \\frac{Q_f}{T_f} = -S_{\\text{créée}} \\le 0\\). Limite de Carnot (égalité si réversible) : moteur \\(\\eta \\le 1 - \\frac{T_f}{T_c}\\) ; frigo \\(e \\le \\frac{T_f}{T_c - T_f}\\) ; PAC \\(e \\le \\frac{T_c}{T_c - T_f}\\).']
+  ]);
+
+  add('physique', 'electrocinetique', [
+    ['extra_kirchhoff', 'Énoncer ARQS, lois de Kirchhoff et loi d’Ohm (convention récepteur).', 'ARQS : dimensions du circuit \\(\\ll \\lambda\\) (temps de propagation négligeable devant la période). Loi des nœuds : \\(\\sum i_{\\text{alg}} = 0\\) ; loi des mailles : \\(\\sum u_{\\text{alg}} = 0\\). Résistance (conv. récepteur) : \\(u = Ri\\), puissance dissipée \\(p = ui = Ri^2 \\ge 0\\).'],
+    ['extra_capacitor', 'Donner les lois d’un condensateur idéal et d’une bobine idéale (conv. récepteur) et leurs continuités.', 'Condensateur : \\(i = C\\frac{du}{dt}\\), \\(E_e = \\frac{1}{2}Cu^2\\), \\(u_C\\) continu (sauf impulsion), circuit ouvert en continu. Bobine : \\(u = L\\frac{di}{dt}\\), \\(E_m = \\frac{1}{2}Li^2\\), \\(i_L\\) continu (sauf impulsion), fil idéal en continu.'],
+    ['diviseurs_millman', 'Énoncer diviseur de tension, diviseur de courant et théorème de Millman.', 'Diviseur de tension (série, courant de sortie nul !) : \\(u_k = \\frac{Z_k}{\\sum Z_i}u\\). Diviseur de courant (parallèle) : \\(i_k = \\frac{Y_k}{\\sum Y_i}i\\) (en deux branches : \\(i_1 = \\frac{Z_2}{Z_1+Z_2}i\\)). Millman au nœud \\(N\\) : \\(V_N = \\frac{\\sum Y_k V_k + \\sum I_j}{\\sum Y_k}\\).'],
+    ['thevenin_norton', 'Énoncer l’équivalence Thévenin-Norton et la puissance moyenne en RSF.', 'Thévenin \\((E_{\\mathrm{th}}, Z_{\\mathrm{th}})\\) en série \\(\\iff\\) Norton \\((I_N, Z_{\\mathrm{th}})\\) en parallèle avec \\(E_{\\mathrm{th}} = Z_{\\mathrm{th}} I_N\\) (\\(Z_{\\mathrm{th}}\\) vue avec sources indépendantes éteintes). En régime sinusoïdal forcé : puissance active \\(\\langle p\\rangle = U_{\\mathrm{eff}} I_{\\mathrm{eff}} \\cos\\varphi\\) (\\(\\cos\\varphi\\) : facteur de puissance).']
+  ]);
+
+  add('physique', 'circuits_avances', [
+    ['c1', 'Quelle est la réponse d’un circuit linéaire du 1er ordre \\(\\tau \\dot x + x = x_\\infty\\) (constantes de temps RC et RL) ?', '\\(x(t) = x_\\infty + (x_0 - x_\\infty)e^{-t/\\tau}\\), avec \\(\\tau = RC\\) (RC série) ou \\(\\tau = L/R_{\\text{éq}}\\) (RL). À \\(t=\\tau\\) : 63 % de l’écart initial parcouru (95 % à \\(3\\tau\\), 99 % à \\(5\\tau\\)). Toujours déterminer \\(x_0\\) par continuité (\\(u_C\\) ou \\(i_L\\)).'],
+    ['rl_bilan', 'Comment vérifier un bilan énergétique dans un circuit RC ou RL en régime transitoire ?', 'Multiplier l’équation de maille par \\(i\\) et intégrer : \\(E_{\\text{gén}} = E_{\\text{stockée}} + E_{\\text{Joule}}\\). Pour la charge d’un condensateur par une source idéale \\(E\\) (partant de \\(0\\)) : \\(E_{\\text{gén}} = CE^2\\), \\(E_e = \\frac{1}{2}CE^2\\), \\(E_{\\text{Joule}} = \\frac{1}{2}CE^2\\) (rendement 50 %, indépendant de \\(R\\) !).'],
+    ['rlc_libre', 'Écrire l’équation d’un RLC série libre et distinguer les 3 régimes selon le facteur de qualité \\(Q\\).', '\\(\\ddot q + \\frac{\\omega_0}{Q}\\dot q + \\omega_0^2 q = 0\\) avec \\(\\omega_0 = \\frac{1}{\\sqrt{LC}}\\) et \\(Q = \\frac{L\\omega_0}{R} = \\frac{1}{R}\\sqrt{\\frac{L}{C}}\\). Régimes : \\(Q > 1/2\\) pseudo-périodique (\\(\\omega = \\omega_0\\sqrt{1 - 1/(4Q^2)}\\)) ; \\(Q = 1/2\\) critique (retour le plus rapide sans dépassement) ; \\(Q < 1/2\\) apériodique.'],
+    ['extra_review_rlcq', 'Donner l’impédance, la résonance en intensité et la bande passante d’un RLC série en RSF.', '\\(I_{\\mathrm{eff}} = \\frac{U_{\\mathrm{eff}}}{\\sqrt{R^2 + (L\\omega - 1/(C\\omega))^2}}\\). Résonance en intensité toujours à \\(\\omega = \\omega_0\\) (\\(I_{\\max} = U_{\\mathrm{eff}}/R\\), phase nulle). Bande passante à \\(-3\\,\\mathrm{dB}\\) (\\(I \\ge I_{\\max}/\\sqrt{2}\\)) : \\(\\Delta\\omega = \\frac{\\omega_0}{Q} = \\frac{R}{L}\\). Surtension aux bornes de \\(C\\) : \\(U_C(\\omega_0) = Q U\\).'],
+    ['c2', 'Donner la fonction de transfert, le gain et la phase d’un passe-bas et d’un passe-haut RC du 1er ordre.', 'Passe-bas (sortie sur \\(C\\)) : \\(H(j\\omega) = \\frac{1}{1+j\\omega/\\omega_c}\\) (\\(\\omega_c = 1/(RC)\\), \\(f_c = 1/(2\\pi RC)\\)) ; à \\(\\omega_c\\), \\(G_{\\mathrm{dB}} = -3{,}01\\,\\mathrm{dB}\\), \\(\\varphi = -\\pi/4\\) ; pente HF \\(-20\\,\\mathrm{dB/décade}\\), \\(\\varphi \\to -\\pi/2\\). Passe-haut (sortie sur \\(R\\)) : \\(H = \\frac{j\\omega/\\omega_c}{1+j\\omega/\\omega_c}\\), pente BF \\(+20\\,\\mathrm{dB/décade}\\), \\(\\varphi \\to +\\pi/2\\).'],
+    ['bode_cascade', 'Comment lire un diagramme de Bode et composer deux filtres en cascade ?', '\\(G_{\\mathrm{dB}}(\\omega) = 20\\log_{10}|H(j\\omega)|\\) et \\(\\varphi(\\omega) = \\arg H(j\\omega)\\) en fonction de \\(\\log_{10}\\omega\\). Pour deux filtres en cascade sans interaction de charge (impédance d’entrée du 2e \\(\\gg\\) impédance de sortie du 1er), \\(H = H_1 H_2\\), donc les gains en dB et les phases s’additionnent.'],
+    ['extra_review_spectre', 'Comment filtrer un signal périodique décomposé en série de Fourier (et sa valeur efficace) ?', 'Superposition (linéarité) : chaque harmonique \\(A_n\\cos(n\\omega t + \\varphi_n)\\) est multipliée en amplitude par \\(|H(jn\\omega)|\\) et déphasée de \\(\\arg H(jn\\omega)\\). Théorème de Parseval : \\(s_{\\mathrm{eff}}^2 = s_0^2 + \\sum_{n\\ge 1} s_{n,\\mathrm{eff}}^2\\) (carré de la valeur efficace = somme des carrés).'],
+    ['integrateur_derivateur', 'Quand un filtre RC se comporte-t-il en intégrateur ou en dérivateur ?', 'Passe-bas en HF (\\(\\omega \\gg \\omega_c\\)) : \\(H(j\\omega) \\approx \\frac{\\omega_c}{j\\omega} \\implies\\) intégrateur (\\(u_s(t) \\propto \\int u_e\\,dt\\)). Passe-haut en BF (\\(\\omega \\ll \\omega_c\\)) : \\(H(j\\omega) \\approx j\\frac{\\omega}{\\omega_c} \\implies\\) dérivateur (\\(u_s(t) \\propto \\frac{du_e}{dt}\\)).'],
+    ['euler_explicite', 'Écrire le schéma d’Euler explicite pour \\(\\tau x\' + x = x_\\infty\\) et sa condition de stabilité.', '\\(x_{n+1} = x_n + h\\frac{x_\\infty - x_n}{\\tau} = \\left(1 - \\frac{h}{\\tau}\\right)x_n + \\frac{h}{\\tau}x_\\infty\\). Le facteur d’amplification de l’erreur vaut \\(1 - \\frac{h}{\\tau}\\) : convergence ssi \\(|1 - h/\\tau| < 1 \\iff \\mathbf{0 < h < 2\\tau}\\) (sans oscillation si \\(h \\le \\tau\\)).']
+  ]);
+
+  add('physique', 'electromagnetisme', [
+    ['extra_coulomb', 'Énoncer la loi de Coulomb et la définition du champ électrostatique.', '\\(\\vec F_{1\\to 2} = \\frac{q_1 q_2}{4\\pi\\varepsilon_0 r^2}\\vec u_{1\\to 2}\\) (répulsive si même signe). Champ créé par une charge : \\(\\vec E = \\vec F/q\\), et relation locale \\(\\vec E = -\\nabla V\\) (unités : \\(\\mathrm{V\\cdot m^{-1}} = \\mathrm{N\\cdot C^{-1}}\\)).'],
+    ['card_1', 'Énoncer le théorème de Gauss électrique (et les symétries requises).', '\\(\\oiint_{\\mathcal{S}} \\vec E \\cdot d\\vec S = \\frac{Q_{\\mathrm{int}}}{\\varepsilon_0}\\) pour toute surface fermée orientée vers l’extérieur. Ne permet de calculer \\(\\vec E\\) directement que si symétries et invariances rendent \\(\\vec E\\) normal/tangent et de norme constante sur chaque face.'],
+    ['card_2', 'Énoncer le théorème d’Ampère et le champ d’un solénoïde infini.', 'En régime stationnaire : \\(\\oint_{\\mathcal{C}} \\vec B \\cdot d\\vec\\ell = \\mu_0 I_{\\mathrm{enlacé}}\\). Solénoïde infini à \\(n\\) spires/m parcouru par \\(I\\) : \\(B = \\mu_0 n I\\) uniforme à l’intérieur, nul à l’extérieur. Un champ magnétique est à flux conservatif (\\(\\oiint \\vec B\\cdot d\\vec S = 0\\)).'],
+    ['extra_magnetic-flux', 'Exprimer le flux magnétique et la force de Laplace sur un conducteur parcouru par \\(I\\).', 'Flux à travers une surface plane : \\(\\Phi = \\vec B \\cdot \\vec S = BS\\cos\\theta\\) (en webers, \\(\\mathrm{Wb} = \\mathrm{T\\cdot m^2}\\)). Force élémentaire de Laplace : \\(d\\vec F = I\\,d\\vec\\ell \\wedge \\vec B\\). Sur un fil droit dans \\(\\vec B\\) uniforme : \\(\\vec F = I\\vec L \\wedge \\vec B\\).']
+  ]);
+
+  add('physique', 'charges_champs', [
+    ['c1', 'Donner la force de Lorentz et expliquer pourquoi \\(\\vec B\\) ne travaille pas.', '\\(\\vec F = q(\\vec E + \\vec v \\wedge \\vec B)\\) (le signe de \\(q\\) détermine le sens !). La puissance magnétique vaut \\(\\mathcal{P}_B = q(\\vec v \\wedge \\vec B)\\cdot \\vec v = 0\\) : un champ magnétique seul dévie la particule sans modifier \\(\\|\\vec v\\|\\) ni \\(E_c\\).'],
+    ['deflexion_e', 'Décrire le mouvement d’une charge dans un champ \\(\\vec E\\) uniforme (déflexion électrostatique).', 'En négligeant le poids : accélération constante \\(\\vec a = \\frac{q}{m}\\vec E\\) (sens de \\(\\vec E\\) si \\(q>0\\)). Si \\(\\vec v_0 \\perp \\vec E\\), trajectoire parabolique ; la déviation angulaire en sortie d’un condensateur de longueur \\(L\\) vaut \\(\\tan\\alpha = \\frac{qEL}{mv_0^2}\\).'],
+    ['c2', 'Donner le rayon cyclotron et la pulsation cyclotron dans \\(\\vec B\\) uniforme.', 'Pour \\(\\vec v_0 \\perp \\vec B\\) (non relativiste) : trajectoire circulaire uniforme de rayon \\(r = \\frac{mv}{|q|B}\\) et de pulsation \\(\\omega_c = \\frac{|q|B}{m}\\) (indépendante de \\(v\\) !). Si \\(\\vec v_0\\) a une composante parallèle à \\(\\vec B\\), la trajectoire est hélicoïdale.'],
+    ['wien', 'Quel est le principe du filtre de Wien (sélecteur de vitesse) ?', 'Champs \\(\\vec E\\) et \\(\\vec B\\) uniformes et orthogonaux entre eux et à \\(\\vec v\\). La force de Lorentz s’annule (trajectoire rectiligne) ssi \\(E = vB\\), soit \\(v = \\frac{E}{B}\\), indépendamment de la charge \\(q\\) et de la masse \\(m\\). Couplé à un champ \\(\\vec B\'\\), il sert à séparer les isotopes (spectromètre de masse).']
+  ]);
+
+  add('physique', 'ondes', [
+    ['dalembert', 'Écrire l’équation de d’Alembert 1D et la forme d’une onde progressive.', '\\(\\frac{\\partial^2 s}{\\partial x^2} - \\frac{1}{c^2}\\frac{\\partial^2 s}{\\partial t^2} = 0\\) (célérité \\(c\\)). Solutions progressives : \\(f(x - ct)\\) vers \\(+x\\) et \\(g(x + ct)\\) vers \\(-x\\). Retard à la distance \\(x\\) : \\(\\tau = x/c\\), soit \\(s(x,t) = s(0, t - x/c)\\).'],
+    ['card_1', 'Relier célérité, longueur d’onde, fréquence, nombre d’onde et déphasage.', 'Onde sinusoïdale en milieu non dispersif : \\(c = \\lambda f = \\frac{\\omega}{k}\\), avec \\(k = \\frac{2\\pi}{\\lambda}\\). Entre deux points séparés de \\(d\\) : retard \\(\\tau = d/c\\) et déphasage \\(\\Delta\\varphi = \\frac{2\\pi d}{\\lambda} = kd\\) (modulo \\(2\\pi\\)).'],
+    ['dispersion', 'Distinguer vitesse de phase \\(v_\\varphi\\) et vitesse de groupe \\(v_g\\) en milieu dispersif.', 'Relation de dispersion \\(\\omega(k)\\) : \\(v_\\varphi = \\frac{\\omega}{k}\\) (phase d’une onde monochromatique) et \\(v_g = \\frac{d\\omega}{dk}\\) (enveloppe d’un paquet d’ondes / énergie). Milieu non dispersif \\(\\iff v_\\varphi = v_g = \\text{cte}\\).'],
+    ['stationnaires', 'Décrire une onde stationnaire sur une corde fixée aux deux extrémités (longueur \\(L\\)).', 'Superposition de deux ondes opposées : \\(s(x,t) = A\\cos(kx)\\cos(\\omega t)\\). Distance entre deux nœuds consécutifs = \\(\\lambda/2\\) (idem ventres). Modes propres (corde fixée en \\(0\\) et \\(L\\)) : \\(L = n\\frac{\\lambda_n}{2}\\), donc \\(f_n = n\\frac{c}{2L}\\) (\\(n \\in \\mathbb{N}^*\\)).'],
+    ['battements', 'Expliquer le phénomène de battements entre deux ondes de fréquences proches \\(f_1, f_2\\).', '\\(\\cos(\\omega_1 t) + \\cos(\\omega_2 t) = 2\\cos\\!\\left(\\frac{\\omega_1-\\omega_2}{2}t\\right)\\cos\\!\\left(\\frac{\\omega_1+\\omega_2}{2}t\\right)\\). L’amplitude (ou intensité) est modulée à la fréquence de battement \\(f_{\\text{batt}} = |f_1 - f_2|\\) (et non \\(|f_1-f_2|/2\\) !).'],
+    ['card_2', 'Donner la formule de Fresnel, les interférences constructives/destructives et l’interfrange (Young).', 'Pour deux sources cohérentes en phase d’intensité \\(I_0\\) : \\(I = 2I_0(1 + \\cos\\Delta\\varphi)\\) avec \\(\\Delta\\varphi = \\frac{2\\pi\\delta}{\\lambda}\\). Constructives : \\(\\delta = k\\lambda\\) ; destructives : \\(\\delta = (k+\\frac{1}{2})\\lambda\\) (\\(k \\in \\mathbb{Z}\\)). Fentes d’Young (écart \\(a\\), écran à \\(D \\gg a\\)) : \\(\\delta \\approx \\frac{ax}{D}\\), interfrange \\(i = \\frac{\\lambda D}{a}\\).'],
+    ['diffraction', 'Quelle est la largeur angulaire de la tache centrale de diffraction par une fente de largeur \\(a\\) ?', 'Demi-angle de la tache centrale : \\(\\theta = \\frac{\\lambda}{a}\\) (en radians, petit angle). La largeur totale sur un écran à distance \\(D\\) vaut \\(L = \\frac{2\\lambda D}{a}\\). Piège : ne pas oublier le facteur 2 entre demi-largeur et largeur totale !']
+  ]);
+
+  add('physique', 'fluides', [
+    ['extra_hydrostatic', 'Énoncer la loi de la statique des fluides (et le modèle barométrique isotherme).', 'Axe \\(Oz\\) ascendant : \\(\\frac{dP}{dz} = -\\rho g\\). Fluide incompressible (\\(\\rho = \\text{cte}\\)) : \\(P + \\rho gz = \\text{cte}\\). Gaz parfait isotherme (\\(T_0\\)) : \\(P(z) = P_0 e^{-z/H}\\) avec \\(H = \\frac{RT_0}{Mg}\\) (hauteur caractéristique). Note : la statique des fluides est au programme MPSI.'],
+    ['extra_archimedes', 'Énoncer le principe d’Archimède et son point d’application.', 'Tout corps immergé dans un fluide au repos subit une poussée verticale vers le haut égale au poids du fluide déplacé : \\(\\vec\\Pi = -\\rho_{\\text{fluide}} V_{\\text{imm}} \\vec g\\), appliquée au centre de masse du fluide déplacé (centre de poussée).'],
+    ['card_2', 'Exprimer la conservation du débit volumique et massique (approfondissement).', 'Écoulement stationnaire sans fuite : débit massique \\(Q_m = \\rho S v = \\text{cte}\\). Si le fluide est de plus incompressible (\\(\\rho = \\text{cte}\\)), le débit volumique \\(Q_v = Sv\\) se conserve.'],
+    ['card_1', 'Énoncer le théorème de Bernoulli et ses 4 hypothèses (approfondissement).', '\\(\\frac{P}{\\rho} + \\frac{v^2}{2} + gz = \\text{cte}\\) le long d’une ligne de courant. Exige : 1) écoulement stationnaire, 2) fluide parfait (viscosité négligeable), 3) incompressible, 4) sans échange de travail (hors pompe/turbine). Ne suffit pas à lui seul à expliquer la portance.']
+  ]);
+
+  add('physique', 'quantite_mouvement', [
+    ['card_1', 'Définir centre de masse et quantité de mouvement d’un système fermé.', '\\(\\vec r_G = \\frac{\\sum m_i \\vec r_i}{\\sum m_i}\\) et \\(\\vec P = \\sum m_i \\vec v_i = M\\vec v_G\\) (\\(M = \\sum m_i\\)). La quantité de mouvement totale se calcule comme si toute la masse était concentrée au centre de masse.'],
+    ['card_2', 'Énoncer le théorème de la résultante dynamique (quantité de mouvement) et sa loi de conservation.', 'Dans un référentiel galiléen, pour un système fermé : \\(\\frac{d\\vec P}{dt} = M\\vec a_G = \\sum \\vec F_{\\mathrm{ext}}\\). Si \\(\\sum \\vec F_{\\mathrm{ext}} = \\vec 0\\) (ou négligeable pendant un choc bref), \\(\\vec P\\) est conservée.'],
+    ['chocs_masse_variable', 'Distinguer choc élastique et inélastique, et traiter un système à masse variable (fusée).', 'Dans tout choc isolé : \\(\\vec P\\) conservée. Élastique : \\(E_c\\) aussi conservée. Inélastique (ou mou) : \\(E_c\\) diminue (perte en chaleur/déformation). Masse variable : raisonner sur un système fermé \\(\\{\\text{fusée}(t) + \\text{gaz éjecté } dm\\}\\) entre \\(t\\) et \\(t+dt\\) pour ne pas se tromper de terme d’éjection !']
+  ]);
+
+  add('physique', 'solides', [
+    ['card_1', 'Donner le champ des vitesses d’un solide indéformable et le sens du vecteur rotation \\(\\vec\\Omega\\).', '\\(\\vec v(B) = \\vec v(A) + \\vec\\Omega \\wedge \\overrightarrow{AB}\\). \\(\\vec\\Omega\\) porte l’axe instantané de rotation (règle de la main droite) ; sa norme est en \\(\\mathrm{rad\\cdot s^{-1}}\\). Pour un point fixe \\(A\\), \\(\\vec v(B)\\) est orthogonal à \\(\\vec\\Omega\\) et à \\(\\overrightarrow{AB}\\).'],
+    ['card_2', 'Donner moment cinétique, TMC et énergie cinétique pour une rotation autour d’un axe fixe \\((\\Delta)\\).', '\\(L_\\Delta = J_\\Delta \\omega\\), TMC scalaire : \\(J_\\Delta \\ddot\\theta = \\sum \\mathcal{M}_\\Delta(\\vec F_{\\mathrm{ext}})\\), énergie cinétique : \\(E_c = \\frac{1}{2}J_\\Delta \\omega^2\\). Si le couple total est nul, \\(J_\\Delta \\omega\\) est constant (effet patineur).'],
+    ['moments_inertie', 'Rappeler les moments d’inertie usuels et le théorème de Huygens.', 'Par rapport à l’axe de symétrie : cerceau/cylindre creux \\(mR^2\\) ; disque/cylindre plein \\(\\frac{1}{2}mR^2\\) ; sphère pleine \\(\\frac{2}{5}mR^2\\) ; tige (par le centre) \\(\\frac{1}{12}mL^2\\) (par une extrémité : \\(\\frac{1}{3}mL^2\\)). Huygens : \\(J_\\Delta = J_{\\Delta_G} + md^2\\) (axes parallèles séparés de \\(d\\)).'],
+    ['rsg', 'Quelle est la condition de roulement sans glissement (RSG) (approfondissement) ?', 'La vitesse du point de contact \\(I\\) du solide par rapport au sol est nulle : \\(\\vec v(I \\in \\text{solide}/\\text{sol}) = \\vec 0\\). Sur un sol fixe horizontal, \\(v_G = R\\omega\\) (attention au signe selon l’orientation de \\(\\theta\\) !). En RSG, la force de frottement statique ne travaille pas.']
+  ]);
+
+  add('physique', 'induction', [
+    ['card_1', 'Énoncer la loi de Faraday et la convention d’orientation obligatoire.', '\\(e = -\\frac{d\\Phi}{dt}\\) (en volts), où \\(\\Phi = \\iint \\vec B \\cdot d\\vec S\\). Piège : il faut d’abord orienter le contour \\(\\mathcal{C}\\) (sens positif de \\(i\\) et \\(e\\)), en déduire le vecteur surface \\(d\\vec S\\) par la règle de la main droite, puis écrire \\(e\\) en convention générateur.'],
+    ['card_2', 'Que traduit la loi de Lenz (le signe moins dans Faraday) ?', 'Le phénomène d’induction (courant et f.é.m. induits) s’oppose par ses effets à la cause qui lui donne naissance (variation de flux ou déplacement). Sert à vérifier le signe d’un calcul (ex. freinage électromagnétique).'],
+    ['extra_self-inductance', 'Définir inductance propre \\(L\\), mutuelle \\(M\\) et énergie de deux bobines couplées.', 'Propre : \\(\\Phi_1 = Li_1\\), \\(e = -L\\frac{di}{dt}\\), \\(E_m = \\frac{1}{2}Li^2\\). Deux bobines couplées : \\(\\Phi_1 = L_1 i_1 + Mi_2\\), \\(\\Phi_2 = L_2 i_2 + Mi_1\\) (avec \\(|M| \\le \\sqrt{L_1 L_2}\\)), \\(E_m = \\frac{1}{2}L_1 i_1^2 + \\frac{1}{2}L_2 i_2^2 + Mi_1 i_2\\). En RSF, l’impédance réfléchie au primaire par un secondaire résistif a une partie réelle positive : \\(Z_{\\text{réfl}} = \\frac{\\omega^2 M^2}{R_2 + j\\omega L_2}\\).'],
+    ['rails_laplace', 'Donner f.é.m. de Lorentz et bilan de puissance sur des rails de Laplace.', 'Barre de longueur \\(a\\) à vitesse \\(v\\) dans \\(\\vec B\\) uniforme perpendiculaire : \\(|e| = Bav\\), force de Laplace de freinage \\(|F_L| = IaB\\). Bilan : la puissance électrique induite \\(ei\\) est exactement opposée à la puissance mécanique de Laplace \\(\\vec F_L\\cdot\\vec v\\) (\\(ei + \\vec F_L\\cdot\\vec v = 0\\)) — l’énergie mécanique est intégralement convertie en effet Joule si circuit résistif.']
+  ]);
+
+  add('physique', 'mesures', [
+    ['c1', 'Distinguer incertitude-type de type A et de type B (et la résolution d’un appareil).', 'Type A (statistique, \\(n\\) mesures répétées) : écart-type expérimental corrigé \\(s\\) (facteur \\(n-1\\)), incertitude de la moyenne \\(u(\\bar x) = \\frac{s}{\\sqrt{n}}\\). Type B (non statistique : résolution \\(d\\), notice, étalonnage) : pour une erreur uniforme sur \\([-d/2, d/2]\\), \\(u_B = \\frac{d}{\\sqrt{12}}\\) (ou \\(a/\\sqrt{3}\\) sur \\([-a, a]\\)).'],
+    ['propagation_premier_ordre', 'Comment propager des incertitudes-types indépendantes et écrire le résultat final ?', 'Combinaison quadratique au 1er ordre : \\(u_c(f)^2 = \\sum_i \\left(\\frac{\\partial f}{\\partial x_i}\\right)^2 u(x_i)^2\\). Produit/quotient \\(f = x^\\alpha y^\\beta\\) : \\(\\left(\\frac{u_c}{f}\\right)^2 = \\alpha^2\\left(\\frac{u_x}{x}\\right)^2 + \\beta^2\\left(\\frac{u_y}{y}\\right)^2\\). Écriture : 1 ou 2 chiffres significatifs sur \\(u\\) (arrondi par excès), valeur alignée sur la même décimale et même unité !'],
+    ['ecart_normalise', 'Comment comparer deux mesures indépendantes (écart normalisé) et définir l’incertitude élargie ?', 'Écart normalisé : \\(E_n = \\frac{|x_1 - x_2|}{\\sqrt{u_1^2 + u_2^2}}\\) (compatible si \\(E_n \\le 2\\), soit à 95 % environ ; \\(u_c = \\sqrt{u_1^2+u_2^2}\\)). Incertitude élargie : \\(U = k\\,u_c\\) (facteur \\(k=2\\) pour ~95 % sous loi normale). Piège : ne jamais comparer \\(|x_1-x_2|\\) à \\(u_1 + u_2\\) pour des mesures indépendantes.'],
+    ['regression_residus', 'Comment valider une régression linéaire par l’analyse des résidus ?', 'Un résidu vaut \\(r_i = y_i - (ax_i + b)\\). Pour valider le modèle : les résidus doivent être centrés sur 0, sans structure/courbure systématique, et d’amplitude compatible avec les incertitudes \\(u(y_i)\\) (barres d’erreur). Un bon \\(R^2\\) seul ne prouve jamais la validité d’un modèle !']
+  ]);
+
+  add('physique', 'quantique', [
+    ['c1', 'Donner l’énergie et la quantité de mouvement d’un photon (relation de Planck-Einstein).', '\\(E = h\\nu = \\frac{hc}{\\lambda}\\) (dans le vide) et \\(p = \\frac{h}{\\lambda} = \\frac{E}{c}\\), avec \\(h \\approx 6{,}63\\times 10^{-34}\\,\\mathrm{J\\cdot s}\\). Ordre de grandeur : \\(E(\\mathrm{eV}) \\approx \\frac{1240}{\\lambda(\\mathrm{nm})}\\).'],
+    ['photoelectrique', 'Expliquer l’effet photoélectrique (seuil et énergie cinétique maximale).', 'Un photon d’énergie \\(h\\nu\\) arrache un électron si \\(h\\nu \\ge W_s\\) (fréquence seuil \\(\\nu_0 = W_s/h\\), indépendante de l’intensité lumineuse !). L’excédent devient énergie cinétique maximale : \\(E_{c,\\max} = h\\nu - W_s\\). Preuve de la quantification de la lumière.'],
+    ['c2', 'Donner la longueur d’onde de de Broglie et l’inégalité de Heisenberg spatiale.', 'De Broglie : \\(\\lambda = \\frac{h}{p}\\) (dualité onde-corpuscule pour toute particule de quantité de mouvement \\(p\\)). Heisenberg : \\(\\Delta x\\,\\Delta p_x \\ge \\frac{\\hbar}{2}\\) (avec \\(\\hbar = h/(2\\pi)\\)) : localiser finement une particule impose une grande dispersion d’impulsion.'],
+    ['puits_bohr', 'Donner les niveaux d’énergie du puits infini 1D et de l’atome d’hydrogène (Bohr), et le sens de \\(|\\psi|^2\\).', 'Puits infini de largeur \\(L\\) : \\(E_n = \\frac{n^2 h^2}{8mL^2}\\) (\\(n \\ge 1\\)). Hydrogène (Bohr) : \\(E_n = -\\frac{13{,}6\\,\\mathrm{eV}}{n^2}\\) ; transition \\(E_i \\to E_f\\) : \\(|\\Delta E| = h\\nu\\). Interprétation probabiliste : \\(|\\psi(x)|^2\\,dx\\) est la probabilité de trouver la particule dans \\([x, x+dx]\\).']
+  ]);
+
+  // --- Chapitres optionnels (hors entraînement par défaut, mais dédupliqués & LaTeX) ---
+  add('physique', 'chimie_transformations', [
+    ['c1', 'Comment construire un tableau d’avancement et déterminer le réactif limitant ? (optionnel)', 'Pour \\(aA + bB \\rightleftharpoons cC\\) : \\(n_A = n_{A,0} - a\\xi\\), \\(n_C = n_{C,0} + c\\xi\\). Avancement maximal : \\(\\xi_{\\max} = \\min_i (n_{i,0}/\\nu_i)\\) (réactifs uniquement).'],
+    ['extra_review_gazeux', 'Comment prévoir le sens d’évolution d’un équilibre chimique (quotient réactionnel) ? (optionnel)', 'Activités : soluté \\(c/c^\\circ\\), gaz parfait \\(p_i/p^\\circ\\), solvant et solide pur \\(1\\). Comparer \\(Q_r\\) à \\(K^\\circ(T)\\) : si \\(Q_r < K^\\circ\\), sens direct ; si \\(Q_r > K^\\circ\\), sens indirect ; si \\(Q_r = K^\\circ\\), équilibre.'],
+    ['cinetique_ordres', 'Rappeler les lois cinétiques d’ordres 0, 1, 2 et leurs temps de demi-réaction \\(t_{1/2}\\). (optionnel)', 'Vitesse : \\(v = \\frac{1}{V}\\frac{d\\xi}{dt}\\). Ordre 0 : \\([A] = [A]_0 - kt\\), \\(t_{1/2} = \\frac{[A]_0}{2k}\\). Ordre 1 : \\([A] = [A]_0 e^{-kt}\\), \\(t_{1/2} = \\frac{\\ln 2}{k}\\) (indépendant de \\([A]_0\\)). Ordre 2 : \\(\\frac{1}{[A]} = \\frac{1}{[A]_0} + kt\\), \\(t_{1/2} = \\frac{1}{k[A]_0}\\). Dégénérescence de l’ordre : large excès d’un réactif.'],
+    ['extra_review_arrhenius', 'Énoncer la loi d’Arrhenius et le rôle d’un catalyseur. (optionnel)', '\\(k(T) = A\\exp\\!\\left(-\\frac{E_a}{RT}\\right)\\) (\\(T\\) en K) ; entre deux températures : \\(E_a = \\frac{R\\ln(k_2/k_1)}{1/T_1 - 1/T_2}\\). Un catalyseur abaisse \\(E_a\\) (accélère la cinétique) sans modifier \\(K^\\circ(T)\\) ni l’état d’équilibre.'],
+    ['mecanismes_vant_hoff', 'Distinguer acte élémentaire, intermédiaire et loi de van ’t Hoff thermodynamique. (optionnel)', 'Un mécanisme décompose une réaction complexe en actes élémentaires reliés par des intermédiaires réactionnels (la stœchiométrie donne l’ordre de chaque acte élémentaire). Loi de van ’t Hoff : une hausse de \\(T\\) à \\(P\\) fixée déplace l’équilibre dans le sens endothermique (\\(\\Delta_r H^\\circ > 0\\)).']
+  ]);
+
+  add('physique', 'chimie_aqueuse', [
+    ['c1', 'Définir couple acide-base (Brønsted), pH et diagramme de prédominance. (optionnel)', 'Un acide cède \\(\\mathrm{H}^+\\), une base capte \\(\\mathrm{H}^+\\). Solution diluée : \\(\\mathrm{pH} \\approx -\\log_{10}([\\mathrm{H_3O^+}]/c^\\circ)\\) (\\(c^\\circ = 1\\,\\mathrm{mol\\cdot L^{-1}}\\)). Relation d’Henderson : \\(\\mathrm{pH} = \\mathrm{p}K_a + \\log_{10}\\frac{[\\mathrm{base}]}{[\\mathrm{acide}]}\\) ; l’acide prédomine si \\(\\mathrm{pH} < \\mathrm{p}K_a\\).'],
+    ['c2', 'Donner la condition de précipitation et le lien avec le produit de solubilité \\(K_s\\). (optionnel)', 'Pour \\(\\mathrm{M}_a\\mathrm{X}_b(s) \\rightleftharpoons a\\mathrm{M}^{m+} + b\\mathrm{X}^{x-}\\) : il y a précipitation (ou présence de solide) si le quotient ionique \\(Q_r \\ge K_s\\) ; dissolution totale si \\(Q_r < K_s\\). Attention à la stœchiométrie dans \\(K_s = (as)^a(bs)^b\\).'],
+    ['nernst_eph', 'Énoncer la relation de Nernst et lire un diagramme potentiel-pH (\\(E\\text{-pH}\\)). (optionnel)', 'À \\(298\\,\\mathrm{K}\\) : \\(E = E^\\circ + \\frac{0{,}059}{n}\\log_{10}\\frac{a(\\mathrm{Ox})}{a(\\mathrm{Red})}\\) (en V). Dans un diagramme \\(E\\text{-pH}\\) : frontière verticale = réaction acido-basique ; pente \\(-0{,}059\\frac{m}{n}\\) pour \\(m\\,\\mathrm{H}^+\\) et \\(n\\,e^-\\). Si les domaines sont disjoints, il y a réaction spontanée (médiamutation ou dismutation).'],
+    ['titrages', 'Définir l’équivalence d’un titrage et les indicateurs de dosage. (optionnel)', 'À l’équivalence, les réactifs titrant et titré ont été introduits en proportions stœchiométriques : \\(\\frac{n_{\\text{titré}}}{\\nu_1} = \\frac{C_{\\text{titrant}} V_{\\text{éq}}}{\\nu_2}\\). À la demi-équivalence d’un acide faible titré par une base forte : \\(\\mathrm{pH} = \\mathrm{p}K_a\\).'],
+    ['vsepr_config', 'Rappeler configuration électronique (Klechkowski), tableau périodique et méthode VSEPR. (optionnel)', 'Remplissage par \\(n+\\ell\\) croissant (ex. \\(4s\\) avant \\(3d\\)). Les électrons de valence gouvernent la réactivité et les liaisons (Lewis). VSEPR (\\(\\mathrm{AX}_n\\mathrm{E}_m\\)) : répulsion minimale des doublets (ex. \\(\\mathrm{CH_4}\\): tétraédrique, \\(\\mathrm{NH_3}\\): pyramide trigonale, \\(\\mathrm{H_2O}\\): coudée).'],
+    ['cristallo', 'Donner la population, relation de tangence et compacité d’une maille cubique à faces centrées (CFC). (optionnel)', 'Maille CFC : \\(Z = 8\\times\\frac{1}{8} + 6\\times\\frac{1}{2} = 4\\) atomes ; tangence sur la diagonale d’une face : \\(a\\sqrt{2} = 4r\\) ; compacité : \\(C = \\frac{\\pi}{3\\sqrt{2}} \\approx 0{,}74\\) (maximale) ; masse volumique \\(\\rho = \\frac{ZM}{N_A a^3}\\). Sites interstitiels : 4 octaédriques (O) et 8 tétraédriques (T).']
+  ]);
+
+  add('physique', 'securite_mesures', [
+    ['c1', 'Quelles informations vérifier avant de manipuler un produit chimique (SGH/CLP) ? (optionnel)', 'Lire l’étiquette (pictogrammes de danger, mentions H, conseils P, identification) et la fiche de données de sécurité (FDS) : équipements de protection individuelle (EPI), incompatibilités et conduite à tenir en cas d’incident.'],
+    ['risques_labo', 'Quelles règles prévenir pour les risques électriques, optiques et la gestion des déchets ? (optionnel)', 'Électrique : risque de fibrillation dès environ 30 mA en alternatif ; terre des masses + disjoncteur différentiel 30 mA, couper avant intervention. Optique : lasers classes 3B et 4 exigent des lunettes filtrantes adaptées à la longueur d’onde. Chimie verte et déchets : blouse 100 % coton, limiter les volumes, trier par nature (aqueux acides/basiques, organiques halogénés ou non, métaux lourds) sans rejet à l’évier.']
   ]);
 })();
 
-window.ENAC_EXTRA_GAP_CARDS = {
-  'phys-measures': [
-    {id:'uncertainty-expanded',front:'Comment calculer une incertitude élargie à partir d’une incertitude-type composée ?',back:'U=k u_c, où k est le facteur d’élargissement choisi selon le niveau de confiance recherché et les hypothèses statistiques.'},
-    {id:'relative-uncertainty',front:'Comment définir l’incertitude relative d’une mesure non nulle ?',back:'u_r=u(x)/|x| ; elle peut être exprimée en pourcentage en multipliant par 100.'}
-  ],
-  'phys-first-order': [
-    {id:'capacitor-continuity',front:'Quelle grandeur reste continue aux bornes d’un condensateur lors d’une commutation sans impulsion ?',back:'La tension u_C est continue, car i_C=C du_C/dt ne peut produire un saut fini de tension sans courant impulsionnel.'},
-    {id:'inductor-continuity',front:'Quelle grandeur reste continue dans une bobine idéale lors d’une commutation sans impulsion ?',back:'Le courant i_L est continu, car u_L=L di_L/dt ne peut produire un saut fini de courant sans tension impulsionnelle.'}
-  ],
-  'phys-oscillators': [
-    {id:'damping-regimes',front:'Quels sont les trois régimes possibles d’un oscillateur amorti du second ordre ?',back:'Régime pseudo-périodique (sous-amorti), critique et apériodique (sur-amorti), selon la valeur de l’amortissement.'},
-    {id:'resonance',front:'Que désigne la résonance d’un oscillateur forcé ?',back:'Une réponse d’amplitude particulièrement grande lorsque la fréquence d’excitation est proche d’une fréquence propre ; l’amortissement limite le maximum.'}
-  ],
-  'phys-filtering': [
-    {id:'filter-slope',front:'Quelle pente asymptotique en décibels par décade a un filtre du premier ordre au-delà de sa coupure ?',back:'−20 dB/décade pour un passe-bas ; +20 dB/décade pour un passe-haut.'},
-    {id:'filter-phase',front:'Quel déphasage tend vers la bande coupée pour un filtre RC du premier ordre ?',back:'Passe-bas : la phase tend vers −π/2 à haute fréquence. Passe-haut : elle tend vers +π/2 à basse fréquence.'}
-  ],
-  'phys-charged': [
-    {id:'electric-field-motion',front:'Quel mouvement produit un champ électrique uniforme sur une charge de masse m ?',back:'Une accélération constante a=qE/m, dans le sens de E si q>0 et en sens opposé si q<0.'},
-    {id:'magnetic-radius',front:'Quel est le rayon de la trajectoire circulaire d’une charge lancée perpendiculairement à un champ magnétique uniforme ?',back:'r=mv/(|q|B), si la vitesse est perpendiculaire au champ.'}
-  ],
-  'phys-entropy': [
-    {id:'entropy-exchange',front:'Quelle expression donne l’entropie échangée lors d’un transfert réversible de chaleur ?',back:'dS_éch=δQ_rev/T à la température thermodynamique T de la frontière.'},
-    {id:'entropy-universe',front:'Quelle inégalité exprime le second principe pour un système et son environnement ?',back:'La variation d’entropie totale du système et de l’environnement est positive ou nulle : ΔS_totale≥0.'}
-  ],
-  'phys-quantum': [
-    {id:'photon-momentum',front:'Quelle quantité de mouvement associer à un photon de longueur d’onde λ ?',back:'p=h/λ, et son énergie vaut E=pc=hν.'},
-    {id:'quantized-levels',front:'Que signifie la quantification de l’énergie dans un système microscopique ?',back:'Certaines valeurs d’énergie seulement sont accessibles ; les échanges peuvent se faire par quanta correspondant aux écarts entre niveaux.'}
-  ],
-  'phys-matter': [
-    {id:'equilibrium-quotient',front:'Quel critère permet de prévoir le sens d’évolution d’un système chimique ?',back:'Comparer le quotient réactionnel Q_r à la constante d’équilibre K : le système évolue vers Q_r=K.'},
-    {id:'ph-definition',front:'Comment définir le pH d’une solution aqueuse diluée ?',back:'pH=−log₁₀(a(H₃O⁺)) ; dans l’approximation usuelle des solutions diluées, pH≈−log₁₀([H₃O⁺]/c°).'}
-  ],
-  'phys-risk': [
-    {id:'ghs-label',front:'Quelles informations essentielles lire sur l’étiquette d’un produit chimique ?',back:'Pictogrammes et mentions de danger, conseils de prudence, identification du produit et coordonnées du fournisseur ; consulter aussi la fiche de données de sécurité.'},
-    {id:'electrical-safety',front:'Quelles précautions réduire le risque électrique au laboratoire ?',back:'Utiliser un matériel adapté et en bon état, éviter toute manipulation avec les mains mouillées, couper l’alimentation avant intervention et respecter les consignes de protection.'}
-  ]
-};
+// ===========================================================================
+// ANGLAIS — B1→C2 (14 chapitres, verbes irréguliers regroupés & pièges C2)
+// ===========================================================================
+(function () {
+  const DECK = window.__ENAC_CANONICAL_DECK__;
+  const add = (sub, ch, rows) => {
+    DECK[sub][ch] = rows.map(([id, front, back]) => ({ id, front, back }));
+  };
+
+  add('anglais', 'grammar_tenses', [
+    ['present_simple_cont', 'Comment distinguer present simple et present continuous (et les verbes d’état) ?', 'Present simple = habitude, vérité générale, horaire fixe. Present continuous = action en cours ou temporaire. Les verbes d’état (know, believe, belong, seem, own, consist) refusent généralement -ing, sauf changement de sens (I am thinking about…, She is being rude = attitude ponctuelle).'],
+    ['extra_past-simple-continuous', 'Quand choisir le past simple plutôt que le past continuous ?', 'Past simple = fait achevé à un moment révolu. Past continuous = action en cours en toile de fond dans le passé, souvent interrompue (We were descending when the alarm sounded).'],
+    ['present_perfect', 'Quand employer present perfect (simple ou continuous) plutôt que past simple ?', 'Present perfect = lien présent (bilan, expérience, durée non close : for, since, already, yet, ever, so far). Past simple = repère passé clos et daté (yesterday, in 2021, last week, ago). Continuous insiste sur la durée/activité (has been raining).'],
+    ['extra_past-perfect', 'Quand utiliser past perfect et quel piège C2 avec by the time / hardly… when ?', 'Antériorité par rapport à un point passé (had + PP). Piège C2 : By the time + past simple → past perfect (By the time we arrived, the flight had departed). Après Hardly / Scarcely had S + PP when, ou No sooner had S + PP than (inversion obligatoire !).'],
+    ['future_forms', 'Comment distinguer will, be going to, present continuous et future perfect ?', 'Will = décision spontanée, promesse, prédiction neutre. Be going to = intention/indice visible. Present continuous = rendez-vous organisé. Present simple = horaire. Future perfect (will have + PP) = action achevée avant un repère futur (By 2030, they will have halved emissions).'],
+    ['tenses_c2_time_clauses', 'Piège C2 : quel temps après once, as soon as, until, provided that visant le futur ?', 'Jamais de will dans une subordonnée temporelle ou conditionnelle à valeur future ! Employer present simple (as soon as the fog lifts) ou present perfect pour marquer l’antériorité (once we have cleared customs).'],
+    ['irreg_invariables', 'Verbes irréguliers — famille 1 : invariables (BV = Prétérit = PP).', 'bet, broadcast, burst, cast, cost, cut, forecast, hit, hurt, let, put, quit, read (/riːd/ → /red/ → /red/), set, shed, shut, split, spread, thrust, upset. Piège : forecast / broadcast restent invariables (éviter broadcasted/forecasted en registre formel).'],
+    ['irreg_i_a_u', 'Verbes irréguliers — famille 2 : alternance vocalique i – a – u et -ink / -ank / -unk.', 'begin – began – begun, drink – drank – drunk, ring – rang – rung, shrink – shrank – shrunk, sing – sang – sung, sink – sank – sunk, spring – sprang – sprung, stink – stank – stunk, swim – swam – swum. Piège : cling / dig / fling / sling / spin / stick / sting / strike / swing / wring font -u-/-u- dès le prétérit (stuck, stung, struck) !'],
+    ['irreg_ought_aught', 'Verbes irréguliers — famille 3 : finales en -ought / -aught (BV → prétérit = PP).', 'En -ought : bring → brought, buy → bought, fight → fought, seek → sought, think → thought. En -aught : catch → caught, teach → taught. Piège fréquent : ne pas confondre bring / brought avec buy / bought ni avec break / broke.'],
+    ['irreg_en_o', 'Verbes irréguliers — famille 4 : participes passés en -en (-o-/-e- et -ear / -ore / -orn).', '-o-/-en : break–broke–broken, choose–chose–chosen, freeze–froze–frozen, speak–spoke–spoken, steal–stole–stolen, wake–woke–woken, weave–wove–woven. -ear–ore–orn : bear–bore–borne (piège : be born = naître), swear–swore–sworn, tear–tore–torn, wear–wore–worn.'],
+    ['irreg_ow_ew_own', 'Verbes irréguliers — famille 5 : -ow/-aw → -ew → -own/-awn et -ell / -eet / -eep.', 'blow–blew–blown, draw–drew–drawn, fly–flew–flown, grow–grew–grown, know–knew–known, throw–threw–thrown, withdraw–withdrew–withdrawn. Et en -t : creep–crept, deal–dealt, feel–felt, keep–kept, kneel–knelt, leap–leapt, mean–meant, sleep–slept, sweep–swept, weep–wept.'],
+    ['irreg_confusing_triplets', 'Verbes irréguliers — paires et triplets pièges (ENAC / C2).', 'lie (s’allonger : lay–lain) vs lie (mentir : lied–lied) vs lay (poser qqch : laid–laid). rise–rose–risen (intransitif) vs raise–raised (transitif). fall–fell–fallen vs fell–felled (abattre). fly–flew–flown vs flee–fled–fled (fuir) vs flow–flowed (couler). find–found–found vs found–founded (fonder). wind–wound–wound (enrouler) vs wound–wounded (blesser). hang–hung (suspendre) vs hang–hanged (pendre).'],
+    ['irreg_i_o_en', 'Verbes irréguliers — famille 6 : alternance -i- / -o- / -en et verbes en -ake / -eat / -ee.', 'drive–drove–driven, ride–rode–ridden, stride–strode–stridden, strive–strove–striven, write–wrote–written, bite–bit–bitten, hide–hid–hidden, forbid–forbade–forbidden, forgive–forgave–forgiven, give–gave–given. De même : shake–shook–shaken, take–took–taken, mistake–mistook–mistaken, undertake–undertook–undertaken, eat–ate–eaten, see–saw–seen, foresee–foresaw–foreseen.'],
+    ['irreg_end_t_d', 'Verbes irréguliers — famille 7 : finales en -t / -d et réduction vocalique.', 'Alternance -d → -t : bend–bent, build–built, lend–lent, send–sent, spend–spent, rebuild–rebuilt. Réduction vocalique : bleed–bled, breed–bred, feed–fed, lead–led, mislead–misled, meet–met, speed–sped. Pièges fréquents : hold–held, withhold–withheld, shoot–shot, slide–slid, lose–lost (≠ loose = lâche), leave–left, light–lit.']
+  ]);
+
+  add('anglais', 'grammar_modals', [
+    ['extra_modal-form', 'Quelles règles syntaxiques gouvernent tous les verbes modaux purs ?', 'Suivis de la base verbale sans to (can go, must leave, sauf ought to), pas de -s à la 3e personne, pas d’auxiliaire do à la question/négation, et pas de forme infinitive/participe (substituts : be able to, have to, be allowed to).'],
+    ['must_not', 'Distinguer mustn’t, don’t have to et needn’t have + PP vs didn’t need to + BV.', 'Mustn’t = interdiction. Don’t have to = absence d’obligation. Nuance C1/C2 : didn’t need to go = ce n’était pas nécessaire (on n’y est pas allé, ou inconnu) ; needn’t have gone = on l’a fait inutilement.'],
+    ['past_advice', 'Distinguer must have, can’t have, might have et should have (+ participe passé).', 'Must have = quasi-certitude positive sur le passé ; can’t / couldn’t have = impossibilité logique passée (jamais mustn’t have !). May/might have = hypothèse incertaine (might have aussi pour un reproche C2). Should / ought to have = regret ou reproche.'],
+    ['extra_may-might', 'Quelles nuances expriment may/might et could/would (registre et politesse) ?', 'May = permission formelle ou probabilité ; might = probabilité plus faible ou concession (Try as he might…). Could you…? demande poliment ; Would you mind + -ing? (pas to + BV !) = requête très polie.'],
+    ['had_better_would_rather', 'Maîtriser had better et would rather (même sujet vs sujet différent).', 'Had better (+ not) + BV = conseil pressant / avertissement (You’d better not ignore it, jamais would better !). Would rather + BV (même sujet : I’d rather stay). Avec autre sujet : would rather + S + past simple (présent/futur : I’d rather you didn’t smoke) ou past perfect (passé : I’d rather you hadn’t told him).'],
+    ['modal_c2_traps', 'Pièges C2 des modaux : be bound to, dare, shall légal, may well.', 'may/might well + BV = il se peut fort bien que (très probable). could/might have + PP = aurait pu arriver (ne s’est pas produit). be bound to = inévitablement voué à. shall (3e pers., juridique/aéro) = obligation (The operator shall ensure…).'],
+    ['would_used_to_habits', 'Habitudes passées : distinguer would et used to (piège des verbes d’état).', 'used to + BV s’emploie pour une action répétée OU un état passé révolu (I used to live in Toulouse). would + BV ne s’emploie que pour une action répétée dans un cadre déjà passé : incorrect : « I would live in Toulouse » ou « I would own a plane ».']
+  ]);
+
+  add('anglais', 'grammar_articles', [
+    ['extra_zero-article', 'Quand utiliser the, a/an ou l’article zéro (Ø) — y compris géographie ?', 'Ø = généralités au pluriel ou indénombrables (Ø Fuel efficiency matters). The = référent identifié/unique, chaînes de montagnes (the Alps), fleuves (the Seine), océans, pays pluriels/à nom commun (the UK, the Netherlands). Ø devant un sommet (Mount Everest), un lac (Lake Geneva) ou un continent (Europe).'],
+    ['a_an', 'Quelle règle phonétique choisit a ou an (sigles et h compris) ?', 'Le son initial (pas la lettre) : an honest pilot, an hour, an ICAO rule, an MBA, an X-ray (son voyelle), mais a university, a European directive, a one-way ticket, a UFO (son consonne /j/ ou /w/).'],
+    ['uncountable', 'Comment employer et quantifier les indénombrables pièges (advice, news, research…) ?', 'Jamais de a/an ni de pluriel : information, advice, news (+ verbe singulier !), equipment, furniture, luggage, baggage, research, progress, weather, traffic, aircraft (invariable sing./plur.). Pour compter : a piece of advice / an item of luggage / a stroke of luck.'],
+    ['some_any_c2', 'Quand employer some en question/négation et any en phrase affirmative ?', 'Some en question = offre/demande polie (Would you like some coffee?). Any en affirmative = « n’importe lequel » (Any qualified engineer can sign). Après adverbes restrictifs (hardly, scarcely, barely, seldom, rarely), utiliser any, jamais no (scarcely any data).'],
+    ['extra_few-little', 'Distinguer few / a few, little / a little et much / many / a great deal of.', 'Dénombrables pluriels : many, few (trop peu, négatif), a few (quelques-uns, positif). Indénombrables : much, a great deal of, little (trop peu, négatif), a little (un peu, positif). Piège C2 : quite a few = un bon nombre (beaucoup !), little did he know = il ne se doutait pas.'],
+    ['each_every_either', 'Distinguer each / every / both / either / neither / none et l’accord du verbe.', 'Each (+ sing.) individualise (≥2) ; every (+ sing.) globalise (≥3). Both (+ plur.) = les deux. Either / neither (+ sing. : neither option is viable) portent sur 2 éléments ; au-delà de 2, employer none (et none of + plur. accepte sing. formel ou plur. courant).']
+  ]);
+
+  add('anglais', 'grammar_relatives', [
+    ['extra_relative-pronouns', 'Choisir entre who, whom, which, that, where, when, whose et what.', 'Who (sujet personne), whom (complément formel personne, obligatoire juste après préposition : to whom), which (chose ou proposition entière), whose (possession personne ou chose : the airline whose fleet…), what (= the thing that, sans antécédent !).'],
+    ['relative_omission', 'Quand peut-on omettre un pronom relatif (et distinguer defining vs non-defining) ?', 'Relative déterminative (defining, sans virgules) : omission possible si le pronom est complément (the checklist (that) he used), jamais s’il est sujet. Relative non déterminative (non-defining, entre virgules) : jamais de that et jamais d’omission (Airbus, which is based in Toulouse,…).'],
+    ['extra_relative-preposition', 'Où placer une préposition dans une relative formelle vs courante (et quantifieurs C2) ?', 'Courant : en fin de clause (the person I spoke to). Formel : devant whom/which (the person to whom I spoke, the clause in which it appears). Tour C2 : many of whom / some of which / none of which après virgule (jamais many of them sans point-virgule !).'],
+    ['reflexive_demonstrative', 'Pièges des pronoms réfléchis (myself/each other) et démonstratifs (this/that/those).', 'Réfléchis (myself, themselves) = sujet = objet ou emphase (I did it myself), ne pas confondre avec each other / one another (réciprocité). Those who = ceux qui ; the one(s) évite de répéter un nom dénombrable (a newer model than the one we tested).']
+  ]);
+
+  add('anglais', 'grammar_prepositions', [
+    ['time_prepositions', 'Prépositions de temps (at, on, in, by, until, for, during, since) — repères clés.', 'At + heure/moment (at 7:30, at night, at the weekend), on + jour/date (on Monday, on 15 May), in + mois/année/saison (in 2026). Pièges : by = au plus tard le (échéance), until = jusqu’à (continuité) ; for + durée, during + nom d’événement, since + point de départ.'],
+    ['extra_place-prepositions', 'Prépositions de lieu et de mouvement (in/on/at, into/onto, across/through, along).', 'Lieu : in (volume/zone), on (surface/ligne), at (point précis/adresse). Mouvement : into/out of (pénétrer/sortir), onto/off (monter/descendre d’une surface), across (traverser en surface), through (à travers un volume/tunnel), along (le long de).'],
+    ['dependent_prepositions', 'Prépositions dépendantes incontournables (+ piège de la préposition suivie de -ing).', 'depend/rely on, consist of (= be composed of, jamais consist in sauf « résider dans »), apologise for, approve of, succeed in, accuse sb of, result in (provoquer) vs result from (provenir de), credited with, familiar with, superior/prior/key to. Après toute préposition (y compris look forward to, object to, be used to), le verbe est en -ing !'],
+    ['phrasal_separable', 'Comment placer l’objet avec un phrasal verb séparable vs inséparable (exemples clés) ?', 'Séparable (turn off, call off, carry out, bring up, work out) : avec un pronom, il va obligatoirement au milieu (turn it off, jamais turn off it). Inséparable (look after, come across, run into, rely on, account for) : pronom toujours après la particule (look after it).'],
+    ['phrasal_c2', 'Phrasal verbs avancés C1–C2 fréquents dans la presse et l’actualité.', 'stem from (provenir de), rule out (écarter), bring about (provoquer), turn around (redresser une entreprise), draw up (rédiger un plan), clamp down on (sévir contre), fall through (échouer, accord), put down to (attribuer à), do away with (abolir), step down (démissionner).']
+  ]);
+
+  add('anglais', 'grammar_conditionals', [
+    ['extra_zero-conditional', 'Zero conditional et premier conditionnel (nuance de certitude).', 'Zero : If + present, present (loi générale : If ice melts, it absorbs heat). First : If + present, will/can/may + BV (possibilité réelle). Jamais will dans la clause en if (sauf volonté/insistance polie : If you will wait…).'],
+    ['conditionals_map', 'Schémas des conditionnels 2, 3 et mixtes (très testés à l’ENAC).', '2e (irréel présent/futur) : If + past simple (were), would + BV. 3e (irréel passé) : If + past perfect, would have + PP. Mixte (cause passée → effet présent) : If + past perfect, would + BV (If I had taken the course, I would know it now).'],
+    ['extra_unless', 'Nuances entre unless, as long as, provided (that), in case et otherwise.', 'Unless = if… not (ne pas doubler la négation : unless it rains, jamais unless it doesn’t). Provided that / as long as = à condition que. In case = au cas où (précaution : Take a jacket in case it gets cold, différent de if). Otherwise = sinon.'],
+    ['wish_past', 'Structures avec wish / if only (présent, passé, agacement) et It’s (high) time.', 'Wish + past simple/were = regret présent (I wish I knew). Wish + past perfect = regret passé (I wish I had checked). Wish + would + BV = souhait de changement (jamais même sujet : pas I wish I would !). It’s high time + S + past simple = il est grand temps que (It’s high time we left).'],
+    ['conditionals_c2_inversion', 'Conditionnels littéraires / C2 par inversion (Should, Were, Had) et But for.', '1er formel : Should you require assistance, contact us (= If you should…). 2e formel : Were it to rain / Were he here, we would cancel. 3e formel : Had we known, we would have acted. Équivalents : Were it not for / Had it not been for / But for + nom (= sans / n’eût été…).']
+  ]);
+
+  add('anglais', 'grammar_passive', [
+    ['passive_build', 'Comment former la voix passive à tous les temps et avec les modaux ?', 'Be conjugué au temps exact de l’actif + PP (is made, was built, has been signed, is being inspected). Avec modal : modal + be + PP (présent/futur : must be checked) et modal + have been + PP (passé : should have been reviewed).'],
+    ['passive_c2_reporting', 'Passif impersonnel C2 (is said to, there is believed to be) et structure need + -ing.', 'People say he left → It is said that he left, ou He is said to have left (infinitif passé si antériorité). Avec there : There are believed to be several causes. Piège : make sb do devient au passif be made to do (le to réapparaît !). Sens passif sans be : The system needs checking (= needs to be checked).'],
+    ['reported_speech', 'Règles de backshift (concordance des temps) et repères au discours indirect.', 'Après un verbe introducteur au passé : present → past, past / present perfect → past perfect, will → would, can → could, tomorrow → the next day, here → there. Exception : fait toujours vrai / d’actualité (She said the Earth orbits the Sun).'],
+    ['extra_say-tell-reported', 'Constructions exactes de say, tell, suggest, insist, advise, warn au discours indirect.', 'Say (+ to sb) that… vs tell sb that…. Piège ENAC classique : jamais suggest/recommend/explain sb to do ! Écrire suggest that sb (should) do, explain to sb that…, warn/advise sb (not) to do, deny/admit + -ing.']
+  ]);
+
+  add('anglais', 'grammar_advanced', [
+    ['card_1', 'Comparatifs/superlatifs (courts, longs, irréguliers) et double comparatif.', 'Long : more / the most + adj ; court : -er / the -est. Irréguliers : good–better–best, bad–worse–worst, far–farther/further–farthest/furthest (further = supplémentaire, figuré). Double comparatif : The faster you fly, the higher the drag (the + comp…, the + comp…).'],
+    ['card_2', 'Comparaison d’égalité, so/such, too/enough et colder and colder.', 'Égalité : as + adj/adv + as (négatif : not so/as… as). Progression : colder and colder / more and more complex. So + adj/adv (+ that) vs such (+ a/an) + adj + nom (+ that). Too + adj vs adj + enough (old enough, mais enough + nom : enough fuel).'],
+    ['extra_adverb-position', 'Place canonique des adverbes de fréquence et ordre des compléments (manner–place–time).', 'Adverbe de fréquence (often, seldom, never) : avant le verbe lexical, après be et après le premier auxiliaire (has often been delayed). Ordre standard : Sujet + Verbe + Objet + Manière + Lieu + Temps (ne jamais séparer verbe et COD : speaks English fluently, pas speaks fluently English).'],
+    ['connectors_c2', 'Connecteurs de concession/cause/but (préposition vs conjonction) et pièges C2.', 'Despite / in spite of + nom / -ing (jamais despite of !) vs although / though / even though + S+V. C2 : albeit (+ adj/groupe, jamais S+V complet), notwithstanding (malgré), lest (+ S + (should) BV = de peur que), insofar as (dans la mesure où), whereas / whilst (tandis que).'],
+    ['inversion_c2', 'Inversions obligatoires après adverbe négatif ou restrictif en tête de phrase (C1–C2).', 'Adverbe en tête → auxiliaire + sujet + verbe : Never / Seldom / Rarely / Little / Only then / On no account / Under no circumstances / Not only… (but also) / Not until (+ clause) did we realize…. Piège : après Not until [clause], l’inversion se fait dans la principale, pas dans la subordonnée !'],
+    ['subjunctive_causative_cleft', 'Subjonctif mandatif, causatifs et phrases clivées (structures phares EPL/S).', 'Subjonctif mandatif après insist, demand, recommend, suggest, essential that : base verbale invariable (insisted that the log be checked, sans -s ni was). Causatifs : have/get sth done ; have sb do (sans to) vs get sb to do (avec to). Clivées : It was the crosswind that delayed us ; What matters most is safety.']
+  ]);
+
+  add('anglais', 'vocab_general', [
+    ['card_1', 'Collocations clés : make vs do, take vs have (et pièges courants).', 'Make (créer/décider) : make a decision, a mistake, progress, an effort, sense, a profit. Do (tâche) : do research, homework, harm, business, your best, a favour. Take : take place, a risk, action, care of, advantage of. Have : have an impact, an argument, a say, doubts.'],
+    ['card_2', 'Distinguer les trois emplois de used to (habitude vs accoutumance).', 'used to + BV = habitude passée révolue (I used to fly VFR). be used to + nom / -ing = être habitué à (is used to flying). get used to + nom / -ing = s’habituer à. Ne jamais confondre avec be used to + BV (= être utilisé pour : radar is used to track).'],
+    ['extra_bring-take', 'Paires verbales souvent confondues : bring/take, borrow/lend, rise/raise, say/tell, rob/steal.', 'Bring (vers ici) vs take (vers ailleurs). Borrow from (emprunter) vs lend to (prêter). Rise (intransitif : prices rise) vs raise (transitif : raise rates). Say sth vs tell sb sth. Rob sb/a bank vs steal sth.'],
+    ['extra_job-work', 'Noms confondus : job/work, travel/trip/journey/voyage, economic/economical, historic/historical.', 'Job (poste dénombrable) vs work (indénombrable). Travel (voyager / en général), trip (aller-retour/séjour), journey (trajet), voyage (long trajet mer/espace). Economic (lié à l’économie) vs economical (économe). Historic (marquant l’histoire) vs historical (lié à l’histoire).'],
+    ['word_formation_idioms', 'Formation des mots (préfixes négatifs) et idiomes courants en QCM.', 'Préfixes : in-/im-/il-/ir- (illogical, irrelevant), un-/dis-/mis- (misleading, unreliable). Suffixes : -less (sans), -able/-ible, -ise/-ize. Idiomes fréquents : call it a day (arrêter), cut corners (bâcler pour économiser), in the long run (à long terme), on the verge of (sur le point de), by and large (dans l’ensemble).'],
+    ['polysemy_c2', 'Polysémie et vocabulaire soutenu C2 fréquent (address, account for, protracted, preclude…).', 'Address (traiter un problème), account for (représenter X % / expliquer), yield (produire / céder), assume (supposer / assumer), compromise (compromettre / compromis). C2 : protracted (prolongé), preclude (empêcher), mitigate (atténuer), exacerbate (aggraver), corroborate (confirmer), elicit (susciter) ≠ illicit (illicite).']
+  ]);
+
+  add('anglais', 'vocab_aviation', [
+    ['aircraft_parts', 'Parties essentielles d’un avion et commandes de vol (axes associés).', 'Fuselage, wings, cockpit, landing gear, tail (empennage), flap (volet), slat (bec), spoiler. Commandes primaires : ailerons (roll / roulis), elevator (pitch / tangage), rudder (yaw / lacet).'],
+    ['flight_phases', 'Phases de vol et vocabulaire opérationnel de base.', 'pushback (repoussage), taxi (roulage), take-off (décollage), climb (montée), cruise (croisière), descent (descente), approach (approche), go-around (remise de gaz), touchdown / landing (atterrissage), stall (décrochage).'],
+    ['extra_runway-taxiway', 'Infrastructure aéroportuaire : runway, taxiway, apron, hangar, airside/landside.', 'Runway = piste (décollage/atterrissage). Taxiway = voie de circulation. Apron / tarmac = aire de stationnement. Airside = zone réservée après contrôle. Touch-and-go = posé-décollé.'],
+    ['roger_wilco', 'Phraséologie ATC clé : Roger, Wilco, Affirmative, Negative, Stand by, Say again, Mayday / Pan-Pan.', 'Roger = reçu (n’engage pas à exécuter !). Wilco = reçu, compris et sera exécuté. Say again = répétez (pas repeat sauf tir militaire). Mayday = détresse grave (vie en danger) ; Pan-Pan = urgence sans danger vital immédiat.'],
+    ['extra_heading-track', 'Navigation et vitesses : heading vs track, altitude vs height, IAS/TAS vs ground speed.', 'Heading = cap (orientation du nez) ; track = route suivie au sol (avec vent). Altitude = hauteur/mer (MSL) ; height = hauteur/sol local (AGL) ; flight level (FL) = pression standard 1013 hPa. Airspeed (vitesse/air) ≠ ground speed (vitesse/sol).'],
+    ['extra_turbulence', 'Météo aéronautique, sigles opérationnels et alphabet OACI (lettres pièges).', 'Météo : headwind (face), tailwind (arrière), crosswind (traversier), wind shear (cisaillement), icing (givrage), ceiling (plafond), cumulonimbus. Sigles : QNH (pression/mer), QFE (pression/terrain), IFR/VFR (instruments/vue), METAR (obs.), TAF (prévision), NOTAM (avis aux navigateurs). OACI : Alpha, Bravo, Delta, Echo, Foxtrot, Juliett, Lima, Oscar, Quebec, Sierra, Uniform, Victor, Whiskey, Yankee, Zulu.']
+  ]);
+
+  add('anglais', 'reading_comprehension', [
+    ['card_1', 'Distinguer skimming, scanning et lecture détaillée en compréhension écrite.', 'Skimming = survol rapide pour l’idée générale et la structure (titre, début/fin des paragraphes). Scanning = balayage ciblé pour localiser une donnée précise (date, chiffre, nom propre). La lecture détaillée sert ensuite à vérifier les nuances autour du passage repéré.'],
+    ['card_3', 'Comment traiter les questions d’inférence et de justification textuelle (sans extrapoler) ?', 'Combiner deux indices explicites du texte sans ajouter de connaissance extérieure ni d’opinion personnelle. Se méfier des distracteurs contenant des mots absolus (always, never, only, completely, proves) alors que le texte reste nuancé.'],
+    ['extra_reference-words', 'Comment résoudre les mots de référence et le vocabulaire inconnu en contexte ?', 'Pour un pronom (it, they, which, the latter / the former), chercher un antécédent compatible en nombre, genre et sens (rappel : the former = le 1er cité, the latter = le 2e). Pour un mot inconnu : repérer sa nature grammaticale, ses affixes et les connecteurs environnants.'],
+    ['extra_connectors', 'Identifier les connecteurs logiques et le ton / hedging de l’auteur (niveau C1–C2).', 'Opposition/concession : however, nonetheless, albeit, whereas. Cause/conséquence : owing to, hence, thereby, consequently. Hedging (prudent, fréquent dans la presse anglophone) : suggests, appears to, reportedly, largely, tentative, arguably — un ton objective/cautious ≠ dismissive/alarmist/biased.']
+  ]);
+
+  add('anglais', 'error_detection', [
+    ['extra_subject-verb', 'Pièges d’accord sujet-verbe (ET pièges C2 : a number of vs the number of, neither… nor).', 'Sujet singulier malgré un groupe prépositionnel au pluriel (The quality of the reports is). A number of + plur. → verbe pluriel, mais The number of + plur. → verbe singulier. Avec neither A nor B / either A or B, accord de proximité avec le nom le plus proche du verbe.'],
+    ['card_2', 'Pronoms sujets/objets et cas possessif avec gérondif (piège C1–C2).', 'Avant le verbe : pronom sujet (Marie and I went, pas me). Après préposition : pronom objet (between you and me, jamais between you and I !). Registre formel devant gérondif : his leaving early surprised us (possessif).'],
+    ['extra_gerund-infinitive', 'Gérondif (-ing) vs infinitif (to + BV) : les 5 verbes à changement de sens.', 'remember/forget doing (souvenir passé) vs to do (tâche à faire). stop doing (arrêter l’activité) vs to do (s’arrêter pour faire). regret doing (regretter un fait) vs to tell (annoncer une mauvaise nouvelle). try doing (tester une solution) vs to do (s’efforcer). mean doing (impliquer) vs to do (avoir l’intention).'],
+    ['card_1', 'Stratégie de détection d’erreurs : les 6 vérifications rapides ENAC.', '1) Temps et marqueur temporel (yesterday → past simple, pas present perfect). 2) Accord sujet-verbe (sujet réel éloigné du verbe). 3) Indénombrable / article (advice, information). 4) Collocation / préposition (make a mistake, despite + nom). 5) Forme verbale (-ing vs to+BV). 6) Parallélisme et structure (both A and B, not only… but also).'],
+    ['c2_dangling_parallel', 'Pièges C2 en complétion : participe détaché (dangling modifier), like/as, less/fewer.', 'Dangling : le sujet du participe en tête doit être le sujet de la principale (Walking into the room, he noticed…, pas Walking…, the desk was…). Like (+ nom) vs as (+ S+V, ou fonction : work as a pilot). Fewer (dénombrable) vs less (indénombrable). Amount of (indénombrable) vs number of (dénombrable).']
+  ]);
+
+  add('anglais', 'vocab_press_society', [
+    ['enac_press_why', 'Pourquoi la presse, la société et l’environnement comptent-ils autant à l’ENAC EPL/S ?', 'L’écrit d’anglais (note éliminatoire < 10/20) repose principalement sur des articles de presse généraliste anglophone à trous : économie, politique, travail, sciences, transition écologique — bien au-delà du seul jargon aéronautique.'],
+    ['card_1', 'Économie, travail et politique : collocations clés (curb, surge, layoff, impasse…).', 'to curb inflation (juguler), a surge in demand (envolée), a downturn / slump (ralentissement), cost of living (coût de la vie), layoffs / redundancies (licenciements), strike (grève), subsidy (subvention), a deadlock / impasse (impasse politique), to pass/enact a bill (adopter une loi).'],
+    ['card_3', 'Environnement et transition énergétique : termes incontournables.', 'net zero (émissions nettes nulles), carbon footprint (empreinte carbone), phase out (supprimer progressivement), curb / slash emissions (réduire fortement), renewable energy / grid (réseau électrique), biodiversity loss, drought (sécheresse), heatwave (canicule), sustainable (durable).'],
+    ['card_2', 'Nuances de la presse : setback/breakthrough, inequality/poverty, verbes de tendance.', 'a setback (revers) ≠ a breakthrough (percée). Inequality (écart de répartition) ≠ poverty (manque de ressources). Hausse : soar, surge, climb, rocket ; baisse : plummet, plunge, dip, decline ; stagnation : level off, plateau, hover around.'],
+    ['reported_press_c2', 'Verbes de citation journalistiques et faux amis chiffrés (billion, trillion, figures, redundancy).', 'Verbes : allege (alléguer sans preuve), claim/assert (affirmer), contend (soutenir), refute/dismiss (réfuter/écarter), concede (reconnaître), hail (saluer), spark/trigger (déclencher), looming (menaçant). Faux amis : billion = milliard (10⁹), trillion = mille milliards (10¹²), figures = chiffres/données, redundancy = licenciement économique (ou redondance technique).']
+  ]);
+
+  add('anglais', 'vocab_collocations', [
+    ['false_friends', 'Faux amis classiques franco-anglais (sens réel + équivalent anglais du sens français).', 'actually = en fait (currently = actuellement) ; eventually = finalement (possibly = éventuellement) ; sensible = raisonnable (sensitive = sensible) ; comprehensive = exhaustif (understanding = compréhensif) ; library = bibliothèque (bookshop = librairie) ; resume = reprendre (summary = résumé).'],
+    ['false_friends_c2', 'Faux amis et confusions C2 subtils (disinterested, imply/infer, comprise, principal/principle).', 'disinterested (impartial) ≠ uninterested (non intéressé). imply (sous-entendre, l’auteur) ≠ infer (déduire, le lecteur). comprise (comprendre/inclure : pas de of à l’actif ! The crew comprises five members vs consists of). principal (principal/directeur) ≠ principle (principe). complement (compléter) ≠ compliment (complimenter). affect (verbe) ≠ effect (nom, ou v. = opérer).'],
+    ['make_do', 'Collocations figées incontournables avec take, catch, keep, pay, reach (et pièges make/do).', 'take : responsibility, a break, part in, for granted, effect. pay : attention to, a visit, the price. reach : a compromise, an agreement, a conclusion (sans to !). keep : track of, in mind, abreast of. pose : a threat / a challenge (pas raise a threat).'],
+    ['register_c2', 'Registre formel / académique (écrit ENAC) vs anglais courant.', 'Courant → Formel : find out → ascertain, get → obtain / acquire, help → assist / facilitate, show → demonstrate / indicate, fix → resolve / rectify, start → commence / initiate, cut down → curtail / curb, enough → sufficient. Éviter les contractions (don’t, can’t) et a lot of / stuff / get en registre formel.']
+  ]);
+
+  // =========================================================================
+  // TABLE D’ALIAS — préserve progression, reviewHistory et customCard (PR #7)
+  // =========================================================================
+  window.ENAC_FLASHCARD_ID_ALIASES = {
+    // Maths
+    'flash_mathematiques_complexes_extra_polar': 'flash_mathematiques_complexes_card_2',
+    'flash_mathematiques_suites_extra_monotone-bounded': 'flash_mathematiques_suites_card_1',
+    'flash_mathematiques_suites_extra_fixed-point': 'flash_mathematiques_suites_card_2',
+    'flash_mathematiques_dl_extra_dl-operations': 'flash_mathematiques_dl_card_2',
+    'flash_mathematiques_integration_extra_integral-properties': 'flash_mathematiques_integration_card_2',
+    'flash_mathematiques_equadiff_extra_linear-first-order': 'flash_mathematiques_equadiff_card_2',
+    'flash_mathematiques_series_extra_series-comparison': 'flash_mathematiques_series_card_2',
+    'flash_mathematiques_algebre_lineaire_extra_basis': 'flash_mathematiques_algebre_lineaire_card_1',
+    'flash_mathematiques_matrices_extra_inverse-formula': 'flash_mathematiques_matrices_extra_two-by-two-det',
+    'flash_mathematiques_matrices_extra_det-transpose': 'flash_mathematiques_matrices_card_2',
+    'flash_mathematiques_reduction_card_2': 'flash_mathematiques_reduction_extra_distinct-eigenvalues',
+    'flash_mathematiques_reduction_extra_characteristic-poly': 'flash_mathematiques_reduction_card_1',
+    'flash_mathematiques_reduction_extra_eigenvectors': 'flash_mathematiques_reduction_card_1',
+    'flash_mathematiques_probabilites_extra_bayes': 'flash_mathematiques_probabilites_card_1',
+    'flash_mathematiques_logique_ensembles_extra_equivalence': 'flash_mathematiques_logique_ensembles_extra_contrapositive',
+    'flash_mathematiques_logique_ensembles_extra_de-morgan': 'flash_mathematiques_logique_ensembles_card_2',
+    'flash_mathematiques_calcul_trigo_card_1': 'flash_mathematiques_calcul_trigo_extra_derivatives-trig',
+    'flash_mathematiques_calcul_trigo_card_2': 'flash_mathematiques_calcul_trigo_extra_derivatives-trig',
+    'flash_mathematiques_calcul_trigo_extra_pythagorean': 'flash_mathematiques_calcul_trigo_extra_derivatives-trig',
+    'flash_mathematiques_calcul_trigo_extra_double-angle': 'flash_mathematiques_calcul_trigo_extra_addition-formulas',
+    'flash_mathematiques_polynomes_extra_factor-theorem': 'flash_mathematiques_polynomes_card_1',
+    'flash_mathematiques_geometrie_euclidienne_extra_norm-dot': 'flash_mathematiques_geometrie_euclidienne_card_1',
+    'flash_mathematiques_geometrie_euclidienne_extra_parallelogram': 'flash_mathematiques_geometrie_euclidienne_card_1',
+
+    // Physique
+    'flash_physique_cinematique_extra_position-velocity': 'flash_physique_cinematique_card_1',
+    'flash_physique_cinematique_extra_polar-velocity': 'flash_physique_cinematique_card_1',
+    'flash_physique_cinematique_extra_polar-acceleration': 'flash_physique_cinematique_card_1',
+    'flash_physique_dynamique_card_2': 'flash_physique_dynamique_card_1',
+    'flash_physique_dynamique_extra_newton-frame': 'flash_physique_dynamique_card_1',
+    'flash_physique_dynamique_extra_weight': 'flash_physique_dynamique_card_1',
+    'flash_physique_forces_centrales_extra_central-angular': 'flash_physique_forces_centrales_card_1',
+    'flash_physique_forces_centrales_extra_gravity-law': 'flash_physique_forces_centrales_card_2',
+    'flash_physique_forces_centrales_extra_gravity-potential': 'flash_physique_forces_centrales_card_2',
+    'flash_physique_optique_extra_lens-conjugation': 'flash_physique_optique_card_1',
+    'flash_physique_optique_extra_lens-magnification': 'flash_physique_optique_card_1',
+    'flash_physique_optique_extra_total-reflection': 'flash_physique_optique_extra_snell-descartes',
+    'flash_physique_thermodynamique_extra_first-principle': 'flash_physique_thermo_bilans_card_1',
+    'flash_physique_thermodynamique_extra_calorimetry': 'flash_physique_thermodynamique_card_1',
+    'flash_physique_thermodynamique_extra_ideal-gas-capacities': 'flash_physique_thermodynamique_card_2',
+    'flash_physique_electrocinetique_card_1': 'flash_physique_electrocinetique_extra_kirchhoff',
+    'flash_physique_electrocinetique_card_2': 'flash_physique_circuits_avances_c1',
+    'flash_physique_electrocinetique_extra_ohm-law': 'flash_physique_electrocinetique_extra_kirchhoff',
+    'flash_physique_electrocinetique_extra_inductor': 'flash_physique_electrocinetique_extra_capacitor',
+    'flash_physique_electromagnetisme_extra_electric-field': 'flash_physique_electromagnetisme_extra_coulomb',
+    'flash_physique_electromagnetisme_extra_lorentz': 'flash_physique_charges_champs_c1',
+    'flash_physique_ondes_extra_traveling-wave': 'flash_physique_ondes_dalembert',
+    'flash_physique_ondes_extra_frequency-wavelength': 'flash_physique_ondes_card_1',
+    'flash_physique_ondes_extra_phase-path': 'flash_physique_ondes_card_2',
+    'flash_physique_ondes_extra_phase-difference': 'flash_physique_ondes_card_1',
+    'flash_physique_fluides_extra_continuity': 'flash_physique_fluides_card_2',
+    'flash_physique_fluides_extra_bernoulli': 'flash_physique_fluides_card_1',
+    'flash_physique_quantite_mouvement_extra_momentum-definition': 'flash_physique_quantite_mouvement_card_1',
+    'flash_physique_quantite_mouvement_extra_momentum-system': 'flash_physique_quantite_mouvement_card_2',
+    'flash_physique_quantite_mouvement_extra_center-mass': 'flash_physique_quantite_mouvement_card_1',
+    'flash_physique_quantite_mouvement_extra_isolated-momentum': 'flash_physique_quantite_mouvement_card_2',
+    'flash_physique_solides_extra_rigid-velocity': 'flash_physique_solides_card_1',
+    'flash_physique_solides_extra_angular-velocity': 'flash_physique_solides_card_1',
+    'flash_physique_solides_extra_parallel-axis': 'flash_physique_solides_moments_inertie',
+    'flash_physique_solides_extra_solid-rotation-energy': 'flash_physique_solides_card_2',
+    'flash_physique_induction_extra_faraday': 'flash_physique_induction_card_1',
+    'flash_physique_induction_extra_lenz': 'flash_physique_induction_card_2',
+    'flash_physique_induction_extra_induced-current': 'flash_physique_induction_card_2',
+    'flash_physique_thermo_bilans_extra_entropy-balance': 'flash_physique_entropie_c2',
+    'flash_physique_thermo_bilans_extra_carnot': 'flash_physique_entropie_c1',
+    'flash_physique_mesures_c2': 'flash_physique_mesures_c1',
+    'flash_physique_chimie_transformations_c2': 'flash_physique_chimie_transformations_extra_review_arrhenius',
+    'flash_physique_securite_mesures_c2': 'flash_physique_mesures_regression_residus',
+
+    // Anciennes gap cards de program-epls.js et ENAC_EXTRA_GAP_CARDS
+    'flash_physique_phys-measures_uncertainty-types': 'flash_physique_mesures_c1',
+    'flash_physique_phys-measures_uncertainty-combine': 'flash_physique_mesures_propagation_premier_ordre',
+    'flash_physique_phys-measures_extra_uncertainty-expanded': 'flash_physique_mesures_ecart_normalise',
+    'flash_physique_phys-measures_extra_relative-uncertainty': 'flash_physique_mesures_propagation_premier_ordre',
+    'flash_physique_phys-first-order_first-order-tau': 'flash_physique_circuits_avances_c1',
+    'flash_physique_phys-first-order_first-order-response': 'flash_physique_circuits_avances_c1',
+    'flash_physique_phys-first-order_extra_capacitor-continuity': 'flash_physique_electrocinetique_extra_capacitor',
+    'flash_physique_phys-first-order_extra_inductor-continuity': 'flash_physique_electrocinetique_extra_capacitor',
+    'flash_physique_phys-oscillators_oscillator-frequency': 'flash_physique_circuits_avances_rlc_libre',
+    'flash_physique_phys-oscillators_oscillator-damping': 'flash_physique_circuits_avances_rlc_libre',
+    'flash_physique_phys-oscillators_extra_damping-regimes': 'flash_physique_circuits_avances_rlc_libre',
+    'flash_physique_phys-oscillators_extra_resonance': 'flash_physique_circuits_avances_extra_review_rlcq',
+    'flash_physique_phys-filtering_filter-transfer': 'flash_physique_circuits_avances_c2',
+    'flash_physique_phys-filtering_filter-cutoff': 'flash_physique_circuits_avances_c2',
+    'flash_physique_phys-filtering_extra_filter-slope': 'flash_physique_circuits_avances_c2',
+    'flash_physique_phys-filtering_extra_filter-phase': 'flash_physique_circuits_avances_c2',
+    'flash_physique_phys-charged_lorentz-force': 'flash_physique_charges_champs_c1',
+    'flash_physique_phys-charged_magnetic-work': 'flash_physique_charges_champs_c1',
+    'flash_physique_phys-charged_extra_electric-field-motion': 'flash_physique_charges_champs_deflexion_e',
+    'flash_physique_phys-charged_extra_magnetic-radius': 'flash_physique_charges_champs_c2',
+    'flash_physique_phys-entropy_entropy-principle': 'flash_physique_entropie_c2',
+    'flash_physique_phys-entropy_carnot-limit': 'flash_physique_entropie_c1',
+    'flash_physique_phys-entropy_extra_entropy-exchange': 'flash_physique_entropie_c2',
+    'flash_physique_phys-entropy_extra_entropy-universe': 'flash_physique_entropie_c2',
+    'flash_physique_phys-quantum_quantum-photon': 'flash_physique_quantique_c1',
+    'flash_physique_phys-quantum_debroglie': 'flash_physique_quantique_c2',
+    'flash_physique_phys-quantum_extra_photon-momentum': 'flash_physique_quantique_c1',
+    'flash_physique_phys-quantum_extra_quantized-levels': 'flash_physique_quantique_puits_bohr',
+    'flash_physique_phys-matter_matter-advancement': 'flash_physique_chimie_transformations_c1',
+    'flash_physique_phys-matter_matter-kinetics': 'flash_physique_chimie_transformations_cinetique_ordres',
+    'flash_physique_phys-matter_extra_equilibrium-quotient': 'flash_physique_chimie_transformations_extra_review_gazeux',
+    'flash_physique_phys-matter_extra_ph-definition': 'flash_physique_chimie_aqueuse_c1',
+    'flash_physique_phys-risk_risk-labels': 'flash_physique_securite_mesures_c1',
+    'flash_physique_phys-risk_risk-waste': 'flash_physique_securite_mesures_risques_labo',
+    'flash_physique_phys-risk_extra_ghs-label': 'flash_physique_securite_mesures_c1',
+    'flash_physique_phys-risk_extra_electrical-safety': 'flash_physique_securite_mesures_risques_labo',
+
+    // Anglais
+    'flash_anglais_grammar_tenses_extra_present-perfect-form': 'flash_anglais_grammar_tenses_present_perfect',
+    'flash_anglais_grammar_tenses_extra_stative-verbs': 'flash_anglais_grammar_tenses_present_simple_cont',
+    'flash_anglais_grammar_modals_extra_must-have': 'flash_anglais_grammar_modals_past_advice',
+    'flash_anglais_grammar_modals_extra_could-would': 'flash_anglais_grammar_modals_extra_may-might',
+    'flash_anglais_grammar_articles_extra_the-specific': 'flash_anglais_grammar_articles_extra_zero-article',
+    'flash_anglais_grammar_articles_extra_much-many': 'flash_anglais_grammar_articles_extra_few-little',
+    'flash_anglais_grammar_relatives_whose': 'flash_anglais_grammar_relatives_extra_relative-pronouns',
+    'flash_anglais_grammar_relatives_extra_relative-omission': 'flash_anglais_grammar_relatives_relative_omission',
+    'flash_anglais_grammar_relatives_extra_defining-nondefining': 'flash_anglais_grammar_relatives_relative_omission',
+    'flash_anglais_grammar_prepositions_extra_time-prepositions': 'flash_anglais_grammar_prepositions_time_prepositions',
+    'flash_anglais_grammar_prepositions_extra_depend-on': 'flash_anglais_grammar_prepositions_dependent_prepositions',
+    'flash_anglais_grammar_prepositions_extra_phrasal-pronoun': 'flash_anglais_grammar_prepositions_phrasal_separable',
+    'flash_anglais_grammar_conditionals_extra_wish-present': 'flash_anglais_grammar_conditionals_wish_past',
+    'flash_anglais_grammar_conditionals_extra_wish-past': 'flash_anglais_grammar_conditionals_wish_past',
+    'flash_anglais_grammar_passive_extra_passive-formation': 'flash_anglais_grammar_passive_passive_build',
+    'flash_anglais_grammar_passive_extra_passive-tense': 'flash_anglais_grammar_passive_passive_build',
+    'flash_anglais_grammar_passive_extra_reported-backshift': 'flash_anglais_grammar_passive_reported_speech',
+    'flash_anglais_grammar_advanced_card_3': 'flash_anglais_grammar_advanced_card_2',
+    'flash_anglais_grammar_advanced_extra_superlative': 'flash_anglais_grammar_advanced_card_1',
+    'flash_anglais_grammar_advanced_extra_so-such': 'flash_anglais_grammar_advanced_card_2',
+    'flash_anglais_grammar_advanced_extra_too-enough': 'flash_anglais_grammar_advanced_card_2',
+    'flash_anglais_vocab_general_card_3': 'flash_anglais_vocab_general_extra_bring-take',
+    'flash_anglais_vocab_general_extra_borrow-lend': 'flash_anglais_vocab_general_extra_bring-take',
+    'flash_anglais_vocab_general_extra_rise-raise': 'flash_anglais_vocab_general_extra_bring-take',
+    'flash_anglais_vocab_aviation_flight_controls': 'flash_anglais_vocab_aviation_aircraft_parts',
+    'flash_anglais_vocab_aviation_extra_altitude-height': 'flash_anglais_vocab_aviation_extra_heading-track',
+    'flash_anglais_reading_comprehension_card_2': 'flash_anglais_reading_comprehension_card_1',
+    'flash_anglais_reading_comprehension_extra_skimming-scanning': 'flash_anglais_reading_comprehension_card_1',
+    'flash_anglais_reading_comprehension_extra_inference': 'flash_anglais_reading_comprehension_card_3',
+    'flash_anglais_error_detection_card_3': 'flash_anglais_error_detection_card_1',
+    'flash_anglais_error_detection_extra_uncountable-nouns': 'flash_anglais_error_detection_card_1',
+    'flash_anglais_error_detection_extra_comparative-agreement': 'flash_anglais_grammar_advanced_card_1',
+    'flash_anglais_vocab_press_society_extra_inflation': 'flash_anglais_vocab_press_society_card_1',
+    'flash_anglais_vocab_press_society_extra_emissions': 'flash_anglais_vocab_press_society_card_3',
+    'flash_anglais_vocab_press_society_extra_inequality': 'flash_anglais_vocab_press_society_card_2',
+    'flash_anglais_vocab_press_society_extra_trend-language': 'flash_anglais_vocab_press_society_card_2',
+    'flash_anglais_vocab_collocations_extra_take-collocations': 'flash_anglais_vocab_collocations_make_do',
+    'flash_anglais_vocab_collocations_extra_make-do': 'flash_anglais_vocab_collocations_make_do',
+    'flash_anglais_vocab_collocations_extra_false-actually': 'flash_anglais_vocab_collocations_false_friends',
+    'flash_anglais_vocab_collocations_extra_false-sensible': 'flash_anglais_vocab_collocations_false_friends'
+  };
+
+  // Remplace les anciennes couches empilées par le catalogue canonique unique.
+  for (const sub of ['mathematiques', 'physique']) {
+    const chapters = window.SCIENCE_DATA?.[sub]?.chapters || [];
+    for (const ch of chapters) {
+      if (DECK[sub][ch.id]) {
+        ch.courseQuestions = DECK[sub][ch.id];
+        if (ch.flashcards) ch.flashcards = [];
+      }
+    }
+  }
+  for (const ch of window.ENGLISH_DATA?.english?.chapters || []) {
+    if (DECK.anglais[ch.id]) {
+      ch.courseQuestions = DECK.anglais[ch.id];
+      if (ch.flashcards) ch.flashcards = [];
+    }
+  }
+  for (const subject of window.ENAC_SYLLABUS?.subjects || []) {
+    for (const section of subject.sections || []) {
+      if (section.reviewCards) section.reviewCards = [];
+    }
+  }
+  window.ENAC_EXTRA_REVIEW_CARDS = {};
+  window.ENAC_EXTRA_GAP_CARDS = {};
+  delete window.__ENAC_CANONICAL_DECK__;
+})();
