@@ -2594,7 +2594,7 @@ window.SCIENCE_DATA = {
             question: "Pour n ≥ 3, quelle est la dérivée n-ième d’un polynôme de degré n unitaire ?",
             options: ["A) 0", "B) \\(n\\)", "C) \\(n!\\)", "D) \\(1\\)", "E) Aucune de ces réponses"],
             correct: [2],
-            explanation: "En dérivant \\(X^n\\) \\(n\\) fois de suite, on obtient \\(n(n-1)\\cdots 1 = n!\\) (les termes de degré \\(<n\\) s'annulent).",
+            explanation: "En dérivant \\(X^n\\) \\(n\\) fois de suite, on obtient \\(n(n-1)\\cdots 1 = n!\\) (les termes de degré \\(\\lt n\\) s'annulent).",
             difficulty: 1,
             tags: ["dérivée"],
             formula: true
