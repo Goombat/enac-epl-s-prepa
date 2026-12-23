@@ -980,3 +980,111 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
     gap:4px;
   }
 }
+
+.flash-history { margin-bottom: 20px; padding: 0; overflow: hidden; }
+.flash-history summary { cursor: pointer; }
+.flash-history .flash-history-summary {
+  display: flex; align-items: center; gap: 12px; padding: 16px;
+  list-style: none;
+}
+.flash-history-summary::-webkit-details-marker { display: none; }
+.flash-history-icon {
+  display: grid; place-items: center; flex: 0 0 42px; height: 42px;
+  border-radius: 12px; background: #00c8e51a; color: var(--accent); font-size: 18px;
+}
+.flash-history-heading, .flash-history-question, .flash-history-meta { display: flex; flex-direction: column; }
+.flash-history-heading { flex: 1; min-width: 0; gap: 3px; }
+.flash-history-heading strong { font-size: 17px; }
+.flash-history small, .flash-history-note { color: var(--text-muted); }
+.flash-history-chevron { color: var(--text-muted); transition: transform .18s ease; }
+.flash-history[open] > summary .flash-history-chevron { transform: rotate(180deg); }
+.flash-history-body { padding: 0 16px 16px; }
+.flash-history-overview {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px;
+}
+.flash-history-overview > div {
+  display: flex; flex-direction: column; gap: 5px; padding: 10px;
+  border: 1px solid #8883; border-radius: 10px; min-width: 0;
+}
+.flash-history-overview > div:first-child { background: #00c8e512; border-color: #00c8e544; }
+.flash-history-overview strong { font-size: 14px; overflow-wrap: anywhere; }
+.flash-history h4 { margin: 0 0 6px; font-size: 15px; }
+.flash-history ul { list-style: none; padding: 0; margin: 0; }
+.flash-history .flash-history-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid #8883;
+}
+.flash-history-open {
+  appearance: none; width: 100%; color: inherit; text-align: left;
+  background: transparent; border: 0; border-radius: 8px; cursor: pointer;
+  font: inherit; transition: background .16s ease, transform .16s ease;
+}
+.flash-history-open:hover, .flash-history-open:focus-visible { background: #00c8e50d; }
+.flash-history-open { grid-template-columns: minmax(0, 1fr) auto; }
+.flash-history-open:active { transform: scale(.995); }
+.flash-history-row-chevron { color: var(--accent); margin-left: 2px; }
+.flash-detail-card { padding: 18px; }
+.flash-detail-toolbar {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #8883;
+  color: var(--text-muted); font-size: 13px;
+}
+.flash-detail-toolbar > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.flash-detail-toolbar .nav-btn, .flash-review-button, .flash-reveal-button { width: auto; min-height: 44px; }
+.flash-detail-content { padding: 28px 8px; }
+.flash-detail-content > h2 { font-size: clamp(20px, 3vw, 28px); line-height: 1.5; }
+.flash-detail-answer, .flash-edit-preview {
+  margin-top: 20px; padding: 18px; border-radius: 12px; background: #00c8e50c;
+  border: 1px solid #00c8e533;
+}
+.flash-detail-answer h3, .flash-edit-preview h2 { margin: 0 0 10px; font-size: 16px; }
+.flash-review-button, .flash-reveal-button, .flash-edit-save { color: var(--accent); }
+.flash-edit-form { display: grid; gap: 16px; padding-top: 18px; }
+.flash-edit-field { display: grid; gap: 7px; color: var(--text); font-weight: 600; }
+.flash-edit-field textarea {
+  width: 100%; min-height: 115px; resize: vertical; padding: 12px;
+  border: 1px solid #8885; border-radius: 10px; background: var(--bg-primary);
+  color: var(--text); font: inherit; font-weight: 400; line-height: 1.5;
+}
+.flash-edit-preview { margin-top: 0; overflow-wrap: anywhere; }
+.flash-edit-preview h3 { margin: 0 0 12px; font-size: 18px; }
+.flash-edit-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.flash-edit-actions .nav-btn { width: auto; min-height: 44px; }
+@media (max-width: 480px) {
+  .flash-detail-card { padding: 12px; }
+  .flash-detail-toolbar { align-items: flex-start; }
+  .flash-detail-toolbar > div { width: 100%; }
+  .flash-detail-toolbar .nav-btn { flex: 1; }
+  .flash-review-button, .flash-reveal-button { width: 100%; }
+  .flash-edit-actions .nav-btn { flex: 1; }
+}
+.flash-history-subject { color: var(--accent); font-size: 11px; font-weight: 600; }
+.flash-history-question { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.flash-history-meta { align-items: flex-end; gap: 4px; font-size: 12px; text-align: right; }
+.flash-history-badge { color: var(--accent); background: #00c8e51a; border-radius: 20px; padding: 4px 8px; white-space: nowrap; }
+.flash-history-more { margin-top: 12px; }
+.flash-history-more > summary { color: var(--accent); font-size: 14px; font-weight: 600; padding: 8px 0; }
+.flash-history-note { font-size: 12px; margin: 14px 0 0; }
+@media (max-width: 480px) {
+  .flash-history-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flash-history-overview > div:last-child { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; }
+  .flash-history .flash-history-row { grid-template-columns: 1fr; gap: 6px; }
+  .flash-history-meta { flex-direction: row; align-items: center; justify-content: space-between; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash-history-chevron { transition: none; }
+}
+.flash-history-page-header, .flashcards-page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+}
+.flash-history-page-header h1 { font-size: clamp(24px, 4vw, 32px); margin: 3px 0 6px; }
+.flash-history-page-header p:not(.flash-history-subject) { color: var(--text-muted); margin: 0; }
+.flashcards-page-header .nav-btn, .flash-history-page-header .nav-btn, .flash-history-link {
+  min-height: 44px; width: auto;
+}
+.flash-history-section-title { margin-top: 20px !important; }
+@media (max-width: 480px) {
+  .flashcards-page-header, .flash-history-page-header { align-items: flex-start; }
+  .flashcards-page-header .nav-btn, .flash-history-page-header .nav-btn { width: 100%; }
+}

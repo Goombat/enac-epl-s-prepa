@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const context = {console:{log(){},warn(){},error:console.error}, state:{}};
+const context = {console:{log(){},warn(){},error:console.error}, state:{}, getFlashProgress:()=>({})};
 context.window = context;
 vm.createContext(context);
 const html = fs.readFileSync('index.html','utf8');

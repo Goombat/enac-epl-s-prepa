@@ -98,6 +98,12 @@ const App = (() => {
     flashcardMode: 'all',
     flashcardDueLimit: 0,
     flashcardDeferred: new Set(),
+    flashcardDetailId: null,
+    flashcardDetailRevealed: false,
+    flashcardDetailEditing: false,
+    flashcardDetailReturnPage: 'flash-history',
+    flashcardSingleReview: false,
+    flashcardEditError: '',
     plannedChapter: null,
     guidedSession: false,
     quickQuiz: false,
@@ -743,7 +749,7 @@ const App = (() => {
       <div class="chapter-search"><label for="chapterSearch">Rechercher dans les cours</label><input id="chapterSearch" type="search" placeholder="Titre ou notion…" oninput="App.filterChapters(this.value)" autocomplete="off"><div id="chapterSearchResults" aria-live="polite"></div></div>
       ${group('training', 'Entraînement', links('plan', 'fa-calendar-check', 'Plan du jour') + links('flashcards', 'fa-layer-group', 'Flash cards') + links('exam', 'fa-clipboard-list', 'Examens blancs') + links('general-reviews', 'fa-book-open', 'Révision générale'))}
       ${group('program', 'Programme', links('program', 'fa-list-check', 'Programme officiel') + chapterLists)}
-      ${group('follow', 'Suivi', links('tree', 'fa-sitemap', 'Arbre de progression') + links('stats', 'fa-chart-bar', 'Statistiques'))}
+      ${group('follow', 'Suivi', links('tree', 'fa-sitemap', 'Arbre de progression') + links('stats', 'fa-chart-bar', 'Statistiques') + links('flash-history', 'fa-clock-rotate-left', 'Suivi des flashcards'))}
       <div class="nav-section">${links('settings', 'fa-cog', 'Paramètres')}</div>`;
     nav.querySelectorAll('.nav-group').forEach(group => { group.open = openGroups.has(group.dataset.navGroup); });
     openSubjects.forEach(key => toggleSubject(key));
@@ -819,7 +825,8 @@ const App = (() => {
       n.classList.remove('active');
       n.removeAttribute('aria-current');
     });
-    const mobilePage = page === 'chapter' ? (state.guidedSession ? 'plan' : 'program') : page;
+    const mobilePage = page === 'chapter' ? (state.guidedSession ? 'plan' : 'program')
+      : page === 'flash-history' || page === 'flash-card-detail' ? 'flashcards' : page;
     const mobileNav = $(`.mobile-bottom-nav button[data-mobile-nav="${mobilePage}"]`);
     if (mobileNav) {
       mobileNav.classList.add('active');
@@ -870,13 +877,14 @@ const App = (() => {
       confirmLeaveExam(() => navigateTo(page));
       return;
     }
+    if (page !== 'flashcards') state.flashcardSingleReview = false;
     state.guidedSession = false;
     state.quickQuiz = false;
     state.sessionFinished = false;
     state.plannedCardsComplete = false;
     state.questionTiming = null;
     $$('.page').forEach(p => p.classList.remove('active'));
-    const el = $(`#page-${page}`);
+    const el = $(`#page-${page === 'flash-card-detail' ? 'flash-history' : page}`);
     if (el) el.classList.add('active');
     state.currentPage = page;
     setActiveNav(page);
@@ -892,6 +900,8 @@ const App = (() => {
       renderProgram();
     }
     else if (page === 'stats') renderStats();
+    else if (page === 'flash-history') renderFlashcardHistory();
+    else if (page === 'flash-card-detail') renderFlashcardDetail();
     else if (page === 'exam') renderExamSetup();
     else if (page === 'flashcards') renderFlashcards();
     else if (page === 'settings') renderSettings();
@@ -2279,7 +2289,12 @@ const App = (() => {
         });
       });
     });
-    return includeOptional ? cards : cards.filter(isProgramFlashcard);
+    const selectableCards = includeOptional ? cards : cards.filter(isProgramFlashcard);
+    const progress = getFlashProgress();
+    return selectableCards.map(card => {
+      const edit = progress[card.id]?.customCard;
+      return edit && !edit.reset ? {...card, front:edit.front, back:edit.back, isCustomized:true} : card;
+    });
   }
 
   function flashcardDueDate(item) {
@@ -2296,6 +2311,202 @@ const App = (() => {
 
   function flashcardRatings() {
     return ['À reprendre', 'Difficile', 'Hésitant', 'Bien compris', 'Maîtrisé'];
+  }
+
+  function flashcardReviewHistory(item) {
+    if (!item) return [];
+    if (Array.isArray(item.reviewHistory)) return item.reviewHistory;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(item.lastReviewedDate || '')) return [];
+    return [{date:item.lastReviewedDate, rating:item.rating, dueDate:flashcardDueDate(item)}];
+  }
+
+  function flashcardSessionsUntil(due, today) {
+    const parse = key => /^\d{4}-\d{2}-\d{2}$/.test(key || '') ? Date.parse(key + 'T00:00:00Z') : NaN;
+    const difference = (parse(due) - parse(today)) / 86400000;
+    return Number.isFinite(difference) ? Math.max(0, Math.round(difference)) : null;
+  }
+
+  function renderFlashcardHistory() {
+    const page = $('#page-flash-history');
+    const today = localDateKey();
+    const progress = getFlashProgress();
+    const cards = new Map(getAllFlashcards().map(card => [card.id, card]));
+    const entries = Object.entries(progress).flatMap(([id, item]) =>
+      cards.has(id) ? flashcardReviewHistory(item).map(review => ({id, ...review})) : []);
+    entries.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const upcoming = Object.entries(progress).filter(([id, item]) => cards.has(id) && flashcardDueDate(item))
+      .map(([id, item]) => ({id, due:flashcardDueDate(item)}))
+      .sort((a, b) => a.due.localeCompare(b.due));
+    const formatDate = key => /^\d{4}-\d{2}-\d{2}$/.test(key || '') ? key.split('-').reverse().join('/') : '—';
+    const timing = due => {
+      const n = flashcardSessionsUntil(due, today);
+      return n === null ? 'À définir' : n === 0 ? 'Cette séance' : `${n} séance${n > 1 ? 's' : ''}`;
+    };
+    const label = id => escapeHTML(String(cards.get(id)?.front || id).replace(/<[^>]*>/g, ' ').slice(0, 120));
+    const next = upcoming[0];
+    const upcomingRows = items => items.map(item => `<li><button class="flash-history-row flash-history-open" type="button" data-flashcard-id="${escapeHTML(item.id)}" aria-label="Ouvrir cette flashcard">
+      <div><span class="flash-history-subject">${escapeHTML(cards.get(item.id)?.subjectLabel || 'Flashcard')}</span>
+      <span class="flash-history-question">${label(item.id)}</span></div>
+      <div class="flash-history-meta"><strong class="flash-history-badge">${timing(item.due)}</strong>
+      <small>${formatDate(item.due)}</small></div><i class="fas fa-chevron-right flash-history-row-chevron" aria-hidden="true"></i></button></li>`).join('');
+    const historyRows = items => items.map(item => `<li><button class="flash-history-row flash-history-open" type="button" data-flashcard-id="${escapeHTML(item.id)}" aria-label="Ouvrir cette flashcard">
+      <div><span class="flash-history-subject">${escapeHTML(cards.get(item.id)?.subjectLabel || 'Flashcard')}</span>
+      <span class="flash-history-question">${label(item.id)}</span></div>
+      <div class="flash-history-meta"><strong>${escapeHTML(flashcardRatings()[item.rating] || 'Évaluation antérieure')}</strong>
+      <small>${formatDate(item.date)}</small></div><i class="fas fa-chevron-right flash-history-row-chevron" aria-hidden="true"></i></button></li>`).join('');
+    page.innerHTML = `<header class="flash-history-page-header">
+      <div>
+        <p class="flash-history-subject">Suivi</p>
+        <h1>Suivi des flashcards</h1>
+        <p>Consultez les prochaines échéances et vos revues effectuées.</p>
+      </div>
+      <button class="nav-btn" onclick="App.navigateTo('flashcards')"><i class="fas fa-layer-group" aria-hidden="true"></i> Réviser les flashcards</button>
+    </header>
+    <section class="glass-card no-hover flash-history">
+      <div class="flash-history-summary">
+        <span class="flash-history-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+        <span class="flash-history-heading"><strong>Planning des revues</strong><small>${entries.length} revue(s) effectuée(s)</small></span>
+      </div>
+      <div class="flash-history-body">
+        <div class="flash-history-overview">
+          <div><small>Prochaine revue</small><strong>${next ? timing(next.due) : 'Aucune'}</strong></div>
+          <div><small>Date prévue</small><strong>${next ? formatDate(next.due) : '—'}</strong></div>
+          <div><small>Cartes planifiées</small><strong>${upcoming.length}</strong></div>
+        </div>
+        <h4>À revoir</h4>
+        ${upcoming.length ? `<ul>${upcomingRows(upcoming.slice(0, 3))}</ul>
+          ${upcoming.length > 3 ? `<details class="flash-history-more"><summary>${upcoming.length === 4 ? 'Voir 1 autre carte' : 'Voir les ' + (upcoming.length - 3) + ' autres cartes'}</summary><ul>${upcomingRows(upcoming.slice(3))}</ul></details>` : ''}` : '<p>Aucune carte planifiée pour le moment.</p>'}
+        <h4 class="flash-history-section-title">Historique des revues · ${entries.length}</h4>
+          ${entries.length ? `<ul>${historyRows(entries.slice(0, 10))}</ul>
+            ${entries.length > 10 ? `<details class="flash-history-more"><summary>Voir les ${entries.length - 10} revues précédentes</summary><ul>${historyRows(entries.slice(10))}</ul></details>` : ''}` : '<p>Aucune revue enregistrée.</p>'}
+        <p class="flash-history-note">Délais estimés à raison d’une séance par jour.</p>
+      </div>
+    </section>`;
+    page.querySelectorAll('[data-flashcard-id]').forEach(button =>
+      button.addEventListener('click', () => openFlashcardDetail(button.dataset.flashcardId)));
+  }
+
+  function openFlashcardDetail(id) {
+    if (!getAllFlashcards().some(card => card.id === id)) return;
+    state.flashcardDetailId = id;
+    state.flashcardDetailRevealed = false;
+    state.flashcardDetailEditing = false;
+    state.flashcardEditError = '';
+    state.flashcardDetailReturnPage = 'flash-history';
+    navigateTo('flash-card-detail');
+  }
+
+  function returnFromFlashcardDetail() {
+    state.flashcardDetailEditing = false;
+    navigateTo(state.flashcardDetailReturnPage || 'flash-history');
+  }
+
+  function reviewFlashcardFromDetail() {
+    if (!state.flashcardDetailId) return;
+    state.flashcardMode = 'due';
+    state.flashcardSubject = 'all';
+    state.flashcardOrder = [state.flashcardDetailId];
+    state.flashcardDeferred = new Set();
+    state.flashcardIdx = 0;
+    state.flashcardFlipped = false;
+    state.guidedSession = false;
+    state.flashcardSingleReview = true;
+    navigateTo('flashcards');
+  }
+
+  function renderFlashcardDetail() {
+    const page = $('#page-flash-history');
+    const card = getAllFlashcards().find(item => item.id === state.flashcardDetailId);
+    if (!card) {
+      page.innerHTML = '<section class="glass-card"><p>Cette flashcard est introuvable.</p><button class="nav-btn" onclick="App.returnFromFlashcardDetail()">Retour au suivi</button></section>';
+      return;
+    }
+    const saved = getFlashProgress()[card.id] || {};
+    const due = flashcardDueDate(saved);
+    const formatContent = value => escapeHTML(value).replace(/\r?\n/g, '<br>');
+    const textArea = (id, value, label) => `<label class="flash-edit-field">${label}<textarea id="${id}" rows="5" maxlength="12000" oninput="App.previewFlashcardEdit()">${escapeHTML(value)}</textarea></label>`;
+    page.innerHTML = `<header class="flash-history-page-header">
+      <div><p class="flash-history-subject">${escapeHTML(card.subjectLabel)} · ${escapeHTML(card.chapter || '')}</p>
+        <h1>Flashcard</h1><p>${card.isCustomized ? 'Version personnalisée' : 'Carte du programme'}</p></div>
+      <button class="nav-btn" onclick="App.returnFromFlashcardDetail()"><i class="fas fa-arrow-left" aria-hidden="true"></i> Retour au suivi</button>
+    </header>
+    <section class="glass-card no-hover flash-detail-card">
+      <div class="flash-detail-toolbar">
+        <span>${due ? `Prochaine revue · ${escapeHTML(due.split('-').reverse().join('/'))}` : 'Aucune revue planifiée'}</span>
+        <div>
+          <button class="nav-btn" onclick="App.toggleFlashcardEditor()"><i class="fas fa-pen" aria-hidden="true"></i> ${state.flashcardDetailEditing ? 'Annuler' : 'Modifier'}</button>
+          ${card.isCustomized ? '<button class="nav-btn flash-restore-button" onclick="App.restoreFlashcardOriginal()">Rétablir l’original</button>' : ''}
+        </div>
+      </div>
+      ${state.flashcardDetailEditing ? `<div class="flash-edit-form">
+        ${textArea('flashEditFront', card.front, 'Question')}
+        ${textArea('flashEditBack', card.back, 'Réponse')}
+        <p id="flashEditError" class="flash-edit-error" role="alert">${escapeHTML(state.flashcardEditError)}</p>
+        <section class="flash-edit-preview"><h2>Aperçu</h2><h3 id="flashEditPreviewFront">${formatContent(card.front)}</h3><div id="flashEditPreviewBack">${formatContent(card.back)}</div></section>
+        <div class="flash-edit-actions"><button class="nav-btn" onclick="App.toggleFlashcardEditor()">Annuler</button><button class="nav-btn flash-edit-save" onclick="App.saveFlashcardEdit()">Enregistrer</button></div>
+      </div>` : `<div class="flash-detail-content">
+        <h2>${formatContent(card.front)}</h2>
+        ${state.flashcardDetailRevealed ? `<div class="flash-detail-answer"><h3>Réponse</h3>${formatContent(card.back)}</div>` : '<button class="nav-btn flash-reveal-button" onclick="App.toggleFlashcardAnswer()">Afficher la réponse</button>'}
+      </div>
+      <button class="nav-btn flash-review-button" onclick="App.reviewFlashcardFromDetail()"><i class="fas fa-layer-group" aria-hidden="true"></i> Réviser cette carte</button>`}
+    </section>`;
+    if (window.formatMathNotation) page.querySelectorAll('.flash-detail-content, .flash-edit-preview').forEach(window.formatMathNotation);
+    renderMath(page);
+  }
+
+  function toggleFlashcardAnswer() {
+    state.flashcardDetailRevealed = !state.flashcardDetailRevealed;
+    renderFlashcardDetail();
+  }
+
+  function toggleFlashcardEditor() {
+    state.flashcardDetailEditing = !state.flashcardDetailEditing;
+    state.flashcardEditError = '';
+    renderFlashcardDetail();
+  }
+
+  function previewFlashcardEdit() {
+    const front = $('#flashEditFront')?.value || '';
+    const back = $('#flashEditBack')?.value || '';
+    const frontPreview = $('#flashEditPreviewFront');
+    const backPreview = $('#flashEditPreviewBack');
+    if (!frontPreview || !backPreview) return;
+    const format = value => escapeHTML(value).replace(/\r?\n/g, '<br>');
+    frontPreview.innerHTML = format(front);
+    backPreview.innerHTML = format(back);
+    if (window.formatMathNotation) {
+      window.formatMathNotation(frontPreview);
+      window.formatMathNotation(backPreview);
+    }
+    renderMath(frontPreview);
+    renderMath(backPreview);
+  }
+
+  function saveFlashcardEdit() {
+    const front = $('#flashEditFront')?.value.trim();
+    const back = $('#flashEditBack')?.value.trim();
+    if (!front || !back) {
+      state.flashcardEditError = 'La question et la réponse doivent être renseignées.';
+      $('#flashEditError').textContent = state.flashcardEditError;
+      return;
+    }
+    const progress = getFlashProgress();
+    const item = progress[state.flashcardDetailId] || {};
+    progress[state.flashcardDetailId] = {...item, customCard:{front, back, reset:false, updatedAt:new Date().toISOString()}};
+    setFlashProgress(progress);
+    state.flashcardDetailEditing = false;
+    state.flashcardEditError = '';
+    renderFlashcardDetail();
+  }
+
+  function restoreFlashcardOriginal() {
+    const progress = getFlashProgress();
+    const item = progress[state.flashcardDetailId] || {};
+    progress[state.flashcardDetailId] = {...item, customCard:{reset:true, updatedAt:new Date().toISOString()}};
+    setFlashProgress(progress);
+    state.flashcardDetailEditing = false;
+    state.flashcardEditError = '';
+    renderFlashcardDetail();
   }
 
   function scheduleFlashcard(previous, rating, today) {
@@ -2337,7 +2548,7 @@ const App = (() => {
       const today = localDateKey();
       const queuedIds = new Set(state.flashcardOrder || []);
       cards = cards.filter(card => queuedIds.has(card.id) && !state.flashcardDeferred.has(card.id) &&
-        (!fp[card.id] || isFlashcardDue(fp[card.id], today)));
+        (!fp[card.id] || isFlashcardDue(fp[card.id], today) || state.flashcardSingleReview));
     }
     if (!Array.isArray(state.flashcardOrder)) {
       const progress = getFlashProgress();
@@ -2351,7 +2562,13 @@ const App = (() => {
     const cardsById = new Map(cards.map(card => [card.id, card]));
     const ordered = state.flashcardOrder.map(id => cardsById.get(id)).filter(Boolean);
     const orderedIds = new Set(state.flashcardOrder);
-    return ordered.concat(cards.filter(card => !orderedIds.has(card.id)));
+    const result = ordered.concat(cards.filter(card => !orderedIds.has(card.id)));
+    if (state.flashcardMode !== 'due') return result;
+    const progress = getFlashProgress();
+    const today = localDateKey();
+    const priority = card => progress[card.id]?.lastReviewedDate === today && progress[card.id]?.rating === 0 ? 2
+      : progress[card.id] && isFlashcardDue(progress[card.id], today) ? 0 : 1;
+    return result.sort((a, b) => priority(a) - priority(b));
   }
 
   function renderFlashcards() {
@@ -2360,6 +2577,7 @@ const App = (() => {
       const next = getDailyPlan().focuses.find(focus => focus.done < focus.target);
       page.innerHTML = `
         <h1 class="ux-header">Flash cards</h1>
+        <button class="nav-btn" onclick="App.navigateTo('flash-history')">Suivi et historique</button>
         <section class="session-next" role="status">
           <strong>${state.flashcardDeferred.size ? 'Séance mise en pause pour les fiches difficiles' : 'Flash cards terminées'}</strong>
           ${state.flashcardDeferred.size ? `<p>${state.flashcardDeferred.size} fiche(s) restent à reprendre aujourd’hui. Vous pouvez les retrouver dans « À réviser ».</p>` : ''}
@@ -2381,6 +2599,7 @@ const App = (() => {
     if (!cards.length) {
       page.innerHTML = `
         <h1 style="font-size:28px;font-weight:700;margin-bottom:24px"><i class="fas fa-book-open"></i> Flash cards</h1>
+        <button class="nav-btn flash-history-link" onclick="App.navigateTo('flash-history')">Suivi et historique</button>
         <div class="glass-card" style="padding:48px;text-align:center;color:var(--text-muted)">
           <i class="fas fa-inbox" style="font-size:48px;margin-bottom:16px;display:block"></i>
           ${state.flashcardMode === 'due' ? 'Bravo, les flash cards prévues pour aujourd’hui sont terminées.' : 'Aucune flash card n’est encore renseignée.'}
@@ -2396,7 +2615,8 @@ const App = (() => {
     const subjects = getAllSubjects();
 
     page.innerHTML = `
-      <h1 style="font-size:28px;font-weight:700;margin-bottom:24px"><i class="fas fa-book-open"></i> Flash cards</h1>
+      <div class="flashcards-page-header"><h1 style="font-size:28px;font-weight:700"><i class="fas fa-book-open"></i> Flash cards</h1>
+        <button class="nav-btn" onclick="App.navigateTo('flash-history')"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Suivi et historique</button></div>
       <div class="flashcard-controls">
         <select class="qcm-filter" onchange="App.setFlashcardSubject(this.value)" aria-label="Filtrer par matière">
           <option value="all" ${state.flashcardSubject==='all'?'selected':''}>Toutes matières</option>
@@ -2482,9 +2702,18 @@ const App = (() => {
       if (state.flashcardMode !== 'due') nextFlashcard();
       return;
     }
-    fp[card.id] = scheduleFlashcard(previous, rating, localDateKey());
+    const today = localDateKey();
+    const scheduled = scheduleFlashcard(previous, rating, today);
+    if (previous.customCard) scheduled.customCard = previous.customCard;
+    scheduled.reviewHistory = [...flashcardReviewHistory(previous), {date:today, rating, dueDate:scheduled.dueDate}];
+    fp[card.id] = scheduled;
     setFlashProgress(fp);
     if (state.flashcardMode === 'due') {
+      if (state.flashcardSingleReview && rating > 0) {
+        state.flashcardSingleReview = false;
+        navigateTo('flash-history');
+        return;
+      }
       if (rating === 0) {
         state.flashcardOrder = (state.flashcardOrder || []).filter(id => id !== card.id).concat(card.id);
       }
@@ -2497,7 +2726,11 @@ const App = (() => {
       }
       renderFlashcards();
     } else {
-      nextFlashcard();
+      if (state.flashcardIdx < cards.length - 1) nextFlashcard();
+      else {
+        state.flashcardFlipped = false;
+        renderFlashcards();
+      }
     }
   }
 
@@ -3100,15 +3333,22 @@ const App = (() => {
     const flash = { ...(cloud.flash || {}) };
     Object.entries(local.flash || {}).forEach(([id, localItem]) => {
       const cloudItem = flash[id];
+      const localEdit = localItem.customCard;
+      const cloudEdit = cloudItem?.customCard;
+      const editedItem = Date.parse(localEdit?.updatedAt || 0) > Date.parse(cloudEdit?.updatedAt || 0)
+        ? localEdit : cloudEdit || localEdit;
       if (!cloudItem || (localItem.lastReviewedDate || '') > (cloudItem.lastReviewedDate || '')) {
-        flash[id] = localItem;
+        flash[id] = {...localItem, ...(editedItem ? {customCard:editedItem} : {})};
       } else if (localItem.lastReviewedDate === cloudItem.lastReviewedDate) {
         flash[id] = {
           ...cloudItem,
+          ...(editedItem ? {customCard:editedItem} : {}),
           repetitions: Math.max(Number(cloudItem.repetitions) || 0, Number(localItem.repetitions) || 0),
           intervalDays: Math.max(Number(cloudItem.intervalDays) || 0, Number(localItem.intervalDays) || 0),
           learned: Boolean(cloudItem.learned || localItem.learned)
         };
+      } else {
+        flash[id] = {...cloudItem, ...(editedItem ? {customCard:editedItem} : {})};
       }
     });
 
@@ -3665,6 +3905,9 @@ const App = (() => {
   // Public API
   return {
     navigateTo, openChapter, toggleSubject, toggleSidebar, switchTab,
+    openFlashcardDetail, returnFromFlashcardDetail, reviewFlashcardFromDetail,
+    toggleFlashcardAnswer, toggleFlashcardEditor, previewFlashcardEdit,
+    saveFlashcardEdit, restoreFlashcardOriginal,
     openProgram, filterChapters, openNavGroup,
     selectOption, validateAnswer, prevQuestion, nextQuestion,
     retryQuestion,
