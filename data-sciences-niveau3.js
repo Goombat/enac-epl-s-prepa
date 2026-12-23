@@ -75,7 +75,7 @@
         0,
         1
       ],
-      "explanation": "On a \\(0<u_n\\le1\\) et \\(\\sin x<x\\) sur \\(]0,1]\\) : \\((u_n)\\) est décroissante minorée, sa limite \\(\\ell\\) vérifie \\(\\ell=\\sin\\ell\\), donc \\(\\ell=0\\). Ensuite \\(\\frac1{u_{n+1}^2}-\\frac1{u_n^2}=\\frac1{\\sin^2u_n}-\\frac1{u_n^2}\\to\\frac13\\) (DL de \\(\\sin\\)), et le lemme de Cesàro donne \\(\\frac1{u_n^2}\\sim\\frac n3\\), soit \\(u_n\\sim\\sqrt{3/n}\\). Comme \\(\\sum\\frac1{\\sqrt n}\\) diverge (Riemann), \\(\\sum u_n\\) diverge.",
+      "explanation": "On a \\(0 \\lt u_n\\le1\\) et \\(\\sin x \\lt x\\) sur \\(]0,1]\\) : \\((u_n)\\) est décroissante minorée, sa limite \\(\\ell\\) vérifie \\(\\ell=\\sin\\ell\\), donc \\(\\ell=0\\). Ensuite \\(\\frac1{u_{n+1}^2}-\\frac1{u_n^2}=\\frac1{\\sin^2u_n}-\\frac1{u_n^2}\\to\\frac13\\) (DL de \\(\\sin\\)), et le lemme de Cesàro donne \\(\\frac1{u_n^2}\\sim\\frac n3\\), soit \\(u_n\\sim\\sqrt{3/n}\\). Comme \\(\\sum\\frac1{\\sqrt n}\\) diverge (Riemann), \\(\\sum u_n\\) diverge.",
       "difficulty": 3,
       "tags": [
         "suite récurrente",
@@ -385,7 +385,7 @@
         0,
         1
       ],
-      "explanation": "\\(P'=0\\iff P\\) constant. \\(\\mathrm{Im}\\,\\varphi=\\mathbb{R}_{n-1}[X]\\neq\\mathbb{R}_n[X]\\) : non surjective (théorème du rang : \\(\\mathrm{rg}=n\\)). \\(\\varphi^n(X^n)=n!\\neq0\\) et \\(\\varphi^{n+1}=0\\). Sa seule valeur propre est \\(0\\), avec un sous-espace propre de dimension \\(1<n+1\\) : non diagonalisable.",
+      "explanation": "\\(P'=0\\iff P\\) constant. \\(\\mathrm{Im}\\,\\varphi=\\mathbb{R}_{n-1}[X]\\neq\\mathbb{R}_n[X]\\) : non surjective (théorème du rang : \\(\\mathrm{rg}=n\\)). \\(\\varphi^n(X^n)=n!\\neq0\\) et \\(\\varphi^{n+1}=0\\). Sa seule valeur propre est \\(0\\), avec un sous-espace propre de dimension \\(1 \\lt n+1\\) : non diagonalisable.",
       "difficulty": 3,
       "tags": [
         "dérivation",
@@ -785,7 +785,7 @@
         "A) Si la cabine accélère vers le haut avec l'accélération \\(a\\), \\(T=2\\pi\\sqrt{\\frac{\\ell}{g+a}}\\).",
         "B) Si la cabine est en chute libre, \\(T=2\\pi\\sqrt{\\frac{\\ell}{2g}}\\).",
         "C) Si la cabine est en chute libre, il n'y a plus de force de rappel : le pendule n'oscille pas.",
-        "D) Si la cabine accélère vers le bas avec \\(a<g\\), \\(T=2\\pi\\sqrt{\\frac{\\ell}{g+a}}\\).",
+        "D) Si la cabine accélère vers le bas avec \\(a \\lt g\\), \\(T=2\\pi\\sqrt{\\frac{\\ell}{g+a}}\\).",
         "E) Aucune de ces réponses"
       ],
       "correct": [
@@ -1102,7 +1102,7 @@
         0,
         3
       ],
-      "explanation": "\\(v_\\varphi=\\frac\\omega k=c\\sqrt{1+\\frac{\\omega_p^2}{c^2k^2}}>c\\). En dérivant \\(2\\omega\\,d\\omega=2c^2k\\,dk\\) : \\(v_g=\\frac{d\\omega}{dk}=\\frac{c^2k}{\\omega}<c\\). Le produit vaut \\(c^2\\). Pas de contradiction avec la relativité : l'énergie se propage à \\(v_g<c\\). Le milieu est dispersif (\\(v_\\varphi\\) dépend de \\(\\omega\\)).",
+      "explanation": "\\(v_\\varphi=\\frac\\omega k=c\\sqrt{1+\\frac{\\omega_p^2}{c^2k^2}}>c\\). En dérivant \\(2\\omega\\,d\\omega=2c^2k\\,dk\\) : \\(v_g=\\frac{d\\omega}{dk}=\\frac{c^2k}{\\omega} \\lt c\\). Le produit vaut \\(c^2\\). Pas de contradiction avec la relativité : l'énergie se propage à \\(v_g \\lt c\\). Le milieu est dispersif (\\(v_\\varphi\\) dépend de \\(\\omega\\)).",
       "difficulty": 3,
       "tags": [
         "dispersion",

@@ -2710,12 +2710,12 @@ const App = (() => {
           <div class="glass-card flashcard-face flashcard-front" aria-hidden="${state.flashcardFlipped}">
             <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px">${card.subjectLabel} – ${card.chapter}</div>
             <div style="font-size:11px;color:var(--accent);margin-bottom:10px">${!fp[card.id] ? 'Nouvelle flash card' : (isFlashcardDue(fp[card.id], today) ? (flashcardDueDate(fp[card.id]) && flashcardDueDate(fp[card.id]) < today ? 'En retard' : 'À réviser aujourd’hui') : `Prochaine révision : ${escapeHTML(flashcardDueDate(fp[card.id]) || 'à déterminer')}`)}</div>
-            <div class="flashcard-content">${card.front}</div>
+            <div class="flashcard-content">${escapeHTML(card.front).replace(/\r?\n/g, '<br>')}</div>
             <div class="flashcard-hint">Touchez pour voir la réponse</div>
           </div>
           <div class="flashcard-face flashcard-back" aria-hidden="${!state.flashcardFlipped}">
             <h3>Réponse</h3>
-            <div class="flashcard-content">${card.back}</div>
+            <div class="flashcard-content">${escapeHTML(card.back).replace(/\r?\n/g, '<br>')}</div>
           </div>
         </div>
       </div>

@@ -4,7 +4,9 @@
 
 - Publié sur GitHub Pages (fusion `911d794`, PR #7) : suivi dédié des flashcards, accès aux cartes, édition personnelle et retour à l’original synchronisés dans la progression.
 
-- Publié sur GitHub Pages (`agent/antigravity/theme-noel`, SW v52) : neige posée sur les cards générée dynamiquement selon la largeur exacte de chaque card (`ResizeObserver` + `MutationObserver`), sans répétition ni coupure. Base publiée précédente : `ab697b4` (SW v51).
+- Publié sur GitHub Pages (`agent/antigravity/fix-math-rendering`, SW v53) : conversion complète en KaTeX `\(...\)` des 33 compléments de cours (dont *Nombres complexes* : *Formule de Moivre* et *Racines complexes et arguments*), échappement des chevrons `<` dans les formules et dans le rendu des flashcards (`escapeHTML` dans `app.js`), et correction des 4 avertissements KaTeX `unicodeTextInMathMode` (`\mathrm` → `\text`). Base publiée précédente : `c451cd5` (SW v52).
+
+- Publié précédemment (`c451cd5`, SW v52) : neige posée sur les cards générée dynamiquement selon la largeur exacte de chaque card (`ResizeObserver` + `MutationObserver`), sans répétition ni coupure. Base publiée précédente : `ab697b4` (SW v51).
 
 - Publié précédemment (`ab697b4`, SW v51) : thème de Noël discret (`holiday-theme.css` et `holiday-theme.js`) actif automatiquement du 1er au 31 décembre et désactivé dès le 1er janvier à 00:00. Flocons en arrière-plan derrière les cards opaques, légère neige posée sur le dessus des cards, neige désactivable, en pause pendant les examens blancs et désactivée si `prefers-reduced-motion` est actif.
 
