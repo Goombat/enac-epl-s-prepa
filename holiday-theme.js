@@ -4,6 +4,10 @@
   const SNOW_PREF_KEY = 'enac_holiday_snow';
   const MAX_TIMEOUT_MS = 2147483647; // Limite 32 bits de setTimeout (~24,8 jours)
 
+  const CARD_SELECTOR = '.glass-card:not(.flashcard-face), .tree-branch, .tree-root-card';
+  const cardCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+  let cardSeedCounter = 1;
+
   const state = {
     active: false,
     canvas: null,
@@ -13,6 +17,10 @@
     width: 0,
     height: 0,
     observer: null,
+    cardObserver: null,
+    themeObserver: null,
+    resizeObserver: null,
+    cardRafId: 0,
     cutoffTimer: 0,
     reducedMotion: false
   };
@@ -178,6 +186,140 @@
     }
   }
 
+  function seededRand(seed) {
+    let s = (seed >>> 0) || 1;
+    return function () {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function buildSnowCapDataUrl(width, seed, isLight, insetMode) {
+    const w = Math.max(80, Math.round(width));
+    const h = insetMode ? 8 : 12;
+    const baseY = insetMode ? 0.6 : 7.6;
+    const rand = seededRand(seed);
+
+    // Espacement proportionnel à la longueur de la card (pas de répétition ni de coupe)
+    const span = Math.max(1, w - 16);
+    const segmentTarget = w < 220 ? 54 : w < 460 ? 74 : 88;
+    const count = Math.max(2, Math.round(span / segmentTarget));
+    const step = span / count;
+
+    const topPts = [];
+    const startY = insetMode ? 0 : 9.4;
+    const shoulderY = insetMode ? 2.4 + rand() * 1.4 : 4.8 + rand() * 1.2;
+
+    topPts.push([0, insetMode ? 0.5 : 10.6]);
+    topPts.push([4, startY]);
+    topPts.push([10, shoulderY]);
+
+    for (let i = 0; i < count; i++) {
+      const segStart = 8 + i * step;
+      const peakX = segStart + step * (0.28 + rand() * 0.44);
+      const peakY = insetMode
+        ? 3.8 + rand() * 3.0
+        : 1.5 + rand() * 3.1;
+      const dipX = segStart + step;
+      const dipY = i === count - 1
+        ? shoulderY
+        : (insetMode ? 1.8 + rand() * 1.9 : 4.4 + rand() * 1.8);
+      topPts.push([peakX, peakY]);
+      topPts.push([dipX, dipY]);
+    }
+
+    topPts.push([w - 4, startY]);
+    topPts.push([w, insetMode ? 0.5 : 10.6]);
+
+    function smoothPath(points, offsetY) {
+      let d = `M ${points[0][0].toFixed(1)} ${(points[0][1] + offsetY).toFixed(1)}`;
+      for (let i = 1; i < points.length - 1; i++) {
+        const cx = points[i][0];
+        const cy = points[i][1] + offsetY;
+        const nx = (points[i][0] + points[i + 1][0]) / 2;
+        const ny = (points[i][1] + points[i + 1][1]) / 2 + offsetY;
+        d += ` Q ${cx.toFixed(1)} ${cy.toFixed(1)}, ${nx.toFixed(1)} ${ny.toFixed(1)}`;
+      }
+      const last = points[points.length - 1];
+      d += ` L ${last[0].toFixed(1)} ${(last[1] + offsetY).toFixed(1)}`;
+      return d;
+    }
+
+    let bottomPath;
+    if (insetMode) {
+      bottomPath = ` L ${w} 0 L 0 0 Z`;
+    } else {
+      // Ligne basse collée au bord supérieur avec légère retombée douce aux extrémités
+      const endDrop = (baseY + 2.6).toFixed(1);
+      bottomPath =
+        ` L ${w} ${endDrop}` +
+        ` Q ${(w - 8).toFixed(1)} ${(baseY + 0.6).toFixed(1)}, ${(w - 18).toFixed(1)} ${baseY.toFixed(1)}` +
+        ` L 18 ${baseY.toFixed(1)}` +
+        ` Q 8 ${(baseY + 0.6).toFixed(1)}, 0 ${endDrop} Z`;
+    }
+
+    const mainFill = isLight ? '#d5e3f1' : '#d8e6f4';
+    const crestFill = isLight ? '#ffffff' : '#f5f9ff';
+    const rimFill = isLight ? 'rgba(173,196,218,0.55)' : 'rgba(185,206,228,0.48)';
+
+    const crestOffset = insetMode ? -0.9 : -0.3;
+    const svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none">` +
+      `<path d="${smoothPath(topPts, 0)}${bottomPath}" fill="${mainFill}" fill-opacity="0.95"/>` +
+      `<path d="${smoothPath(topPts, crestOffset)}${bottomPath}" fill="${crestFill}" fill-opacity="0.94"/>` +
+      `<path d="M 10 ${(insetMode ? 0.5 : baseY).toFixed(1)} H ${w - 10}" stroke="${rimFill}" stroke-width="0.9" stroke-linecap="round"/>` +
+      `</svg>`;
+
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  }
+
+  function applySnowCapToCard(el, isLight) {
+    if (!el || !el.style || typeof el.getBoundingClientRect !== 'function') return;
+    const insetMode = el.classList.contains('flash-history');
+    const pad = insetMode ? 16 : 12;
+    const rawW = el.getBoundingClientRect().width - pad;
+    if (!rawW || rawW < 60) return;
+
+    const width = Math.max(80, Math.round(rawW / 8) * 8);
+    let entry = cardCache ? cardCache.get(el) : null;
+    if (!entry) {
+      entry = { seed: cardSeedCounter++, key: '' };
+      if (cardCache) cardCache.set(el, entry);
+    }
+
+    const key = `${width}|${isLight ? 'l' : 'd'}|${insetMode ? 'i' : 'o'}`;
+    if (entry.key === key) return;
+    entry.key = key;
+    el.style.setProperty('--card-snow-cap', buildSnowCapDataUrl(width, entry.seed, isLight, insetMode));
+  }
+
+  function updateCardSnowCaps() {
+    state.cardRafId = 0;
+    if (!state.active || typeof document.querySelectorAll !== 'function') return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const cards = document.querySelectorAll(CARD_SELECTOR);
+    cards.forEach(el => {
+      if (state.resizeObserver) state.resizeObserver.observe(el);
+      applySnowCapToCard(el, isLight);
+    });
+  }
+
+  function scheduleCardSnowUpdate() {
+    if (!state.active || state.cardRafId || typeof window.requestAnimationFrame !== 'function') return;
+    state.cardRafId = window.requestAnimationFrame(updateCardSnowCaps);
+  }
+
+  function clearCardSnowCaps() {
+    if (state.cardRafId) {
+      window.cancelAnimationFrame(state.cardRafId);
+      state.cardRafId = 0;
+    }
+    if (typeof document.querySelectorAll !== 'function') return;
+    document.querySelectorAll(CARD_SELECTOR).forEach(el => {
+      if (el.style) el.style.removeProperty('--card-snow-cap');
+    });
+  }
+
   function mountDecorations() {
     if (!document.querySelector('.holiday-garland-bar')) {
       const bar = document.createElement('div');
@@ -241,13 +383,43 @@
       state.observer = new MutationObserver(updateSnowState);
       state.observer.observe(examPage, { attributes: true, attributeFilter: ['class'] });
     }
+
+    if (!state.resizeObserver && typeof ResizeObserver === 'function') {
+      state.resizeObserver = new ResizeObserver(scheduleCardSnowUpdate);
+    }
+
+    const mainContent = document.getElementById('mainContent');
+    if (mainContent && !state.cardObserver && typeof MutationObserver === 'function') {
+      state.cardObserver = new MutationObserver(scheduleCardSnowUpdate);
+      state.cardObserver.observe(mainContent, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'open'] });
+    }
+
+    if (!state.themeObserver && typeof MutationObserver === 'function') {
+      state.themeObserver = new MutationObserver(scheduleCardSnowUpdate);
+      state.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+
+    scheduleCardSnowUpdate();
   }
 
   function unmountDecorations() {
     stopSnowLoop();
+    clearCardSnowCaps();
     if (state.observer) {
       state.observer.disconnect();
       state.observer = null;
+    }
+    if (state.cardObserver) {
+      state.cardObserver.disconnect();
+      state.cardObserver = null;
+    }
+    if (state.themeObserver) {
+      state.themeObserver.disconnect();
+      state.themeObserver = null;
+    }
+    if (state.resizeObserver) {
+      state.resizeObserver.disconnect();
+      state.resizeObserver = null;
     }
     ['.holiday-garland-bar', '.holiday-hat', '.holiday-lights', '.holiday-snow', '#holidaySnowToggle'].forEach(sel => {
       const el = document.querySelector(sel);
@@ -329,6 +501,7 @@
 
     window.addEventListener('resize', () => {
       if (state.active && state.canvas) resizeCanvas();
+      if (state.active) scheduleCardSnowUpdate();
     }, { passive: true });
     document.addEventListener('visibilitychange', onVisibilityChange);
 
@@ -338,6 +511,7 @@
   window.HolidayTheme = {
     isActive,
     isHolidayPeriod,
+    buildSnowCapDataUrl,
     refresh,
     toggleSnow
   };

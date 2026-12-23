@@ -199,31 +199,18 @@ html[data-holiday="noel"] .tree-branch::before,
 html[data-holiday="noel"] .tree-root-card::before {
   content: '';
   position: absolute;
-  top: -7px;
-  left: 14px;
-  right: 14px;
-  height: 11px;
-  background-image: var(--holiday-snow-cap);
-  background-repeat: repeat-x;
-  background-size: 260px 11px;
+  top: -6px;
+  left: 6px;
+  right: 6px;
+  height: 12px;
+  background-image: var(--card-snow-cap, var(--holiday-snow-cap));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   background-position: 0 0;
   pointer-events: none;
   z-index: 2;
-  opacity: 0.92;
+  opacity: 0.94;
   filter: var(--holiday-snow-shadow);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
-}
-
-/* Variété subtile d'une card à l'autre */
-html[data-holiday="noel"] .glass-card:not(.flashcard-face):nth-child(even)::before,
-html[data-holiday="noel"] .tree-branch:nth-child(even)::before {
-  background-position: 96px 0;
-}
-
-html[data-holiday="noel"] .glass-card:not(.flashcard-face):nth-child(3n)::before,
-html[data-holiday="noel"] .tree-branch:nth-child(3n)::before {
-  background-position: 175px 0;
 }
 
 /* Les cards avec overflow: hidden gardent la neige juste à l'intérieur du bord */
@@ -232,7 +219,9 @@ html[data-holiday="noel"] .flash-history::before {
   left: 8px;
   right: 8px;
   height: 8px;
-  background-size: 240px 8px;
+  background-image: var(--card-snow-cap, var(--holiday-snow-cap));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 
 /* Petite mention festive discrète dans l'en-tête du tableau de bord */
