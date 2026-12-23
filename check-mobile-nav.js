@@ -11,4 +11,6 @@ for (const page of ['dashboard', 'plan', 'flashcards', 'program']) {
   assert.ok(html.includes(`id="page-${page}"`));
 }
 assert.ok(nav.includes("App.navigateTo('settings')"));
+const app = fs.readFileSync(require.resolve('./app.js'), 'utf8');
+assert.match(app, /page === 'flash-history' \|\| page === 'flash-card-detail'/);
 console.log('Liens de navigation mobile vérifiés.');
