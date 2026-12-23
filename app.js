@@ -106,6 +106,7 @@ const App = (() => {
     flashcardEditError: '',
     plannedChapter: null,
     guidedSession: false,
+    quickQuiz: false,
     sessionFinished: false,
     plannedCardsComplete: false,
     questionTiming: null,
@@ -168,6 +169,19 @@ const App = (() => {
     const chapters = getChapters(subjectKey);
     const ch = chapters.find(c => c.id === chapterId);
     return ch ? (ch.questions || []) : [];
+  }
+
+  function getCurrentTrainingQuestions() {
+    const questions = getQuestions(state.currentSubject, state.currentChapter);
+    if (!state.guidedSession && !state.quickQuiz) return questions;
+    const chapter = getChapters(state.currentSubject).find(ch => ch.id === state.currentChapter);
+    return chapter ? questions.filter(q => isProgramQuestion(state.currentSubject, chapter, q)) : [];
+  }
+
+  function isProgramChapter(subject, chapterId) {
+    if (subject === 'physique' && window.ENAC_OPTIONAL_PHYSICS_CHAPTERS?.includes(chapterId)) return false;
+    return (window.ENAC_SYLLABUS?.subjects || []).find(s => s.key === subject)?.sections
+      .some(section => !section.optional && section.chapters.includes(chapterId)) || false;
   }
 
   function getTheory(subjectKey, chapterId) {
@@ -536,7 +550,9 @@ const App = (() => {
     const today = localDateKey();
     let plan = ls.get(SK.dailyPlan, {});
     const examRevision = getExams().map(exam => exam.date || '').join('|');
-    if (!plan || plan.date !== today || plan.dailyMinutes !== minutes || plan.examDate !== settings.examDate || plan.examRevision !== examRevision || plan.programRevision !== 'workload-110-v1' || plan.automatic !== automatic) {
+    const savedFocuses = plan?.focuses || (plan?.focus ? [plan.focus] : []);
+    const invalidFocus = savedFocuses.some(focus => !isProgramChapter(focus.subject, focus.id));
+    if (!plan || plan.date !== today || plan.dailyMinutes !== minutes || plan.examDate !== settings.examDate || plan.examRevision !== examRevision || plan.programRevision !== 'workload-110-v1' || plan.automatic !== automatic || invalidFocus) {
       const byChapter = new Map();
       const progress = getProgress();
       const recentExams = getExams().slice(-5);
@@ -545,8 +561,10 @@ const App = (() => {
       getProgramItems().forEach(item => item.chapters.forEach(chapter => {
         const key = `${item.subject}_${chapter.id}`;
         if (byChapter.has(key)) return;
-        const stats = getChapterStats(item.subject, chapter.id);
-        const qs = chapter.questions || [];
+        const qs = (chapter.questions || []).filter(q => isProgramQuestion(item.subject, chapter, q));
+        const answered = qs.filter(q => progress[`${item.subject}_${chapter.id}_${q.id}`]?.answered);
+        const correct = answered.filter(q => progress[`${item.subject}_${chapter.id}_${q.id}`]?.correct).length;
+        const stats = { total: qs.length, answered: answered.length, correct, pct: qs.length ? Math.round(correct / qs.length * 100) : 0 };
         const recurrentErrors = qs.filter(q => {
           const attempts = progress[`${item.subject}_${chapter.id}_${q.id}`]?.attempts || [];
           return attempts.slice(-3).filter(attempt => !attempt.correct).length >= 2;
@@ -571,7 +589,7 @@ const App = (() => {
       }));
       const candidates = [...byChapter.values()];
       candidates.sort((a, b) => b.priority - a.priority || a.title.localeCompare(b.title, 'fr'));
-      const keepToday = plan?.date === today && plan?.examDate === settings.examDate && plan.programRevision === 'workload-110-v1' && plan.automatic === automatic;
+      const keepToday = !invalidFocus && plan?.date === today && plan?.examDate === settings.examDate && plan.programRevision === 'workload-110-v1' && plan.automatic === automatic;
       const remainingChapters = candidates.filter(item => item.answered < Math.min(5, item.total) || item.pct < 80).length;
       const daysLeft = settings.examDate ? Math.max(1, daysUntil(settings.examDate)) : Infinity;
       const chaptersPerDay = settings.examDate ? Math.max(1, Math.ceil(remainingChapters / daysLeft)) : 1;
@@ -656,7 +674,7 @@ const App = (() => {
     const focuses = (plan.focuses || (plan.focus ? [plan.focus] : [])).map(item => {
       const chapter = getChapters(item.subject).find(candidate => candidate.id === item.id);
       if (!chapter) return null;
-      const total = (chapter.questions || []).length;
+      const total = (chapter.questions || []).filter(q => isProgramQuestion(item.subject, chapter, q)).length;
       return {
         ...item,
         title: chapter.title || chapter.name || chapter.id,
@@ -861,6 +879,7 @@ const App = (() => {
     }
     if (page !== 'flashcards') state.flashcardSingleReview = false;
     state.guidedSession = false;
+    state.quickQuiz = false;
     state.sessionFinished = false;
     state.plannedCardsComplete = false;
     state.questionTiming = null;
@@ -901,6 +920,7 @@ const App = (() => {
       return;
     }
     state.guidedSession = false;
+    state.quickQuiz = false;
     state.sessionFinished = false;
     state.currentSubject = subject;
     state.questionTiming = null;
@@ -1195,7 +1215,7 @@ const App = (() => {
   }
 
   function selectPlannedQuestion() {
-    const questions = getQuestions(state.currentSubject, state.currentChapter);
+    const questions = getCurrentTrainingQuestions();
     const progress = getProgress();
     const key = q => `${state.currentSubject}_${state.currentChapter}_${q.id}`;
     const chapter = getChapters(state.currentSubject).find(ch => ch.id === state.currentChapter);
@@ -1240,13 +1260,16 @@ const App = (() => {
   }
 
   function startQuickQuiz(subjectKey) {
-    const chapters = getChapters(subjectKey);
+    const programIds = new Set(getProgramItems().filter(item => item.subject === subjectKey)
+      .flatMap(item => item.chapters.map(chapter => chapter.id)));
+    const chapters = getChapters(subjectKey).filter(chapter => programIds.has(chapter.id));
     if (!chapters.length) return;
     // Pick a random chapter that has questions
-    const withQs = chapters.filter(c => (c.questions||[]).length > 0);
+    const withQs = chapters.filter(c => (c.questions || []).some(q => isProgramQuestion(subjectKey, c, q)));
     if (!withQs.length) return;
     const ch = withQs[Math.floor(Math.random() * withQs.length)];
     openChapter(subjectKey, ch.id);
+    state.quickQuiz = true;
     // Switch to QCM tab
     setTimeout(() => switchTab('qcm'), 100);
   }
@@ -1256,6 +1279,8 @@ const App = (() => {
     const sub = getSubject(state.currentSubject);
     if (!sub) return;
     const title = getChapterTitle(state.currentSubject, state.currentChapter);
+    const optionalPhysics = state.currentSubject === 'physique' &&
+      window.ENAC_OPTIONAL_PHYSICS_CHAPTERS?.includes(state.currentChapter);
     const page = $('#page-chapter');
 
     page.innerHTML = `
@@ -1269,7 +1294,7 @@ const App = (() => {
       </div>
       <div class="chapter-tabs">
         <button class="chapter-tab ${state.currentTab==='cours'?'active':''}" onclick="App.switchTab('cours')">📖 Cours</button>
-        <button class="chapter-tab ${state.currentTab==='qcm'?'active':''}" onclick="App.switchTab('qcm')">✏️ QCM</button>
+        <button class="chapter-tab ${state.currentTab==='qcm'?'active':''}" onclick="App.switchTab('qcm')">✏️ ${optionalPhysics ? 'QCM optionnels' : 'QCM'}</button>
       </div>
       <div id="chapterContent"></div>
     `;
@@ -1306,6 +1331,19 @@ const App = (() => {
     const next = state.guidedSession && state.plannedChapter
       ? `<div class="session-next"><strong>Étape suivante · Entraînement</strong><p>Vérifie les notions du cours avec les QCM prévus.</p><button class="ux-primary" onclick="App.startPlanQuestions()">Passer aux QCM <i class="fas fa-arrow-right" aria-hidden="true"></i></button></div>` : '';
     content.innerHTML = `${guideHtml}<div class="glass-card theory-content no-hover">${theory || '<p style="color:var(--text-muted)">Aucun cours disponible pour ce chapitre.</p>'}</div>${next}`;
+    if (state.currentSubject === 'physique' && window.ENAC_OPTIONAL_PHYSICS_CHAPTERS?.includes(state.currentChapter)) {
+      const sections = (window.ENAC_SYLLABUS?.subjects || []).find(s => s.key === 'physique')?.sections || [];
+      const cards = getAllFlashcards(true).filter(card => card.subject === 'physique' &&
+        (card.chapterId === state.currentChapter || sections.some(section =>
+          section.optional && section.id === card.chapterId && section.chapters.includes(state.currentChapter))));
+      if (cards.length) {
+        const reference = document.createElement('details');
+        reference.className = 'study-guide';
+        reference.innerHTML = '<summary>Cartes de référence du cours optionnel</summary>' +
+          cards.map(card => '<details><summary>' + escapeHTML(card.front) + '</summary><p>' + escapeHTML(card.back) + '</p></details>').join('');
+        content.querySelector('.theory-content').after(reference);
+      }
+    }
     if (window.formatMathNotation) window.formatMathNotation(content.querySelector('.theory-content'));
     renderMath(content);
   }
@@ -1318,7 +1356,7 @@ const App = (() => {
     const planNotice = isPlanChapter
       ? `<div class="glass-card" style="padding:14px 18px;margin-bottom:16px;color:var(--text-muted)"><i class="fas fa-calendar-check" style="color:var(--accent)"></i> Séance du jour : ${planFocus?.done || 0}/${planFocus?.target || 0} questions</div>`
       : '';
-    let questions = getQuestions(state.currentSubject, state.currentChapter);
+    let questions = getCurrentTrainingQuestions();
     const progress = getProgress();
 
     // Apply filters
@@ -1571,14 +1609,14 @@ const App = (() => {
     setProgress(progress);
     state.questionFilter = 'all';
     state.difficultyFilter = 'all';
-    state.currentQuestionIdx = getQuestions(state.currentSubject, state.currentChapter).findIndex(item => item.id === q.id);
+    state.currentQuestionIdx = getCurrentTrainingQuestions().findIndex(item => item.id === q.id);
     selectedOptions.clear();
     renderQCM();
     buildSidebar();
   }
 
   function getFilteredQuestions() {
-    let questions = getQuestions(state.currentSubject, state.currentChapter);
+    let questions = getCurrentTrainingQuestions();
     const progress = getProgress();
     if (state.difficultyFilter !== 'all') {
       const dMap = { 'facile':1, 'moyen':2, 'difficile':3 };
@@ -2179,11 +2217,10 @@ const App = (() => {
   // ── Flashcards ──
   function isProgramFlashcard(card) {
     if (card.subject !== 'physique') return true;
-    const sections = (window.ENAC_SYLLABUS?.subjects || []).find(subject => subject.key === 'physique')?.sections || [];
-    const chapterId = card.chapterId;
-    if (window.ENAC_OPTIONAL_PHYSICS_CHAPTERS?.includes(chapterId)) return false;
-    return sections.some(section => !section.optional &&
-      (section.id === chapterId || section.chapters.includes(chapterId)));
+    const sections = (window.ENAC_SYLLABUS?.subjects || []).find(s => s.key === 'physique')?.sections || [];
+    const id = card.chapterId;
+    if (window.ENAC_OPTIONAL_PHYSICS_CHAPTERS?.includes(id)) return false;
+    return sections.some(section => !section.optional && (section.id === id || section.chapters.includes(id)));
   }
 
   function getAllFlashcards(includeOptional = false) {
