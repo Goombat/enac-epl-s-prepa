@@ -1,10 +1,12 @@
-const CACHE_NAME = 'enac-epl-shell-v50';
+const CACHE_NAME = 'enac-epl-shell-v51';
 const APP_FILES = [
   './',
   './index.html',
   './app.css',
   './image-zoom.css',
   './image-zoom.js',
+  './holiday-theme.css',
+  './holiday-theme.js',
   './app.js',
   './study-workload.js',
   './data-sciences.js',

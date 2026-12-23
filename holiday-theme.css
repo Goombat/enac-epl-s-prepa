@@ -1,0 +1,307 @@
+/* ===== THÈME DE NOËL DISCRET (actif jusqu'au Nouvel An) ===== */
+html[data-holiday="noel"] {
+  --holiday-gold: #e6c47a;
+  --holiday-gold-soft: rgba(230, 196, 122, 0.22);
+  --holiday-pine: #2e6f5e;
+  --holiday-pine-soft: rgba(46, 111, 94, 0.16);
+  --holiday-berry: #b84b4b;
+  --holiday-berry-soft: rgba(184, 75, 75, 0.18);
+  --holiday-cream: #f2efe9;
+  /* Cartes opaques pour que les flocons ne transparaissent jamais derrière */
+  --glass: rgba(22, 34, 58, 0.98);
+  --glass-hover: rgba(28, 43, 72, 0.99);
+  --holiday-snow-cap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 12' fill='none'%3E%3Cpath d='M0 9.5C9 9.5 14 4.2 29 4.2C43 4.2 48 8.2 62 8.2C76 8.2 84 5.2 96 5.2C108 5.2 113 9.2 130 9.2C146 9.2 154 2.4 172 2.4C189 2.4 196 7.8 214 7.8C229 7.8 237 4.8 249 4.8C255 4.8 258 7.5 260 9.5V12H0Z' fill='%23dce8f5' fill-opacity='0.94'/%3E%3Cpath d='M0 9.2C9 9.2 14 4 29 4C43 4 48 7.8 62 7.8C76 7.8 84 4.8 96 4.8C108 4.8 113 8.8 130 8.8C146 8.8 154 2 172 2C189 2 196 7.2 214 7.2C229 7.2 237 4.4 249 4.4C255 4.4 258 7 260 9.2V10.6H0Z' fill='%23f5f9ff' fill-opacity='0.95'/%3E%3Cpath d='M0 10.6H260V12H0Z' fill='%23b9cee4' fill-opacity='0.5'/%3E%3C/svg%3E");
+  --holiday-snow-shadow: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+}
+
+html[data-holiday="noel"][data-theme="light"] {
+  --holiday-gold: #9f792c;
+  --holiday-gold-soft: rgba(159, 121, 44, 0.18);
+  --holiday-pine: #235849;
+  --holiday-pine-soft: rgba(35, 88, 73, 0.10);
+  --holiday-berry: #9e3d3d;
+  --holiday-berry-soft: rgba(158, 61, 61, 0.10);
+  --holiday-cream: #ffffff;
+  --glass: rgba(255, 255, 255, 0.99);
+  --glass-hover: #ffffff;
+  --holiday-snow-cap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 12' fill='none'%3E%3Cpath d='M0 9.5C9 9.5 14 4.2 29 4.2C43 4.2 48 8.2 62 8.2C76 8.2 84 5.2 96 5.2C108 5.2 113 9.2 130 9.2C146 9.2 154 2.4 172 2.4C189 2.4 196 7.8 214 7.8C229 7.8 237 4.8 249 4.8C255 4.8 258 7.5 260 9.5V12H0Z' fill='%23d7e4f1' fill-opacity='0.95'/%3E%3Cpath d='M0 9C9 9 14 3.8 29 3.8C43 3.8 48 7.6 62 7.6C76 7.6 84 4.6 96 4.6C108 4.6 113 8.6 130 8.6C146 8.6 154 1.8 172 1.8C189 1.8 196 7 214 7C229 7 237 4.2 249 4.2C255 4.2 258 6.8 260 9V10.6H0Z' fill='%23ffffff'/%3E%3Cpath d='M0 10.6H260V12H0Z' fill='%23adc4da' fill-opacity='0.55'/%3E%3C/svg%3E");
+  --holiday-snow-shadow: drop-shadow(0 1px 1px rgba(68, 102, 136, 0.28));
+}
+
+/* Halo hivernal très discret sur le fond */
+html[data-holiday="noel"] body {
+  background-image:
+    radial-gradient(900px 420px at 88% -6%, var(--holiday-gold-soft), transparent 60%),
+    radial-gradient(760px 460px at 8% 0%, var(--holiday-pine-soft), transparent 62%);
+  background-attachment: fixed;
+}
+
+html[data-holiday="noel"][data-theme="light"] body {
+  background-image:
+    radial-gradient(900px 420px at 88% -6%, rgba(184, 148, 74, 0.08), transparent 60%),
+    radial-gradient(760px 460px at 8% 0%, rgba(35, 88, 73, 0.07), transparent 62%);
+}
+
+/* Fin filet de guirlande en haut de l'écran */
+.holiday-garland-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 250;
+  pointer-events: none;
+  opacity: 0.72;
+  background: linear-gradient(
+    90deg,
+    var(--holiday-pine) 0%,
+    var(--holiday-gold) 26%,
+    var(--holiday-berry) 50%,
+    var(--holiday-gold) 74%,
+    var(--holiday-pine) 100%
+  );
+}
+
+/* Flocons de neige très légers strictement en arrière-plan (derrière les cards) */
+.holiday-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+  transition: opacity 0.4s ease;
+}
+
+html[data-holiday="noel"] .main-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Pause visuelle pendant un examen blanc actif */
+html[data-holiday="noel"] body.holiday-exam-quiet .holiday-snow,
+html[data-holiday="noel"] body.holiday-snow-off .holiday-snow {
+  opacity: 0;
+}
+
+/* Petit bonnet minimaliste posé sur le logo */
+html[data-holiday="noel"] .sidebar-logo {
+  position: relative;
+  overflow: visible;
+}
+
+.holiday-hat {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  width: 24px;
+  height: 20px;
+  pointer-events: none;
+  transform: rotate(18deg);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.32));
+}
+
+/* Petits points lumineux doux sous l'en-tête de la barre latérale */
+html[data-holiday="noel"] .sidebar-header {
+  position: relative;
+}
+
+.holiday-lights {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: -2px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.holiday-light {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  opacity: 0.55;
+  animation: holidayTwinkle 4.4s ease-in-out infinite;
+}
+
+.holiday-light.is-gold {
+  background: var(--holiday-gold);
+  box-shadow: 0 0 6px var(--holiday-gold);
+}
+
+.holiday-light.is-pine {
+  background: #52a089;
+  box-shadow: 0 0 6px rgba(82, 160, 137, 0.7);
+}
+
+.holiday-light.is-berry {
+  background: #cf6363;
+  box-shadow: 0 0 6px rgba(207, 99, 99, 0.65);
+}
+
+.holiday-light:nth-child(2) { animation-delay: 0.9s; animation-duration: 5.1s; }
+.holiday-light:nth-child(3) { animation-delay: 1.8s; animation-duration: 4.0s; }
+.holiday-light:nth-child(4) { animation-delay: 2.5s; animation-duration: 4.8s; }
+.holiday-light:nth-child(5) { animation-delay: 0.4s; animation-duration: 5.5s; }
+
+@keyframes holidayTwinkle {
+  0%, 100% { opacity: 0.32; transform: scale(0.92); }
+  50% { opacity: 0.92; transform: scale(1.12); }
+}
+
+/* Accent discret sur la carte « Séance du jour » (fond opaque pour masquer les flocons) */
+html[data-holiday="noel"] .session-hero {
+  border-top-color: rgba(230, 196, 122, 0.38);
+  background:
+    linear-gradient(
+      115deg,
+      rgba(0, 180, 216, 0.12),
+      rgba(46, 111, 94, 0.08) 58%,
+      rgba(26, 39, 68, 0)
+    ),
+    var(--bg-secondary);
+}
+
+html[data-holiday="noel"][data-theme="light"] .session-hero {
+  border-top-color: rgba(159, 121, 44, 0.38);
+  background:
+    linear-gradient(
+      115deg,
+      rgba(0, 180, 216, 0.09),
+      rgba(35, 88, 73, 0.05) 58%,
+      rgba(255, 255, 255, 0)
+    ),
+    var(--bg-secondary);
+}
+
+html[data-holiday="noel"] .flashcard-back {
+  background:
+    linear-gradient(135deg, rgba(0, 180, 216, 0.12), rgba(0, 119, 182, 0.12)),
+    var(--bg-secondary);
+}
+
+html[data-holiday="noel"] .tree-root-card {
+  background:
+    linear-gradient(135deg, rgba(0, 180, 216, 0.16), rgba(0, 119, 182, 0.12)),
+    var(--bg-secondary);
+}
+
+/* Légère neige posée sur le bord supérieur des cards */
+html[data-holiday="noel"] .glass-card:not(.flashcard-face),
+html[data-holiday="noel"] .tree-branch,
+html[data-holiday="noel"] .tree-root-card {
+  position: relative;
+}
+
+html[data-holiday="noel"] .glass-card:not(.flashcard-face)::before,
+html[data-holiday="noel"] .tree-branch::before,
+html[data-holiday="noel"] .tree-root-card::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 14px;
+  right: 14px;
+  height: 11px;
+  background-image: var(--holiday-snow-cap);
+  background-repeat: repeat-x;
+  background-size: 260px 11px;
+  background-position: 0 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.92;
+  filter: var(--holiday-snow-shadow);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+}
+
+/* Variété subtile d'une card à l'autre */
+html[data-holiday="noel"] .glass-card:not(.flashcard-face):nth-child(even)::before,
+html[data-holiday="noel"] .tree-branch:nth-child(even)::before {
+  background-position: 96px 0;
+}
+
+html[data-holiday="noel"] .glass-card:not(.flashcard-face):nth-child(3n)::before,
+html[data-holiday="noel"] .tree-branch:nth-child(3n)::before {
+  background-position: 175px 0;
+}
+
+/* Les cards avec overflow: hidden gardent la neige juste à l'intérieur du bord */
+html[data-holiday="noel"] .flash-history::before {
+  top: 0;
+  left: 8px;
+  right: 8px;
+  height: 8px;
+  background-size: 240px 8px;
+}
+
+/* Petite mention festive discrète dans l'en-tête du tableau de bord */
+html[data-holiday="noel"] #page-dashboard .dashboard-header p::after {
+  content: ' · Joyeuses fêtes ✦';
+  color: var(--holiday-gold);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Touche subtile sur la barre de progression de la maîtrise */
+html[data-holiday="noel"] .loading-text {
+  text-shadow: 0 0 18px var(--holiday-gold-soft);
+}
+
+/* Bouton discret pour couper/réactiver la neige dans le pied de menu */
+.holiday-snow-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-light);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 11px;
+  transition: var(--transition);
+}
+
+.holiday-snow-toggle:hover {
+  color: var(--holiday-gold);
+  border-color: var(--holiday-gold-soft);
+  background: var(--holiday-pine-soft);
+}
+
+.holiday-snow-toggle i {
+  font-size: 11px;
+  color: var(--holiday-gold);
+}
+
+html[data-holiday="noel"] body.holiday-snow-off .holiday-snow-toggle i {
+  color: var(--text-dim);
+}
+
+@media (max-width: 480px) {
+  html[data-holiday="noel"] #page-dashboard .dashboard-header p::after {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-light {
+    animation: none !important;
+    opacity: 0.65;
+  }
+  .holiday-snow {
+    display: none !important;
+  }
+}
+
+@media print {
+  .holiday-garland-bar,
+  .holiday-snow,
+  .holiday-hat,
+  .holiday-lights,
+  .holiday-snow-toggle {
+    display: none !important;
+  }
+}
